@@ -1,0 +1,419 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Типы пешек Выжженных Штатов (DESIGN.md, раздел 3.5).
+    Снаряжение — только ванильные ThingDef'ы.
+
+    Слои одежды не конфликтуют:
+      OnSkin  — футболка и штаны (разные части тела);
+      Middle  — бронежилет;
+      Shell   — плащ/куртка/халат (только один);
+      Overhead— шляпа/простой шлем/маска/противогаз (только один);
+      Belt    — не используется.
+
+    DLC-комплекты (противогаз Biotech, халат Anomaly) вынесены в отдельные
+    PawnKindDef'ы с MayRequire: без DLC эти типы не загружаются.
+  -->
+  <PawnKindDef Name="BS_Base" Abstract="True">
+    <race>Human</race>
+    <defaultFactionDef>Faction_BurnedStates</defaultFactionDef>
+    <itemQuality>Normal</itemQuality>
+    <invNutrition>2.55</invNutrition>
+    <maxGenerationAge>60</maxGenerationAge>
+    <chemicalAddictionChance>0.08</chemicalAddictionChance>
+    <combatEnhancingDrugsChance>0.10</combatEnhancingDrugsChance>
+    <backstoryCryptosleepCommonality>0.10</backstoryCryptosleepCommonality>
+    <ignoreIdeoApparelColors>true</ignoreIdeoApparelColors>
+  </PawnKindDef>
+
+  <!-- Шериф: лидер, плащ, бронежилет и ковбойская шляпа -->
+  <PawnKindDef ParentName="BS_Base">
+    <defName>BS_Sheriff</defName>
+    <label>burned states sheriff</label>
+    <labelPlural>burned states sheriffs</labelPlural>
+    <combatPower>55</combatPower>
+    <isFighter>true</isFighter>
+    <factionLeader>true</factionLeader>
+    <gearHealthRange>0.6~1.8</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_CowboyHat</li>
+    </apparelRequired>
+    <apparelMoney>700~1200</apparelMoney>
+    <apparelColor>(0.30, 0.40, 0.55)</apparelColor>
+    <weaponTags>
+      <li>SimpleGun</li>
+      <li>ShortShots</li>
+    </weaponTags>
+    <weaponMoney>300~600</weaponMoney>
+    <techHediffsChance>0.15</techHediffsChance>
+    <techHediffsMoney>100~400</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Social</skill>
+        <range>8~16</range>
+      </li>
+      <li>
+        <skill>Shooting</skill>
+        <range>6~12</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>4~10</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>14~22</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Мародёр: куртка, тканевая маска, простое оружие и «коктейли» -->
+  <PawnKindDef ParentName="BS_Base">
+    <defName>BS_Scavenger</defName>
+    <label>burned states scavenger</label>
+    <labelPlural>burned states scavengers</labelPlural>
+    <combatPower>30</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.4~1.6</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Jacket</li>
+      <li>Apparel_ClothMask</li>
+    </apparelRequired>
+    <apparelMoney>250~500</apparelMoney>
+    <apparelColor>(0.32, 0.42, 0.56)</apparelColor>
+    <weaponTags>
+      <li>SimpleGun</li>
+      <li>NeolithicMeleeBasic</li>
+      <li>GrenadeDestructive</li>
+    </weaponTags>
+    <weaponMoney>100~300</weaponMoney>
+    <techHediffsChance>0.10</techHediffsChance>
+    <techHediffsMoney>100~300</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>4~10</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>4~10</range>
+      </li>
+    </skills>
+    <initialWillRange>2~5</initialWillRange>
+    <initialResistanceRange>10~18</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Стрелок: бронежилет, шлем и плащ; помповое, штурмовое, пулемёт -->
+  <PawnKindDef ParentName="BS_Base">
+    <defName>BS_Gunner</defName>
+    <label>burned states gunner</label>
+    <labelPlural>burned states gunners</labelPlural>
+    <combatPower>60</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.5~1.9</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_SimpleHelmet</li>
+    </apparelRequired>
+    <apparelMoney>600~1000</apparelMoney>
+    <apparelColor>(0.30, 0.40, 0.55)</apparelColor>
+    <weaponTags>
+      <li>ShortShots</li>
+      <li>SimpleGun</li>
+      <li>AssaultRifle</li>
+      <li>GunHeavy</li>
+    </weaponTags>
+    <weaponMoney>300~700</weaponMoney>
+    <techHediffsChance>0.15</techHediffsChance>
+    <techHediffsMoney>100~400</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>8~14</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>4~8</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>14~22</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Снайпер: плащ и шляпа, винтовка с оптикой -->
+  <PawnKindDef ParentName="BS_Base">
+    <defName>BS_Sharpshooter</defName>
+    <label>burned states sharpshooter</label>
+    <labelPlural>burned states sharpshooters</labelPlural>
+    <combatPower>70</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.5~1.9</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_CowboyHat</li>
+    </apparelRequired>
+    <apparelMoney>500~900</apparelMoney>
+    <apparelColor>(0.28, 0.38, 0.52)</apparelColor>
+    <weaponTags>
+      <li>SniperRifle</li>
+    </weaponTags>
+    <weaponMoney>400~800</weaponMoney>
+    <techHediffsChance>0.15</techHediffsChance>
+    <techHediffsMoney>100~400</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>10~16</range>
+      </li>
+      <li>
+        <skill>Intellectual</skill>
+        <range>4~8</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>16~24</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Сапёр: бронежилет, тканевая маска, разрушительные гранаты -->
+  <PawnKindDef ParentName="BS_Base">
+    <defName>BS_Sapper</defName>
+    <label>burned states sapper</label>
+    <labelPlural>burned states sappers</labelPlural>
+    <combatPower>55</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.5~1.9</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_ClothMask</li>
+    </apparelRequired>
+    <apparelMoney>500~900</apparelMoney>
+    <apparelColor>(0.34, 0.44, 0.58)</apparelColor>
+    <weaponTags>
+      <li>GrenadeDestructive</li>
+      <li>SimpleGun</li>
+    </weaponTags>
+    <weaponMoney>200~450</weaponMoney>
+    <techHediffsChance>0.10</techHediffsChance>
+    <techHediffsMoney>100~300</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>5~10</range>
+      </li>
+      <li>
+        <skill>Construction</skill>
+        <range>6~12</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>14~20</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Охранник убежища: бронежилет, шлем, плащ, штурмовое оружие -->
+  <PawnKindDef ParentName="BS_Base">
+    <defName>BS_VaultGuard</defName>
+    <label>burned states vault guard</label>
+    <labelPlural>burned states vault guards</labelPlural>
+    <combatPower>65</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.6~2.0</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_SimpleHelmet</li>
+    </apparelRequired>
+    <apparelMoney>700~1200</apparelMoney>
+    <apparelColor>(0.30, 0.40, 0.55)</apparelColor>
+    <weaponTags>
+      <li>ShortShots</li>
+      <li>SimpleGun</li>
+      <li>AssaultRifle</li>
+    </weaponTags>
+    <weaponMoney>350~750</weaponMoney>
+    <techHediffsChance>0.15</techHediffsChance>
+    <techHediffsMoney>100~400</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>8~14</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>6~12</range>
+      </li>
+    </skills>
+    <initialWillRange>3~7</initialWillRange>
+    <initialResistanceRange>16~24</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Торговец: караванщик, плащ и шляпа, припасы в инвентаре -->
+  <PawnKindDef ParentName="BS_Base">
+    <defName>BS_Trader</defName>
+    <label>burned states trader</label>
+    <labelPlural>burned states traders</labelPlural>
+    <combatPower>20</combatPower>
+    <isFighter>false</isFighter>
+    <trader>true</trader>
+    <gearHealthRange>0.5~1.8</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_CowboyHat</li>
+    </apparelRequired>
+    <apparelMoney>500~900</apparelMoney>
+    <apparelColor>(0.40, 0.50, 0.64)</apparelColor>
+    <weaponTags>
+      <li>SimpleGun</li>
+      <li>ShortShots</li>
+    </weaponTags>
+    <weaponMoney>150~350</weaponMoney>
+    <inventoryOptions>
+      <skipChance>0.4</skipChance>
+      <subOptionsTakeAll>
+        <li>
+          <thingDef>Silver</thingDef>
+          <countRange>20~60</countRange>
+        </li>
+        <li>
+          <thingDef>MedicineIndustrial</thingDef>
+          <countRange>5~15</countRange>
+        </li>
+        <li>
+          <thingDef>ComponentIndustrial</thingDef>
+          <countRange>3~8</countRange>
+        </li>
+        <li>
+          <thingDef>MealSurvivalPack</thingDef>
+          <countRange>5~15</countRange>
+        </li>
+        <li>
+          <thingDef>Chemfuel</thingDef>
+          <countRange>10~30</countRange>
+        </li>
+      </subOptionsTakeAll>
+    </inventoryOptions>
+    <skills>
+      <li>
+        <skill>Social</skill>
+        <range>10~18</range>
+      </li>
+      <li>
+        <skill>Intellectual</skill>
+        <range>4~10</range>
+      </li>
+    </skills>
+    <initialWillRange>2~5</initialWillRange>
+    <initialResistanceRange>12~20</initialResistanceRange>
+  </PawnKindDef>
+
+  <!--
+    === DLC-варианты ===
+    Каждый Def целиком под MayRequire, поэтому без DLC он не грузится.
+    Ссылки на них в FactionDef.pawnGroupMakers тоже помечены MayRequire.
+  -->
+
+  <!-- Biotech: радиационный сапёр в противогазе -->
+  <PawnKindDef ParentName="BS_Base" MayRequire="Ludeon.RimWorld.Biotech">
+    <defName>BS_RadiatedSapper</defName>
+    <label>burned states rad-sapper</label>
+    <labelPlural>burned states rad-sappers</labelPlural>
+    <combatPower>60</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.5~1.9</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_GasMask</li>
+    </apparelRequired>
+    <apparelMoney>700~1200</apparelMoney>
+    <apparelColor>(0.26, 0.36, 0.50)</apparelColor>
+    <weaponTags>
+      <li>GrenadeDestructive</li>
+      <li>ShortShots</li>
+    </weaponTags>
+    <weaponMoney>250~500</weaponMoney>
+    <techHediffsChance>0.15</techHediffsChance>
+    <techHediffsMoney>100~400</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>5~10</range>
+      </li>
+      <li>
+        <skill>Construction</skill>
+        <range>6~12</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>16~24</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Anomaly: учёный убежища в лабораторном халате -->
+  <PawnKindDef ParentName="BS_Base" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>BS_VaultScientist</defName>
+    <label>burned states vault scientist</label>
+    <labelPlural>burned states vault scientists</labelPlural>
+    <combatPower>15</combatPower>
+    <isFighter>false</isFighter>
+    <gearHealthRange>0.4~1.6</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_LabCoat</li>
+      <li>Apparel_ClothMask</li>
+    </apparelRequired>
+    <apparelMoney>600~1000</apparelMoney>
+    <apparelColor>(0.72, 0.76, 0.82)</apparelColor>
+    <skills>
+      <li>
+        <skill>Intellectual</skill>
+        <range>10~18</range>
+      </li>
+      <li>
+        <skill>Medicine</skill>
+        <range>6~14</range>
+      </li>
+    </skills>
+    <initialWillRange>2~5</initialWillRange>
+    <initialResistanceRange>10~18</initialResistanceRange>
+  </PawnKindDef>
+
+</Defs>

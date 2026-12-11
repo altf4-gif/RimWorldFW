@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <BS_Sheriff.label>шериф</BS_Sheriff.label>
+  <BS_Sheriff.labelPlural>шерифы</BS_Sheriff.labelPlural>
+
+  <BS_Scavenger.label>мародёр</BS_Scavenger.label>
+  <BS_Scavenger.labelPlural>мародёры</BS_Scavenger.labelPlural>
+
+  <BS_Gunner.label>стрелок</BS_Gunner.label>
+  <BS_Gunner.labelPlural>стрелки</BS_Gunner.labelPlural>
+
+  <BS_Sharpshooter.label>снайпер</BS_Sharpshooter.label>
+  <BS_Sharpshooter.labelPlural>снайперы</BS_Sharpshooter.labelPlural>
+
+  <BS_Sapper.label>сапёр</BS_Sapper.label>
+  <BS_Sapper.labelPlural>сапёры</BS_Sapper.labelPlural>
+
+  <BS_VaultGuard.label>охранник убежища</BS_VaultGuard.label>
+  <BS_VaultGuard.labelPlural>охранники убежища</BS_VaultGuard.labelPlural>
+
+  <BS_Trader.label>торговец</BS_Trader.label>
+  <BS_Trader.labelPlural>торговцы</BS_Trader.labelPlural>
+
+  <BS_RadiatedSapper.label>радиационный сапёр</BS_RadiatedSapper.label>
+  <BS_RadiatedSapper.labelPlural>радиационные сапёры</BS_RadiatedSapper.labelPlural>
+
+  <BS_VaultScientist.label>учёный убежища</BS_VaultScientist.label>
+  <BS_VaultScientist.labelPlural>учёные убежища</BS_VaultScientist.labelPlural>
+</LanguageData>

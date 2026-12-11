@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Выжженные Штаты — постъядерные США (DESIGN.md, раздел 3.5).
+    Наследуемся от ванильной абстрактной фракции аутлендеров, техуровень
+    Industrial: выжившие собирают довоенный лут и держатся за остатки порядка.
+
+    Без осад (canSiege=false): это небольшие банды мародёров и налёты.
+  -->
+  <FactionDef ParentName="OutlanderFactionBase">
+    <defName>Faction_BurnedStates</defName>
+    <label>Burned States</label>
+    <description>Before the fire, there was a country. Now there are vaults, ruins and radio. The Burned States are what remains of it: scattered settlements of survivors who trade pre-war salvage, shelter behind scrap barricades, and cling to the last shreds of law and order.\n\nThey remember the flag even though the nation is gone. A sheriff keeps the peace, a vault keeper rations the water, and every scavenger knows which ruins still whisper on the radio. They will trade you components, medicine and old-world guns — and they will remember whether you helped them when the ash fell.</description>
+    <pawnSingular>burned survivor</pawnSingular>
+    <pawnsPlural>burned survivors</pawnsPlural>
+    <leaderTitle>sheriff</leaderTitle>
+
+    <techLevel>Industrial</techLevel>
+    <listOrderPriority>55</listOrderPriority>
+    <factionIconPath>World/WorldObjects/Expanding/TownRough</factionIconPath>
+    <factionNameMaker>NamerFactionBurnedStates</factionNameMaker>
+    <settlementNameMaker>NamerSettlementBurnedStates</settlementNameMaker>
+
+    <allowedCultures Inherit="False">
+      <li>Rustican</li>
+    </allowedCultures>
+
+    <colorSpectrum Inherit="False">
+      <li>(0.30, 0.40, 0.55)</li>
+      <li>(0.42, 0.52, 0.66)</li>
+    </colorSpectrum>
+
+    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
+    <configurationListOrderPriority>55</configurationListOrderPriority>
+
+    <canSiege>false</canSiege>
+    <canStageAttacks>true</canStageAttacks>
+    <naturalEnemy>false</naturalEnemy>
+    <permanentEnemy>false</permanentEnemy>
+    <allowedArrivalTemperatureRange>-40~45</allowedArrivalTemperatureRange>
+
+    <!--
+      Идеология DESIGN.md: Individualist + Loyalist, структура Structure_Ideological.
+      allowedMemes ограничивает случайные добавки ровно двумя мемами.
+      Всё из Ideology обёрнуто в MayRequire, чтобы фракция работала и без DLC.
+    -->
+    <requiredMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Individualist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Loyalist</li>
+    </requiredMemes>
+    <allowedMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Individualist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Loyalist</li>
+    </allowedMemes>
+    <disallowedMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Collectivist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">FleshPurity</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">HighLife</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Raider</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Supremacist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">PainIsVirtue</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Nudism</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Blindsight</li>
+    </disallowedMemes>
+    <structureMemeWeights Inherit="False">
+      <Structure_Ideological MayRequire="Ludeon.RimWorld.Ideology">10</Structure_Ideological>
+    </structureMemeWeights>
+
+    <!--
+      Прецепты DESIGN.md: Charity_Important, Slavery_Abhorrent,
+      Cannibalism_Abhorrent, DrugUse_MedicalOrSocial.
+      Patches/IdeoPrecepts.xml открывает Charity_Important и
+      DrugUse_MedicalOrSocial для мема Individualist. Slavery_Abhorrent уже
+      привязан к Individualist, а Cannibalism_Abhorrent — прецепт по умолчанию
+      (без associatedMemes), доступный всегда.
+      Конкурирующие варианты запрещены здесь.
+    -->
+    <disallowedPrecepts Inherit="False">
+      <!-- Charity: оставляем Charity_Important -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">Charity_Essential</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Charity_Worthwhile</li>
+
+      <!-- Slavery: оставляем Slavery_Abhorrent -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Acceptable</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Disapproved</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Horrible</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Honorable</li>
+
+      <!-- Cannibalism: оставляем Cannibalism_Abhorrent -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibalism_Classic</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibalism_Horrible</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibalism_Disapproved</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibalism_Acceptable</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibalism_Preferred</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibalism_RequiredStrong</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibalism_RequiredRavenous</li>
+
+      <!-- DrugUse: оставляем DrugUse_MedicalOrSocial -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">DrugUse_Essential</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">DrugUse_MedicalOnly</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">DrugUse_Prohibited</li>
+    </disallowedPrecepts>
+
+    <backstoryFilters Inherit="False">
+      <li>
+        <categories>
+          <li>Outlander</li>
+        </categories>
+        <commonality>0.8</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>Offworld</li>
+        </categories>
+        <commonality>0.2</commonality>
+      </li>
+    </backstoryFilters>
+
+    <!-- Biotech: высокий шанс Waster (радиационная адаптация). Без DLC — базовые люди. -->
+    <xenotypeSet Inherit="False">
+      <xenotypeChances>
+        <Waster MayRequire="Ludeon.RimWorld.Biotech">0.45</Waster>
+      </xenotypeChances>
+    </xenotypeSet>
+
+    <!-- Торговля: довоенный лут, компоненты, медикаменты, скрап; покупают еду и топливо. -->
+    <caravanTraderKinds Inherit="False">
+      <li>Caravan_Outlander_BulkGoods</li>
+      <li>Caravan_Outlander_Exotic</li>
+      <li>Caravan_Outlander_CombatSupplier</li>
+    </caravanTraderKinds>
+    <orbitalTraderKinds Inherit="False">
+      <li>Orbital_BulkGoods</li>
+      <li>Orbital_Exotic</li>
+    </orbitalTraderKinds>
+    <visitorTraderKinds Inherit="False">
+      <li>Visitor_Outlander_Standard</li>
+    </visitorTraderKinds>
+    <baseTraderKinds Inherit="False">
+      <li>Base_Outlander_Standard</li>
+    </baseTraderKinds>
+
+    <raidLootMaker>BurnedStatesRaidLootMaker</raidLootMaker>
+
+    <maxPawnCostPerTotalPointsCurve>
+      <points>
+        <li>(0, 35)</li>
+        <li>(70, 50)</li>
+        <li>(700, 110)</li>
+        <li>(1300, 160)</li>
+        <li>(100000, 10000)</li>
+      </points>
+    </maxPawnCostPerTotalPointsCurve>
+
+    <pawnGroupMakers Inherit="False">
+      <!-- Обычный налёт мародёров: стрелки, сапёры, охранники убежищ -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <BS_Scavenger>10</BS_Scavenger>
+          <BS_Gunner>8</BS_Gunner>
+          <BS_Sapper>5</BS_Sapper>
+          <BS_VaultGuard>4</BS_VaultGuard>
+          <BS_Sharpshooter>3</BS_Sharpshooter>
+          <BS_RadiatedSapper MayRequire="Ludeon.RimWorld.Biotech">4</BS_RadiatedSapper>
+        </options>
+      </li>
+      <!-- Взрывники и минирование -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>40</commonality>
+        <options>
+          <BS_Scavenger>8</BS_Scavenger>
+          <BS_Gunner>6</BS_Gunner>
+          <BS_Sapper>6</BS_Sapper>
+          <BS_RadiatedSapper MayRequire="Ludeon.RimWorld.Biotech">5</BS_RadiatedSapper>
+        </options>
+      </li>
+      <!-- Огневая поддержка на крышах руин -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>20</commonality>
+        <options>
+          <BS_Sharpshooter>8</BS_Sharpshooter>
+          <BS_Gunner>5</BS_Gunner>
+          <BS_VaultGuard>4</BS_VaultGuard>
+        </options>
+      </li>
+      <!-- Мирные жители, торговцы и учёные убежищ -->
+      <li>
+        <kindDef>Peaceful</kindDef>
+        <options>
+          <BS_Scavenger>10</BS_Scavenger>
+          <BS_Trader>4</BS_Trader>
+          <BS_VaultGuard>3</BS_VaultGuard>
+          <BS_Sheriff>1</BS_Sheriff>
+          <BS_VaultScientist MayRequire="Ludeon.RimWorld.Anomaly">3</BS_VaultScientist>
+          <Villager_Child MayRequire="Ludeon.RimWorld.Biotech">5</Villager_Child>
+        </options>
+      </li>
+      <!-- Торговый караван -->
+      <li>
+        <kindDef>Trader</kindDef>
+        <traders>
+          <BS_Trader>1</BS_Trader>
+        </traders>
+        <carriers>
+          <Muffalo>4</Muffalo>
+          <Horse>3</Horse>
+          <Dromedary>2</Dromedary>
+        </carriers>
+        <guards>
+          <BS_Gunner>4</BS_Gunner>
+          <BS_Scavenger>4</BS_Scavenger>
+        </guards>
+      </li>
+      <!-- Гарнизон поселения -->
+      <li>
+        <kindDef>Settlement</kindDef>
+        <options>
+          <BS_Sheriff>1</BS_Sheriff>
+          <BS_VaultGuard>6</BS_VaultGuard>
+          <BS_Gunner>6</BS_Gunner>
+          <BS_Scavenger>6</BS_Scavenger>
+          <BS_Sapper>3</BS_Sapper>
+          <BS_Sharpshooter>2</BS_Sharpshooter>
+          <BS_Trader>2</BS_Trader>
+          <BS_VaultScientist MayRequire="Ludeon.RimWorld.Anomaly">2</BS_VaultScientist>
+          <BS_RadiatedSapper MayRequire="Ludeon.RimWorld.Biotech">3</BS_RadiatedSapper>
+        </options>
+      </li>
+      <!-- Оборона поселения только стрелками -->
+      <li>
+        <kindDef>Settlement_RangedOnly</kindDef>
+        <options>
+          <BS_Gunner>10</BS_Gunner>
+          <BS_Sharpshooter>4</BS_Sharpshooter>
+          <BS_VaultGuard>6</BS_VaultGuard>
+        </options>
+      </li>
+    </pawnGroupMakers>
+
+    <settlementTexturePath>World/WorldObjects/DefaultSettlement</settlementTexturePath>
+  </FactionDef>
+
+  <!-- Добыча с налётов: скрап, компоненты, медицина, топливо и довоенное снаряжение -->
+  <ThingSetMakerDef>
+    <defName>BurnedStatesRaidLootMaker</defName>
+    <root Class="ThingSetMaker_MarketValue">
+      <fixedParams>
+        <filter>
+          <thingDefs>
+            <li>Silver</li>
+            <li>Steel</li>
+            <li>ComponentIndustrial</li>
+            <li>MedicineIndustrial</li>
+            <li>MealSurvivalPack</li>
+            <li>Chemfuel</li>
+            <li>Apparel_FlakVest</li>
+            <li>Apparel_Duster</li>
+            <li>Gun_PumpShotgun</li>
+            <li>Gun_BoltActionRifle</li>
+          </thingDefs>
+        </filter>
+      </fixedParams>
+    </root>
+  </ThingSetMakerDef>
+
+</Defs>

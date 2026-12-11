@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!--
+    DESIGN.md требует для Выжженных Штатов прецепты:
+      Charity_Important, Slavery_Abhorrent, Cannibalism_Abhorrent,
+      DrugUse_MedicalOrSocial.
+
+    Slavery_Abhorrent уже привязан к Individualist, а Cannibalism_Abhorrent —
+    прецепт по умолчанию (без associatedMemes). Charity_Important и
+    DrugUse_MedicalOrSocial в ванили привязаны к мему Guilty/Collectivist,
+    которых у фракции нет, поэтому добавляем им Individualist.
+    Конкурирующие прецепты запрещены в FactionDef.disallowedPrecepts.
+
+    Патч глобальный (как у Вольных Коммун): игрок с мемами
+    Individualist/Loyalist тоже увидит открывшиеся варианты.
+    Работает только при Ideology.
+  -->
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Ideology">
+    <xpath>Defs/PreceptDef[defName="Charity_Important"]/associatedMemes</xpath>
+    <value>
+      <li>Individualist</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Ideology">
+    <xpath>Defs/PreceptDef[defName="DrugUse_MedicalOrSocial"]/associatedMemes</xpath>
+    <value>
+      <li>Individualist</li>
+    </value>
+  </Operation>
+</Patch>

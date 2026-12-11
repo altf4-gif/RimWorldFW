@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Faction_BurnedStates.label>Выжженные Штаты</Faction_BurnedStates.label>
+  <Faction_BurnedStates.description>До огня была страна. Теперь есть убежища, руины и радио. Выжженные Штаты — это то, что от неё осталось: разрозненные поселения выживших, которые торгуют довоенным лутом, прячутся за баррикадами из скрапа и держатся за последние обрывки закона и порядка.\n\nОни помнят флаг, даже когда страны уже нет. Шериф следит за порядком, смотритель убежища выдаёт воду по норме, и каждый мародёр знает, какие руины до сих пор шепчут по радио. Они продадут тебе компоненты, медикаменты и оружие старого мира — и запомнят, помог ли ты им, когда падал пепел.</Faction_BurnedStates.description>
+  <Faction_BurnedStates.pawnSingular>выживший</Faction_BurnedStates.pawnSingular>
+  <Faction_BurnedStates.pawnsPlural>выжившие</Faction_BurnedStates.pawnsPlural>
+  <Faction_BurnedStates.leaderTitle>шериф</Faction_BurnedStates.leaderTitle>
+</LanguageData>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Имена остатков США: штаты, республики, союзы выживших -->
+  <RulePackDef>
+    <defName>NamerFactionBurnedStates</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=5)->[BSP_adjective] [BSP_group]</li>
+        <li>r_name(p=3)->The [BSP_group] of [BSP_place]</li>
+        <li>r_name(p=2)->[BSP_group] of [BSP_place]</li>
+        <li>r_name(p=1)->[BSP_adjective] [BSP_place] [BSP_group]</li>
+
+        <li>BSP_adjective->Burned</li>
+        <li>BSP_adjective->Free</li>
+        <li>BSP_adjective->American</li>
+        <li>BSP_adjective->United</li>
+        <li>BSP_adjective->Last</li>
+        <li>BSP_adjective->Ashen</li>
+        <li>BSP_adjective->Sovereign</li>
+        <li>BSP_adjective->Remnant</li>
+        <li>BSP_adjective->Rusted</li>
+        <li>BSP_adjective->Broken</li>
+        <li>BSP_adjective->Liberty</li>
+        <li>BSP_adjective->Old</li>
+
+        <li>BSP_group->States</li>
+        <li>BSP_group->Republic</li>
+        <li>BSP_group->Union</li>
+        <li>BSP_group->Remnant</li>
+        <li>BSP_group->Authority</li>
+        <li>BSP_group->Commonwealth</li>
+        <li>BSP_group->Territories</li>
+        <li>BSP_group->Federation</li>
+        <li>BSP_group->Directorate</li>
+        <li>BSP_group->Haven</li>
+        <li>BSP_group->Compact</li>
+
+        <li>BSP_place->the Rim</li>
+        <li>BSP_place->the Wastes</li>
+        <li>BSP_place->the Frontier</li>
+        <li>BSP_place->the Ash</li>
+        <li>BSP_place->the Coast</li>
+        <li>BSP_place->the Plains</li>
+        <li>BSP_place->the Ruins</li>
+        <li>BSP_place->the Heartland</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <!-- Названия убежищ, руин и фортов -->
+  <RulePackDef>
+    <defName>NamerSettlementBurnedStates</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=4)->[BSP_site] [BSP_settlement]</li>
+        <li>r_name(p=3)->Vault [BSP_num]</li>
+        <li>r_name(p=2)->Fort [BSP_site]</li>
+        <li>r_name(p=1)->[BSP_site] [BSP_settlement] [BSP_sector]</li>
+
+        <li>BSP_site->Liberty</li>
+        <li>BSP_site->Concord</li>
+        <li>BSP_site->Ashfall</li>
+        <li>BSP_site->Redrock</li>
+        <li>BSP_site->Bunker</li>
+        <li>BSP_site->Hollow</li>
+        <li>BSP_site->Ember</li>
+        <li>BSP_site->Cinder</li>
+        <li>BSP_site->Salt</li>
+        <li>BSP_site->Prospect</li>
+        <li>BSP_site->Fairview</li>
+        <li>BSP_site->Blackwater</li>
+
+        <li>BSP_settlement->Vault</li>
+        <li>BSP_settlement->Bunker</li>
+        <li>BSP_settlement->Outpost</li>
+        <li>BSP_settlement->Camp</li>
+        <li>BSP_settlement->Haven</li>
+        <li>BSP_settlement->Shelter</li>
+        <li>BSP_settlement->Settlement</li>
+        <li>BSP_settlement->Fort</li>
+        <li>BSP_settlement->Station</li>
+        <li>BSP_settlement->Ruin</li>
+
+        <li>BSP_sector->I</li>
+        <li>BSP_sector->II</li>
+        <li>BSP_sector->III</li>
+        <li>BSP_sector->IV</li>
+        <li>BSP_sector->V</li>
+        <li>BSP_sector->VII</li>
+        <li>BSP_sector->IX</li>
+        <li>BSP_sector->XII</li>
+
+        <li>BSP_num->7</li>
+        <li>BSP_num->12</li>
+        <li>BSP_num->18</li>
+        <li>BSP_num->21</li>
+        <li>BSP_num->34</li>
+        <li>BSP_num->42</li>
+        <li>BSP_num->51</li>
+        <li>BSP_num->63</li>
+        <li>BSP_num->77</li>
+        <li>BSP_num->101</li>
+        <li>BSP_num->112</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+</Defs>
