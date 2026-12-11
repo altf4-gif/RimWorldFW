@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Faction_VenusProject.label>Проект Венера</Faction_VenusProject.label>
+  <Faction_VenusProject.description>Чистые башни поднимаются над возвращённой землёй. Проект Венера — сеть общин ресурсной экономики, которые измеряют богатство не серебром, а бесплатной едой, лекарствами, жильём и апгрейдами для каждого, кто присоединится. Здесь живут инженеры, врачи, учителя и мечтатели, уверенные, что нехватка — это ошибка проектирования, а будущее человечества — симбиоз экологии и технологий.\n\nОни не просят платы — только отказа от частной собственности и права коллектива решать, что нужно. Принявшим они дают медикаменты, компоненты и инструменты без цены. Отказавшимся тоже достаётся еда, но терпение Проекта не бесконечно. Его стражи носят силовую броню, посланники говорят со спокойной уверенностью, а архитекторы уже начертили чертёж вашей лучшей жизни.</Faction_VenusProject.description>
+  <Faction_VenusProject.pawnSingular>венерианец</Faction_VenusProject.pawnSingular>
+  <Faction_VenusProject.pawnsPlural>венериане</Faction_VenusProject.pawnsPlural>
+  <Faction_VenusProject.leaderTitle>архитектор</Faction_VenusProject.leaderTitle>
+</LanguageData>

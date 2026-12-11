@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!--
+    DESIGN.md требует для Вольных Коммун прецепты:
+      DrugUse_MedicalOrSocial, Charity_Worthwhile, AutonomousWeapons_Disapproved
+    — но в ванили они привязаны к мемам, которых у фракции нет.
+    Добавляем Individualist в их associatedMemes. Конкурирующие прецепты
+    запрещены в FactionDef.disallowedPrecepts, поэтому остаётся ровно нужный.
+
+    Slavery_Abhorrent уже связан с Individualist, но конфликтует с мемом Raider.
+    Убираем Raider из conflictingMemes, иначе прецепт вообще не сгенерируется.
+
+    Патч глобальный (как и у Ледниглов): игрок с этими мемами тоже увидит
+    открывшиеся варианты. Работает только при установленной Ideology.
+  -->
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Ideology">
+    <xpath>Defs/PreceptDef[defName="DrugUse_MedicalOrSocial"]/associatedMemes</xpath>
+    <value>
+      <li>Individualist</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Ideology">
+    <xpath>Defs/PreceptDef[defName="Charity_Worthwhile"]/associatedMemes</xpath>
+    <value>
+      <li>Individualist</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Ideology">
+    <xpath>Defs/PreceptDef[defName="AutonomousWeapons_Disapproved"]/associatedMemes</xpath>
+    <value>
+      <li>Individualist</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationRemove" MayRequire="Ludeon.RimWorld.Ideology">
+    <xpath>Defs/PreceptDef[defName="Slavery_Abhorrent"]/conflictingMemes/li[text()="Raider"]</xpath>
+  </Operation>
+</Patch>

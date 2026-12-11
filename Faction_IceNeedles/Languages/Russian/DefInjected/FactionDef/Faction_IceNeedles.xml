@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Faction_IceNeedles.label>Ледниглы</Faction_IceNeedles.label>
+  <Faction_IceNeedles.description>На полярных шапках мир бел, тих и пуст — и Ледниглам это по нраву. Эти замкнутые охотники и звероловы читают лёд лучше всех на свете: где пройдут стада, где ударит буря, куда ведут чужие следы.\n\nОни верны своим, держат слово и сторонятся тёплых земель с их бесконечными войнами. Наркотики у них запрещены, рабство — мерзость, а соседа в беде не прогонят. Но перейдёшь им дорогу — и охотничий отряд найдёт тебя даже в полярную ночь.</Faction_IceNeedles.description>
+  <Faction_IceNeedles.pawnSingular>леднигл</Faction_IceNeedles.pawnSingular>
+  <Faction_IceNeedles.pawnsPlural>ледниглы</Faction_IceNeedles.pawnsPlural>
+  <Faction_IceNeedles.leaderTitle>старшина</Faction_IceNeedles.leaderTitle>
+</LanguageData>

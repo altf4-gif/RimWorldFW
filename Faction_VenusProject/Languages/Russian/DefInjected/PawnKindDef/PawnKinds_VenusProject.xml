@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <VP_Architect.label>архитектор Проекта</VP_Architect.label>
+  <VP_Architect.labelPlural>архитекторы Проекта</VP_Architect.labelPlural>
+
+  <VP_Curator.label>куратор</VP_Curator.label>
+  <VP_Curator.labelPlural>кураторы</VP_Curator.labelPlural>
+
+  <VP_Guardian.label>страж</VP_Guardian.label>
+  <VP_Guardian.labelPlural>стражи</VP_Guardian.labelPlural>
+
+  <VP_Warden.label>смотритель</VP_Warden.label>
+  <VP_Warden.labelPlural>смотрители</VP_Warden.labelPlural>
+
+  <VP_Envoy.label>посланник</VP_Envoy.label>
+  <VP_Envoy.labelPlural>посланники</VP_Envoy.labelPlural>
+
+  <VP_ArchitectEltex.label>элтекс-архитектор</VP_ArchitectEltex.label>
+  <VP_ArchitectEltex.labelPlural>элтекс-архитекторы</VP_ArchitectEltex.labelPlural>
+
+  <VP_EnvoyRoyal.label>парадный посланник</VP_EnvoyRoyal.label>
+  <VP_EnvoyRoyal.labelPlural>парадные посланники</VP_EnvoyRoyal.labelPlural>
+
+  <VP_GuardianElite.label>страж-щитоносец</VP_GuardianElite.label>
+  <VP_GuardianElite.labelPlural>стражи-щитоносцы</VP_GuardianElite.labelPlural>
+
+  <VP_VoidWarden.label>пустотный смотритель</VP_VoidWarden.label>
+  <VP_VoidWarden.labelPlural>пустотные смотрители</VP_VoidWarden.labelPlural>
+</LanguageData>

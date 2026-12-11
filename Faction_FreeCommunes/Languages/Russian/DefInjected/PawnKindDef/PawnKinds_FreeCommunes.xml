@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <FC_Speaker.label>говорящий коммуны</FC_Speaker.label>
+  <FC_Speaker.labelPlural>говорящие коммун</FC_Speaker.labelPlural>
+
+  <FC_Militia.label>ополченец коммуны</FC_Militia.label>
+  <FC_Militia.labelPlural>ополченцы коммун</FC_Militia.labelPlural>
+
+  <FC_Gunner.label>стрелок коммуны</FC_Gunner.label>
+  <FC_Gunner.labelPlural>стрелки коммун</FC_Gunner.labelPlural>
+
+  <FC_Bomber.label>бомбист коммуны</FC_Bomber.label>
+  <FC_Bomber.labelPlural>бомбисты коммун</FC_Bomber.labelPlural>
+
+  <FC_Brawler.label>драчун коммуны</FC_Brawler.label>
+  <FC_Brawler.labelPlural>драчуны коммун</FC_Brawler.labelPlural>
+
+  <FC_Trader.label>торговец коммуны</FC_Trader.label>
+  <FC_Trader.labelPlural>торговцы коммун</FC_Trader.labelPlural>
+</LanguageData>

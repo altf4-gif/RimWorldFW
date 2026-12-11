@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <packageId>vlad.factionsofideologies.freecommunes</packageId>
+  <name>Factions of Ideologies: Вольные Коммуны</name>
+  <author>Влад</author>
+  <description>Анархистские коммуны и банды: баррикады, чёрный рынок, взаимопомощь и никакой власти. Фракция для RimWorld 1.6. Требует мод Factions of Ideologies: Core.</description>
+  <supportedVersions>
+    <li>1.6</li>
+  </supportedVersions>
+  <modVersion>0.1.0</modVersion>
+  <modDependencies>
+    <li>
+      <packageId>vlad.factionsofideologies.core</packageId>
+      <displayName>Factions of Ideologies: Core</displayName>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>vlad.factionsofideologies.core</li>
+    <li>Ludeon.RimWorld.Ideology</li>
+    <li>Ludeon.RimWorld.Biotech</li>
+  </loadAfter>
+</ModMetaData>

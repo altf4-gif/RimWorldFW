@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Политическая карта из DESIGN.md, раздел 4.
+
+  Это НЕ Defs: файл не загружается игрой напрямую. Его читает
+  FactionRelationsWorldComponent (C#, Этап 3), проходит по Find.World.factionManager.AllFactions
+  и выставляет отношения только для тех пар, обе фракции которых установлены.
+
+  goodwill: -100..100. 0 = нейтралитет.
+-->
+<Relations>
+  <!-- Союзы / дружба -->
+  <Relation a="Faction_STR" b="Faction_DigitalMandate" goodwill="40" />
+  <Relation a="Faction_STR" b="Faction_VenusProject" goodwill="40" />
+  <Relation a="Faction_FreeCommunes" b="Faction_VenusProject" goodwill="40" />
+  <Relation a="Faction_SandsCaliphate" b="Faction_VenusProject" goodwill="40" />
+  <Relation a="Faction_BurnedStates" b="Faction_EconomicForum" goodwill="40" />
+  <Relation a="Faction_BurnedStates" b="Faction_Consortium" goodwill="40" />
+  <Relation a="Faction_EconomicForum" b="Faction_Consortium" goodwill="40" />
+
+  <!-- Вражда -->
+  <Relation a="Faction_STR" b="Faction_Consortium" goodwill="-80" />
+  <Relation a="Faction_STR" b="Faction_FreeCommunes" goodwill="-60" />
+  <Relation a="Faction_STR" b="Faction_EconomicForum" goodwill="-60" />
+  <Relation a="Faction_STR" b="Faction_BurnedStates" goodwill="-40" />
+  <Relation a="Faction_STR" b="Faction_NorthernDirectorate" goodwill="-40" />
+
+  <Relation a="Faction_FreeCommunes" b="Faction_Consortium" goodwill="-80" />
+  <Relation a="Faction_FreeCommunes" b="Faction_NorthernDirectorate" goodwill="-60" />
+  <Relation a="Faction_FreeCommunes" b="Faction_DigitalMandate" goodwill="-60" />
+  <Relation a="Faction_FreeCommunes" b="Faction_EconomicForum" goodwill="-60" />
+  <Relation a="Faction_FreeCommunes" b="Faction_SandsCaliphate" goodwill="-40" />
+
+  <Relation a="Faction_Consortium" b="Faction_SandsCaliphate" goodwill="-60" />
+  <Relation a="Faction_Consortium" b="Faction_VenusProject" goodwill="-100" />
+
+  <Relation a="Faction_NorthernDirectorate" b="Faction_BurnedStates" goodwill="-60" />
+  <Relation a="Faction_NorthernDirectorate" b="Faction_EconomicForum" goodwill="-60" />
+  <Relation a="Faction_NorthernDirectorate" b="Faction_DigitalMandate" goodwill="-60" />
+
+  <Relation a="Faction_BurnedStates" b="Faction_DigitalMandate" goodwill="-60" />
+  <Relation a="Faction_BurnedStates" b="Faction_FreeCommunes" goodwill="-40" />
+
+  <Relation a="Faction_DigitalMandate" b="Faction_VenusProject" goodwill="-60" />
+
+  <Relation a="Faction_SandsCaliphate" b="Faction_EconomicForum" goodwill="-60" />
+
+  <!-- Нейтралитет (0) — оставлено явно, чтобы карту было проще править -->
+  <Relation a="Faction_STR" b="Faction_SandsCaliphate" goodwill="0" />
+  <Relation a="Faction_Consortium" b="Faction_NorthernDirectorate" goodwill="0" />
+  <Relation a="Faction_Consortium" b="Faction_DigitalMandate" goodwill="0" />
+  <Relation a="Faction_BurnedStates" b="Faction_STR" goodwill="0" />
+  <Relation a="Faction_BurnedStates" b="Faction_SandsCaliphate" goodwill="0" />
+  <Relation a="Faction_DigitalMandate" b="Faction_EconomicForum" goodwill="0" />
+  <Relation a="Faction_DigitalMandate" b="Faction_SandsCaliphate" goodwill="0" />
+  <Relation a="Faction_EconomicForum" b="Faction_VenusProject" goodwill="0" />
+  <Relation a="Faction_NorthernDirectorate" b="Faction_SandsCaliphate" goodwill="0" />
+  <Relation a="Faction_NorthernDirectorate" b="Faction_VenusProject" goodwill="0" />
+
+  <!--
+    Новые фракции (DESIGN.md, раздел 4, «Новые фракции (10–17)»).
+    Пары, в которых хотя бы одной фракции нет в игре, C#-компонент пропускает.
+  -->
+  <!-- Ледниглы: +Подгорный Народ, +Проект Венера; −Атомный Череп; 0 остальные -->
+  <Relation a="Faction_IceNeedles" b="Faction_MolePeople" goodwill="40" />
+  <Relation a="Faction_IceNeedles" b="Faction_VenusProject" goodwill="40" />
+  <Relation a="Faction_IceNeedles" b="Faction_AtomSkull" goodwill="-100" />
+  <Relation a="Faction_IceNeedles" b="Faction_STR" goodwill="0" />
+  <Relation a="Faction_IceNeedles" b="Faction_FreeCommunes" goodwill="0" />
+  <Relation a="Faction_IceNeedles" b="Faction_Consortium" goodwill="0" />
+  <Relation a="Faction_IceNeedles" b="Faction_NorthernDirectorate" goodwill="0" />
+  <Relation a="Faction_IceNeedles" b="Faction_BurnedStates" goodwill="0" />
+  <Relation a="Faction_IceNeedles" b="Faction_DigitalMandate" goodwill="0" />
+  <Relation a="Faction_IceNeedles" b="Faction_SandsCaliphate" goodwill="0" />
+  <Relation a="Faction_IceNeedles" b="Faction_EconomicForum" goodwill="0" />
+
+  <!-- Вольные Коммуны: +Венера, +Картель; −все авторитарные; −Атомный Череп; 0 остальные -->
+  <Relation a="Faction_FreeCommunes" b="Faction_Cartel" goodwill="40" />
+  <Relation a="Faction_FreeCommunes" b="Faction_AtomSkull" goodwill="-100" />
+  <Relation a="Faction_FreeCommunes" b="Faction_MolePeople" goodwill="0" />
+  <Relation a="Faction_FreeCommunes" b="Faction_Skyfolk" goodwill="0" />
+  <Relation a="Faction_FreeCommunes" b="Faction_JewishCommunity" goodwill="0" />
+  <Relation a="Faction_FreeCommunes" b="Faction_Patricracy" goodwill="0" />
+
+  <!-- Проект Венера: +Коммунисты, +Анархисты, +Халифат, +Выжженные Штаты,
+       +Кроты, +Небесные, +Община, +Ледниглы; −Монополисты (−100), −Китай,
+       −Железный Порядок, −Атомный Череп; 0 Европа, Россия, Патрикратия, Картель -->
+  <Relation a="Faction_VenusProject" b="Faction_BurnedStates" goodwill="40" />
+  <Relation a="Faction_VenusProject" b="Faction_MolePeople" goodwill="40" />
+  <Relation a="Faction_VenusProject" b="Faction_Skyfolk" goodwill="40" />
+  <Relation a="Faction_VenusProject" b="Faction_JewishCommunity" goodwill="40" />
+  <Relation a="Faction_VenusProject" b="Faction_IronOrder" goodwill="-60" />
+  <Relation a="Faction_VenusProject" b="Faction_AtomSkull" goodwill="-100" />
+  <Relation a="Faction_VenusProject" b="Faction_Patricracy" goodwill="0" />
+  <Relation a="Faction_VenusProject" b="Faction_Cartel" goodwill="0" />
+</Relations>

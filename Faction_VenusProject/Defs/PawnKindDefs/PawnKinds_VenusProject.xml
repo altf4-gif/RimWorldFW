@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Типы пешек Проекта Венера (DESIGN.md, раздел 3.9).
+    Снаряжение — только ванильные ThingDef'ы.
+
+    Слои одежды не конфликтуют:
+      OnSkin  — рубашка и штаны;
+      Middle  — жилет / бронежилет;
+      Shell   — роба / плащ / силовая броня;
+      Overhead— шляпа / шлем;
+      Belt    — поясной щит или ранец широкого щита (только один).
+
+    DLC-комплекты (элтекс, парадная рубашка, широкий щит, вакуумный скафандр)
+    вынесены в отдельные PawnKindDef'ы с MayRequire: если DLC нет, эти типы
+    просто не загружаются, а фракция использует базовые варианты.
+  -->
+  <PawnKindDef Name="VP_Base" Abstract="True">
+    <race>Human</race>
+    <defaultFactionDef>Faction_VenusProject</defaultFactionDef>
+    <itemQuality>Normal</itemQuality>
+    <invNutrition>2.55</invNutrition>
+    <maxGenerationAge>55</maxGenerationAge>
+    <chemicalAddictionChance>0</chemicalAddictionChance>
+    <combatEnhancingDrugsChance>0</combatEnhancingDrugsChance>
+    <backstoryCryptosleepCommonality>0.15</backstoryCryptosleepCommonality>
+    <ignoreIdeoApparelColors>true</ignoreIdeoApparelColors>
+  </PawnKindDef>
+
+  <!-- Архитектор: лидер без короны, белая роба и поясной щит -->
+  <PawnKindDef ParentName="VP_Base">
+    <defName>VP_Architect</defName>
+    <label>venus project architect</label>
+    <labelPlural>venus project architects</labelPlural>
+    <combatPower>45</combatPower>
+    <isFighter>true</isFighter>
+    <factionLeader>true</factionLeader>
+    <gearHealthRange>0.7~2.0</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Robe</li>
+      <li>Apparel_ShieldBelt</li>
+    </apparelRequired>
+    <apparelMoney>1200~2000</apparelMoney>
+    <apparelColor>(0.70, 0.95, 0.90)</apparelColor>
+    <weaponTags>
+      <li MayRequire="Ludeon.RimWorld.Royalty">EltexStaff</li>
+    </weaponTags>
+    <weaponMoney>500~900</weaponMoney>
+    <techHediffsChance>0.35</techHediffsChance>
+    <techHediffsMoney>200~600</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Social</skill>
+        <range>8~16</range>
+      </li>
+      <li>
+        <skill>Intellectual</skill>
+        <range>8~16</range>
+      </li>
+      <li>
+        <skill>Shooting</skill>
+        <range>4~10</range>
+      </li>
+    </skills>
+    <initialWillRange>4~8</initialWillRange>
+    <initialResistanceRange>20~30</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Куратор: учёный и врач, без оружия -->
+  <PawnKindDef ParentName="VP_Base">
+    <defName>VP_Curator</defName>
+    <label>venus project curator</label>
+    <labelPlural>venus project curators</labelPlural>
+    <combatPower>20</combatPower>
+    <isFighter>false</isFighter>
+    <gearHealthRange>0.6~1.8</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Robe</li>
+    </apparelRequired>
+    <apparelMoney>900~1400</apparelMoney>
+    <apparelColor>(0.72, 0.94, 0.90)</apparelColor>
+    <techHediffsChance>0.4</techHediffsChance>
+    <techHediffsMoney>200~600</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Intellectual</skill>
+        <range>10~18</range>
+      </li>
+      <li>
+        <skill>Medicine</skill>
+        <range>6~14</range>
+      </li>
+      <li>
+        <skill>Social</skill>
+        <range>4~10</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>16~26</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Страж: силовая броня, шлем, щит и космическое оружие -->
+  <PawnKindDef ParentName="VP_Base">
+    <defName>VP_Guardian</defName>
+    <label>venus project guardian</label>
+    <labelPlural>venus project guardians</labelPlural>
+    <combatPower>110</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.7~2.2</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_PowerArmor</li>
+      <li>Apparel_PowerArmorHelmet</li>
+      <li>Apparel_ShieldBelt</li>
+    </apparelRequired>
+    <apparelMoney>2500~4000</apparelMoney>
+    <apparelColor>(0.68, 0.92, 0.88)</apparelColor>
+    <weaponTags>
+      <li>SpacerGun</li>
+      <li>GrenadeEMP</li>
+    </weaponTags>
+    <weaponMoney>1500~2500</weaponMoney>
+    <techHediffsChance>0.5</techHediffsChance>
+    <techHediffsMoney>300~900</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>8~16</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>5~10</range>
+      </li>
+    </skills>
+    <initialWillRange>4~8</initialWillRange>
+    <initialResistanceRange>25~35</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Смотритель: медик и снабженец, дымовые гранаты вместо убийства -->
+  <PawnKindDef ParentName="VP_Base">
+    <defName>VP_Warden</defName>
+    <label>venus project warden</label>
+    <labelPlural>venus project wardens</labelPlural>
+    <combatPower>45</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.5~2.0</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_SimpleHelmet</li>
+    </apparelRequired>
+    <apparelMoney>1000~1600</apparelMoney>
+    <apparelColor>(0.60, 0.86, 0.82)</apparelColor>
+    <weaponTags>
+      <li>GrenadeSmoke</li>
+    </weaponTags>
+    <weaponMoney>500~900</weaponMoney>
+    <techHediffsChance>0.35</techHediffsChance>
+    <techHediffsMoney>200~500</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Medicine</skill>
+        <range>8~16</range>
+      </li>
+      <li>
+        <skill>Social</skill>
+        <range>6~12</range>
+      </li>
+      <li>
+        <skill>Shooting</skill>
+        <range>3~8</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>14~22</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Посланник: торговец и дипломат, роба и шляпа, без оружия -->
+  <PawnKindDef ParentName="VP_Base">
+    <defName>VP_Envoy</defName>
+    <label>venus project envoy</label>
+    <labelPlural>venus project envoys</labelPlural>
+    <combatPower>25</combatPower>
+    <isFighter>false</isFighter>
+    <trader>true</trader>
+    <gearHealthRange>0.6~1.8</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Robe</li>
+      <li>Apparel_CowboyHat</li>
+    </apparelRequired>
+    <apparelMoney>800~1400</apparelMoney>
+    <apparelColor>(0.74, 0.96, 0.92)</apparelColor>
+    <inventoryOptions>
+      <skipChance>0.5</skipChance>
+      <subOptionsTakeAll>
+        <li>
+          <thingDef>Silver</thingDef>
+          <countRange>20~60</countRange>
+        </li>
+        <li>
+          <thingDef>MedicineIndustrial</thingDef>
+          <countRange>5~15</countRange>
+        </li>
+        <li>
+          <thingDef>MedicineUltratech</thingDef>
+          <countRange>1~4</countRange>
+        </li>
+        <li>
+          <thingDef>ComponentIndustrial</thingDef>
+          <countRange>3~8</countRange>
+        </li>
+        <li>
+          <thingDef>MealSurvivalPack</thingDef>
+          <countRange>5~15</countRange>
+        </li>
+      </subOptionsTakeAll>
+    </inventoryOptions>
+    <skills>
+      <li>
+        <skill>Social</skill>
+        <range>10~18</range>
+      </li>
+      <li>
+        <skill>Intellectual</skill>
+        <range>5~12</range>
+      </li>
+    </skills>
+    <initialWillRange>2~5</initialWillRange>
+    <initialResistanceRange>12~20</initialResistanceRange>
+  </PawnKindDef>
+
+  <!--
+    === DLC-варианты ===
+    Каждый Def целиком под MayRequire, поэтому без DLC он не грузится.
+    Ссылки на них в FactionDef.pawnGroupMakers тоже помечены MayRequire.
+  -->
+
+  <!-- Royalty: полный элтекс-комплект (рубашка + жилет + мантия) и посох -->
+  <PawnKindDef ParentName="VP_Base" MayRequire="Ludeon.RimWorld.Royalty">
+    <defName>VP_ArchitectEltex</defName>
+    <label>venus project eltex architect</label>
+    <labelPlural>venus project eltex architects</labelPlural>
+    <combatPower>50</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.8~2.0</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_PsyfocusShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_PsyfocusVest</li>
+      <li>Apparel_PsyfocusRobe</li>
+      <li>Apparel_ShieldBelt</li>
+    </apparelRequired>
+    <apparelMoney>2500~4000</apparelMoney>
+    <apparelColor>(0.70, 0.95, 0.90)</apparelColor>
+    <weaponTags>
+      <li>EltexStaff</li>
+    </weaponTags>
+    <weaponMoney>700~1200</weaponMoney>
+    <techHediffsChance>0.5</techHediffsChance>
+    <techHediffsMoney>300~900</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Intellectual</skill>
+        <range>12~20</range>
+      </li>
+      <li>
+        <skill>Social</skill>
+        <range>6~14</range>
+      </li>
+      <li>
+        <skill>Shooting</skill>
+        <range>3~8</range>
+      </li>
+    </skills>
+    <initialWillRange>4~8</initialWillRange>
+    <initialResistanceRange>22~32</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Royalty: парадная рубашка и роба для церемоний -->
+  <PawnKindDef ParentName="VP_Base" MayRequire="Ludeon.RimWorld.Royalty">
+    <defName>VP_EnvoyRoyal</defName>
+    <label>venus project grand envoy</label>
+    <labelPlural>venus project grand envoys</labelPlural>
+    <combatPower>30</combatPower>
+    <isFighter>false</isFighter>
+    <trader>true</trader>
+    <gearHealthRange>0.7~1.8</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_ShirtRuffle</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Robe</li>
+      <li>Apparel_CowboyHat</li>
+    </apparelRequired>
+    <apparelMoney>1800~2800</apparelMoney>
+    <apparelColor>(0.82, 0.98, 0.94)</apparelColor>
+    <inventoryOptions>
+      <skipChance>0.3</skipChance>
+      <subOptionsTakeAll>
+        <li>
+          <thingDef>Silver</thingDef>
+          <countRange>40~100</countRange>
+        </li>
+        <li>
+          <thingDef>MedicineUltratech</thingDef>
+          <countRange>3~8</countRange>
+        </li>
+        <li>
+          <thingDef>ComponentSpacer</thingDef>
+          <countRange>2~6</countRange>
+        </li>
+        <li>
+          <thingDef>MealSurvivalPack</thingDef>
+          <countRange>8~20</countRange>
+        </li>
+      </subOptionsTakeAll>
+    </inventoryOptions>
+    <skills>
+      <li>
+        <skill>Social</skill>
+        <range>12~20</range>
+      </li>
+      <li>
+        <skill>Intellectual</skill>
+        <range>6~14</range>
+      </li>
+    </skills>
+    <initialWillRange>2~5</initialWillRange>
+    <initialResistanceRange>12~20</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Royalty: страж с ранцем широкого щита (Belt вместо поясного щита) -->
+  <PawnKindDef ParentName="VP_Base" MayRequire="Ludeon.RimWorld.Royalty">
+    <defName>VP_GuardianElite</defName>
+    <label>venus project broadshield guardian</label>
+    <labelPlural>venus project broadshield guardians</labelPlural>
+    <combatPower>130</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.8~2.2</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_BasicShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_PowerArmor</li>
+      <li>Apparel_PowerArmorHelmet</li>
+      <li>Apparel_PackBroadshield</li>
+    </apparelRequired>
+    <apparelMoney>3000~4500</apparelMoney>
+    <apparelColor>(0.66, 0.90, 0.86)</apparelColor>
+    <weaponTags>
+      <li>SpacerGun</li>
+      <li>UltratechMelee</li>
+    </weaponTags>
+    <weaponMoney>1800~3000</weaponMoney>
+    <techHediffsChance>0.55</techHediffsChance>
+    <techHediffsMoney>300~900</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>8~16</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>6~12</range>
+      </li>
+    </skills>
+    <initialWillRange>4~8</initialWillRange>
+    <initialResistanceRange>26~36</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Odyssey: вакуумный смотритель орбитальных станций -->
+  <PawnKindDef ParentName="VP_Base" MayRequire="Ludeon.RimWorld.Odyssey">
+    <defName>VP_VoidWarden</defName>
+    <label>venus project void warden</label>
+    <labelPlural>venus project void wardens</labelPlural>
+    <combatPower>85</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.7~2.2</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_Vacsuit</li>
+      <li>Apparel_VacsuitHelmet</li>
+      <li>Apparel_ShieldBelt</li>
+    </apparelRequired>
+    <apparelMoney>2600~4200</apparelMoney>
+    <apparelColor>(0.62, 0.88, 0.84)</apparelColor>
+    <weaponTags>
+      <li>SpacerGun</li>
+    </weaponTags>
+    <weaponMoney>1400~2400</weaponMoney>
+    <techHediffsChance>0.45</techHediffsChance>
+    <techHediffsMoney>300~800</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>7~14</range>
+      </li>
+      <li>
+        <skill>Intellectual</skill>
+        <range>4~10</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>18~28</initialResistanceRange>
+  </PawnKindDef>
+
+</Defs>

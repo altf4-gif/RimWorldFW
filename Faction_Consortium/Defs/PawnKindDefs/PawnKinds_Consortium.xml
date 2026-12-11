@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Типы пешек Консорциума (DESIGN.md, раздел 3.3).
+    Снаряжение — только ванильные ThingDef'ы; одежда задаётся через apparelRequired,
+    оружие — через ванильные теги. DLC-предметы обёрнуты в MayRequire.
+  -->
+  <PawnKindDef Name="CON_Base" Abstract="True">
+    <race>Human</race>
+    <defaultFactionDef>Faction_Consortium</defaultFactionDef>
+    <itemQuality>Normal</itemQuality>
+    <invNutrition>2.55</invNutrition>
+    <maxGenerationAge>55</maxGenerationAge>
+    <chemicalAddictionChance>0.08</chemicalAddictionChance>
+    <combatEnhancingDrugsChance>0.25</combatEnhancingDrugsChance>
+    <combatEnhancingDrugsCount>0~2</combatEnhancingDrugsCount>
+    <backstoryCryptosleepCommonality>0.15</backstoryCryptosleepCommonality>
+    <ignoreIdeoApparelColors>true</ignoreIdeoApparelColors>
+  </PawnKindDef>
+
+  <!-- Директор: лидер фракции, золотой костюм, личное оружие -->
+  <PawnKindDef ParentName="CON_Base">
+    <defName>CON_Executive</defName>
+    <label>consortium executive</label>
+    <labelPlural>consortium executives</labelPlural>
+    <combatPower>100</combatPower>
+    <isFighter>true</isFighter>
+    <factionLeader>true</factionLeader>
+    <gearHealthRange>1~2.5</gearHealthRange>
+    <apparelRequired>
+      <li MayRequire="Ludeon.RimWorld.Royalty">Apparel_ShirtRuffle</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_BowlerHat</li>
+    </apparelRequired>
+    <apparelMoney>2500~4000</apparelMoney>
+    <apparelColor>(0.85, 0.70, 0.20)</apparelColor>
+    <weaponTags>
+      <li>ShortShots</li>
+      <li>SimpleGun</li>
+    </weaponTags>
+    <weaponMoney>900~1800</weaponMoney>
+    <techHediffsChance>0.6</techHediffsChance>
+    <techHediffsMoney>1000~2000</techHediffsMoney>
+    <techHediffsTags>
+      <li>Advanced</li>
+      <li MayRequire="Ludeon.RimWorld.Royalty">ImplantEmpireCommon</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Social</skill>
+        <range>8~16</range>
+      </li>
+      <li>
+        <skill>Shooting</skill>
+        <range>4~10</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>20~35</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Охрана: разведывательная броня и штурмовая винтовка -->
+  <PawnKindDef ParentName="CON_Base">
+    <defName>CON_Guard</defName>
+    <label>consortium guard</label>
+    <labelPlural>consortium guards</labelPlural>
+    <combatPower>85</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.8~3.0</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_ArmorRecon</li>
+      <li>Apparel_ArmorHelmetRecon</li>
+    </apparelRequired>
+    <apparelMoney>1800~3000</apparelMoney>
+    <apparelColor>(0.25, 0.26, 0.30)</apparelColor>
+    <weaponTags>
+      <li>AssaultRifle</li>
+    </weaponTags>
+    <weaponMoney>1200~2000</weaponMoney>
+    <techHediffsChance>0.2</techHediffsChance>
+    <techHediffsMoney>500~1200</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>6~12</range>
+      </li>
+    </skills>
+    <initialWillRange>2~4</initialWillRange>
+    <initialResistanceRange>12~20</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Снайпер: разведброня и снайперская винтовка -->
+  <PawnKindDef ParentName="CON_Base">
+    <defName>CON_Marksman</defName>
+    <label>consortium marksman</label>
+    <labelPlural>consortium marksmen</labelPlural>
+    <combatPower>110</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.8~3.0</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_ArmorRecon</li>
+      <li>Apparel_ArmorHelmetRecon</li>
+    </apparelRequired>
+    <apparelMoney>1800~3000</apparelMoney>
+    <apparelColor>(0.20, 0.22, 0.26)</apparelColor>
+    <weaponTags>
+      <li>SniperRifle</li>
+    </weaponTags>
+    <weaponMoney>1000~1600</weaponMoney>
+    <techHediffsChance>0.3</techHediffsChance>
+    <techHediffsMoney>700~1500</techHediffsMoney>
+    <techHediffsTags>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>10~18</range>
+      </li>
+    </skills>
+    <initialWillRange>2~5</initialWillRange>
+    <initialResistanceRange>14~24</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Кибергвардия: силовая броня, spacer-оружие, почти полная аугментация -->
+  <PawnKindDef ParentName="CON_Base">
+    <defName>CON_CyberGuard</defName>
+    <label>consortium cyber-guard</label>
+    <labelPlural>consortium cyber-guards</labelPlural>
+    <combatPower>180</combatPower>
+    <isFighter>true</isFighter>
+    <canBeSapper>true</canBeSapper>
+    <isGoodBreacher>true</isGoodBreacher>
+    <gearHealthRange>1~1.5</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_PowerArmor</li>
+      <li>Apparel_PowerArmorHelmet</li>
+    </apparelRequired>
+    <apparelMoney>5000~8000</apparelMoney>
+    <apparelColor>(0.78, 0.62, 0.18)</apparelColor>
+    <weaponTags>
+      <li>SpacerGun</li>
+    </weaponTags>
+    <weaponMoney>2500~4500</weaponMoney>
+    <techHediffsChance>1</techHediffsChance>
+    <techHediffsMoney>1500~3000</techHediffsMoney>
+    <techHediffsTags>
+      <li>Advanced</li>
+      <li MayRequire="Ludeon.RimWorld.Royalty">ImplantEmpireCommon</li>
+    </techHediffsTags>
+    <biocodeWeaponChance>0.25</biocodeWeaponChance>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>8~16</range>
+      </li>
+    </skills>
+    <initialWillRange>3~5</initialWillRange>
+    <initialResistanceRange>25~40</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Дуэлянт: ультратех-клинок, поясной щит, элитная броня -->
+  <PawnKindDef ParentName="CON_Base">
+    <defName>CON_Duelist</defName>
+    <label>consortium duelist</label>
+    <labelPlural>consortium duelists</labelPlural>
+    <combatPower>160</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.9~2.0</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_ArmorRecon</li>
+      <li>Apparel_ArmorHelmetRecon</li>
+      <li>Apparel_ShieldBelt</li>
+    </apparelRequired>
+    <apparelMoney>2500~4000</apparelMoney>
+    <apparelColor>(0.55, 0.42, 0.12)</apparelColor>
+    <weaponTags>
+      <li>UltratechMelee</li>
+      <li MayRequire="Ludeon.RimWorld.Royalty">Bladelink</li>
+    </weaponTags>
+    <weaponMoney>3000~6000</weaponMoney>
+    <techHediffsChance>1</techHediffsChance>
+    <techHediffsMoney>1500~2500</techHediffsMoney>
+    <techHediffsTags>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <biocodeWeaponChance>0.2</biocodeWeaponChance>
+    <skills>
+      <li>
+        <skill>Melee</skill>
+        <range>12~20</range>
+      </li>
+    </skills>
+    <initialWillRange>3~5</initialWillRange>
+    <initialResistanceRange>22~36</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Торговец: парадный костюм, серебро в карманах -->
+  <PawnKindDef ParentName="CON_Base">
+    <defName>CON_Trader</defName>
+    <label>consortium trader</label>
+    <labelPlural>consortium traders</labelPlural>
+    <combatPower>40</combatPower>
+    <isFighter>false</isFighter>
+    <trader>true</trader>
+    <apparelRequired>
+      <li MayRequire="Ludeon.RimWorld.Royalty">Apparel_ShirtRuffle</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_BowlerHat</li>
+    </apparelRequired>
+    <apparelMoney>2000~3500</apparelMoney>
+    <apparelColor>(0.72, 0.62, 0.38)</apparelColor>
+    <weaponTags>
+      <li>SimpleGun</li>
+    </weaponTags>
+    <weaponMoney>300~600</weaponMoney>
+    <techHediffsChance>0.3</techHediffsChance>
+    <techHediffsMoney>500~1500</techHediffsMoney>
+    <techHediffsTags>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <inventoryOptions>
+      <skipChance>0.7</skipChance>
+      <subOptionsTakeAll>
+        <li>
+          <thingDef>Silver</thingDef>
+          <countRange>30~100</countRange>
+        </li>
+      </subOptionsTakeAll>
+    </inventoryOptions>
+    <skills>
+      <li>
+        <skill>Social</skill>
+        <range>6~14</range>
+      </li>
+    </skills>
+    <initialWillRange>1~3</initialWillRange>
+    <initialResistanceRange>10~18</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Клерк: гражданский служащий для поселений и визитов -->
+  <PawnKindDef ParentName="CON_Base">
+    <defName>CON_Clerk</defName>
+    <label>consortium clerk</label>
+    <labelPlural>consortium clerks</labelPlural>
+    <combatPower>30</combatPower>
+    <isFighter>false</isFighter>
+    <gearHealthRange>0.4~2.0</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_CollarShirt</li>
+      <li>Apparel_Pants</li>
+      <li>Apparel_Jacket</li>
+      <li>Apparel_BowlerHat</li>
+    </apparelRequired>
+    <apparelMoney>800~1500</apparelMoney>
+    <apparelColor>(0.55, 0.52, 0.45)</apparelColor>
+    <weaponTags>
+      <li>SimpleGun</li>
+    </weaponTags>
+    <weaponMoney>200~400</weaponMoney>
+    <techHediffsChance>0.1</techHediffsChance>
+    <techHediffsMoney>200~600</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <initialWillRange>0~2</initialWillRange>
+    <initialResistanceRange>6~12</initialResistanceRange>
+  </PawnKindDef>
+
+</Defs>

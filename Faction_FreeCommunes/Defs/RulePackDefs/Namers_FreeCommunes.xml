@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Имена анархистских коммун и союзов -->
+  <RulePackDef>
+    <defName>NamerFactionFreeCommunes</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=5)->[FCP_adjective] [FCP_group]</li>
+        <li>r_name(p=3)->The [FCP_group] of [FCP_place]</li>
+        <li>r_name(p=2)->[FCP_group] of [FCP_place]</li>
+        <li>r_name(p=1)->[FCP_adjective] [FCP_place] [FCP_group]</li>
+
+        <li>FCP_adjective->Free</li>
+        <li>FCP_adjective->Unbound</li>
+        <li>FCP_adjective->Wild</li>
+        <li>FCP_adjective->Broken</li>
+        <li>FCP_adjective->Iron</li>
+        <li>FCP_adjective->People's</li>
+        <li>FCP_adjective->Red</li>
+        <li>FCP_adjective->Black</li>
+        <li>FCP_adjective->Open</li>
+        <li>FCP_adjective->Loose</li>
+        <li>FCP_adjective->Rough</li>
+        <li>FCP_adjective->Lawless</li>
+
+        <li>FCP_group->Communes</li>
+        <li>FCP_group->Communards</li>
+        <li>FCP_group->Assembly</li>
+        <li>FCP_group->Federation</li>
+        <li>FCP_group->Union</li>
+        <li>FCP_group->Collective</li>
+        <li>FCP_group->Barricade</li>
+        <li>FCP_group->Front</li>
+        <li>FCP_group->League</li>
+        <li>FCP_group->Movement</li>
+        <li>FCP_group->Council</li>
+
+        <li>FCP_place->the Rim</li>
+        <li>FCP_place->the Frontier</li>
+        <li>FCP_place->the Wastes</li>
+        <li>FCP_place->the Reach</li>
+        <li>FCP_place->the Verge</li>
+        <li>FCP_place->the Marches</li>
+        <li>FCP_place->the Belt</li>
+        <li>FCP_place->the Coast</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <!-- Названия коммун, баррикад и стоянок -->
+  <RulePackDef>
+    <defName>NamerSettlementFreeCommunes</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=4)->[FCP_site] [FCP_settlement]</li>
+        <li>r_name(p=3)->Commune [FCP_site]</li>
+        <li>r_name(p=2)->[FCP_prefix] [FCP_site]</li>
+        <li>r_name(p=1)->[FCP_site] [FCP_settlement] [FCP_sector]</li>
+
+        <li>FCP_site->Ash</li>
+        <li>FCP_site->Rust</li>
+        <li>FCP_site->Coal</li>
+        <li>FCP_site->Blackwater</li>
+        <li>FCP_site->Thorn</li>
+        <li>FCP_site->Hollow</li>
+        <li>FCP_site->Ember</li>
+        <li>FCP_site->Scrap</li>
+        <li>FCP_site->Liberty</li>
+        <li>FCP_site->Barrel</li>
+        <li>FCP_site->Broken</li>
+        <li>FCP_site->Redgate</li>
+
+        <li>FCP_settlement->Commune</li>
+        <li>FCP_settlement->Barricade</li>
+        <li>FCP_settlement->Camp</li>
+        <li>FCP_settlement->Freehold</li>
+        <li>FCP_settlement->Collective</li>
+        <li>FCP_settlement->Commons</li>
+        <li>FCP_settlement->Enclave</li>
+        <li>FCP_settlement->Post</li>
+        <li>FCP_settlement->Yard</li>
+        <li>FCP_settlement->Warren</li>
+
+        <li>FCP_prefix->Old</li>
+        <li>FCP_prefix->New</li>
+        <li>FCP_prefix->Free</li>
+        <li>FCP_prefix->Upper</li>
+        <li>FCP_prefix->Lower</li>
+        <li>FCP_prefix->Far</li>
+
+        <li>FCP_sector->I</li>
+        <li>FCP_sector->II</li>
+        <li>FCP_sector->III</li>
+        <li>FCP_sector->IV</li>
+        <li>FCP_sector->V</li>
+        <li>FCP_sector->VII</li>
+        <li>FCP_sector->IX</li>
+        <li>FCP_sector->XII</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+</Defs>

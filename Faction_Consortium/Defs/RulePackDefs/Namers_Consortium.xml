@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Корпоративные имена фракции -->
+  <RulePackDef>
+    <defName>NamerFactionConsortium</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=5)->[CON_prefix] [CON_corp]</li>
+        <li>r_name(p=3)->[CON_prefix] [CON_corp] [CON_group]</li>
+        <li>r_name(p=2)->[CON_prefix] [CON_group]</li>
+        <li>r_name(p=1)->[CON_prefix] [CON_corp] of [CON_region]</li>
+
+        <li>CON_prefix->Aurel</li>
+        <li>CON_prefix->Vant</li>
+        <li>CON_prefix->Kestrel</li>
+        <li>CON_prefix->Orion</li>
+        <li>CON_prefix->Helios</li>
+        <li>CON_prefix->Zephyr</li>
+        <li>CON_prefix->Cerberus</li>
+        <li>CON_prefix->Atlas</li>
+        <li>CON_prefix->Vega</li>
+        <li>CON_prefix->Meridian</li>
+        <li>CON_prefix->Argent</li>
+        <li>CON_prefix->Cygnus</li>
+        <li>CON_prefix->Polaris</li>
+        <li>CON_prefix->Nocturne</li>
+
+        <li>CON_corp->Consolidated</li>
+        <li>CON_corp->Holdings</li>
+        <li>CON_corp->Dynamics</li>
+        <li>CON_corp->Capital</li>
+        <li>CON_corp->Industries</li>
+        <li>CON_corp->Securities</li>
+        <li>CON_corp->Trust</li>
+        <li>CON_corp->Combine</li>
+        <li>CON_corp->Syndicate</li>
+        <li>CON_corp->Ventures</li>
+        <li>CON_corp->Logistics</li>
+        <li>CON_corp->Systems</li>
+        <li>CON_corp->Partners</li>
+        <li>CON_corp->Assurance</li>
+
+        <li>CON_group->Group</li>
+        <li>CON_group->Corporation</li>
+        <li>CON_group->Cartel</li>
+        <li>CON_group->Consortium</li>
+        <li>CON_group->Conglomerate</li>
+        <li>CON_group->Enterprise</li>
+
+        <li>CON_region->the Rim</li>
+        <li>CON_region->the Frontier</li>
+        <li>CON_region->the Reach</li>
+        <li>CON_region->the Expanse</li>
+        <li>CON_region->the Verge</li>
+        <li>CON_region->the Belt</li>
+        <li>CON_region->the Marches</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <!-- Названия поселений, терминалов и филиалов -->
+  <RulePackDef>
+    <defName>NamerSettlementConsortium</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=4)->[CON_place] [CON_settlement]</li>
+        <li>r_name(p=3)->[CON_place]-[CON_sector]</li>
+        <li>r_name(p=2)->[CON_settlement_prefix] [CON_place]</li>
+        <li>r_name(p=1)->[CON_place] [CON_settlement] [CON_sector]</li>
+
+        <li>CON_place->Aurel</li>
+        <li>CON_place->Vant</li>
+        <li>CON_place->Kestrel</li>
+        <li>CON_place->Orion</li>
+        <li>CON_place->Helios</li>
+        <li>CON_place->Zephyr</li>
+        <li>CON_place->Atlas</li>
+        <li>CON_place->Vega</li>
+        <li>CON_place->Meridian</li>
+        <li>CON_place->Argent</li>
+        <li>CON_place->Cygnus</li>
+        <li>CON_place->Polaris</li>
+
+        <li>CON_settlement->Terminal</li>
+        <li>CON_settlement->Depot</li>
+        <li>CON_settlement->Complex</li>
+        <li>CON_settlement->Arcade</li>
+        <li>CON_settlement->Exchange</li>
+        <li>CON_settlement->Spire</li>
+        <li>CON_settlement->Plaza</li>
+        <li>CON_settlement->Hub</li>
+        <li>CON_settlement->Station</li>
+        <li>CON_settlement->Facility</li>
+        <li>CON_settlement->Works</li>
+
+        <li>CON_settlement_prefix->Port</li>
+        <li>CON_settlement_prefix->New</li>
+        <li>CON_settlement_prefix->Site</li>
+        <li>CON_settlement_prefix->Outer</li>
+        <li>CON_settlement_prefix->Central</li>
+
+        <li>CON_sector->01</li>
+        <li>CON_sector->02</li>
+        <li>CON_sector->03</li>
+        <li>CON_sector->07</li>
+        <li>CON_sector->12</li>
+        <li>CON_sector->17</li>
+        <li>CON_sector->23</li>
+        <li>CON_sector->34</li>
+        <li>CON_sector->41</li>
+        <li>CON_sector->58</li>
+        <li>CON_sector->77</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+</Defs>

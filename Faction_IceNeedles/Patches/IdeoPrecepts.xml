@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!--
+    DESIGN.md требует для Ледниглов прецепты DrugUse_Prohibited и Charity_Important,
+    но в ванили они привязаны к мемам, которых у фракции нет. Патч добавляет
+    мем Loyalist в их associatedMemes, а FactionDef запрещает конкурирующие
+    прецепты для этих вопросов. Работает только при установленной Ideology.
+  -->
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Ideology">
+    <xpath>Defs/PreceptDef[defName="DrugUse_Prohibited"]/associatedMemes</xpath>
+    <value>
+      <li>Loyalist</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Ideology">
+    <xpath>Defs/PreceptDef[defName="Charity_Important"]/associatedMemes</xpath>
+    <value>
+      <li>Loyalist</li>
+    </value>
+  </Operation>
+</Patch>

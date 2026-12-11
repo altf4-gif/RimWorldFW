@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Имена утопических проектов, согласий и сетей взаимопомощи -->
+  <RulePackDef>
+    <defName>NamerFactionVenusProject</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=5)->[VNP_adjective] [VNP_group]</li>
+        <li>r_name(p=3)->The [VNP_group] of [VNP_place]</li>
+        <li>r_name(p=2)->[VNP_group] of [VNP_place]</li>
+        <li>r_name(p=1)->[VNP_adjective] [VNP_place] [VNP_group]</li>
+
+        <li>VNP_adjective->Venus</li>
+        <li>VNP_adjective->Solar</li>
+        <li>VNP_adjective->Verdant</li>
+        <li>VNP_adjective->Radiant</li>
+        <li>VNP_adjective->Free</li>
+        <li>VNP_adjective->Open</li>
+        <li>VNP_adjective->Bright</li>
+        <li>VNP_adjective->Clear</li>
+        <li>VNP_adjective->Living</li>
+        <li>VNP_adjective->Golden</li>
+        <li>VNP_adjective->Quiet</li>
+        <li>VNP_adjective->Shared</li>
+
+        <li>VNP_group->Project</li>
+        <li>VNP_group->Initiative</li>
+        <li>VNP_group->Accord</li>
+        <li>VNP_group->Collective</li>
+        <li>VNP_group->Network</li>
+        <li>VNP_group->Assembly</li>
+        <li>VNP_group->Foundation</li>
+        <li>VNP_group->Enclave</li>
+        <li>VNP_group->Commons</li>
+        <li>VNP_group->Horizon</li>
+
+        <li>VNP_place->the Rim</li>
+        <li>VNP_place->the Frontier</li>
+        <li>VNP_place->the Green Belt</li>
+        <li>VNP_place->the Verge</li>
+        <li>VNP_place->the Ocean</li>
+        <li>VNP_place->the Dawn</li>
+        <li>VNP_place->the Reach</li>
+        <li>VNP_place->the Commons</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <!-- Названия поселений: сады, купола, террасы и убежища -->
+  <RulePackDef>
+    <defName>NamerSettlementVenusProject</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=4)->[VNP_site] [VNP_settlement]</li>
+        <li>r_name(p=3)->[VNP_settlement] of [VNP_site]</li>
+        <li>r_name(p=2)->[VNP_prefix] [VNP_site]</li>
+        <li>r_name(p=1)->[VNP_site] [VNP_settlement] [VNP_sector]</li>
+
+        <li>VNP_site->Aurora</li>
+        <li>VNP_site->Eden</li>
+        <li>VNP_site->Solace</li>
+        <li>VNP_site->Verdant</li>
+        <li>VNP_site->Helios</li>
+        <li>VNP_site->Gaia</li>
+        <li>VNP_site->Atlas</li>
+        <li>VNP_site->Meridian</li>
+        <li>VNP_site->Horizon</li>
+        <li>VNP_site->Brightwater</li>
+        <li>VNP_site->New Dawn</li>
+        <li>VNP_site->Concord</li>
+
+        <li>VNP_settlement->Haven</li>
+        <li>VNP_settlement->Enclave</li>
+        <li>VNP_settlement->Commune</li>
+        <li>VNP_settlement->Collective</li>
+        <li>VNP_settlement->Sanctuary</li>
+        <li>VNP_settlement->Settlement</li>
+        <li>VNP_settlement->Garden</li>
+        <li>VNP_settlement->Terrace</li>
+        <li>VNP_settlement->Dome</li>
+        <li>VNP_settlement->Colony</li>
+
+        <li>VNP_prefix->New</li>
+        <li>VNP_prefix->Upper</li>
+        <li>VNP_prefix->Lower</li>
+        <li>VNP_prefix->Old</li>
+        <li>VNP_prefix->Far</li>
+        <li>VNP_prefix->First</li>
+
+        <li>VNP_sector->I</li>
+        <li>VNP_sector->II</li>
+        <li>VNP_sector->III</li>
+        <li>VNP_sector->IV</li>
+        <li>VNP_sector->V</li>
+        <li>VNP_sector->VII</li>
+        <li>VNP_sector->IX</li>
+        <li>VNP_sector->XII</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+</Defs>

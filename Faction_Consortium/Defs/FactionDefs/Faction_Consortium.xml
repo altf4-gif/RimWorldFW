@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Консорциум — транснациональный картель (DESIGN.md, раздел 3.3).
+    Наследуемся от ванильной абстрактной фракции аутлендеров, чтобы получить
+    все обязательные поля FactionDef, и переопределяем то, что нужно.
+  -->
+  <FactionDef ParentName="OutlanderFactionBase">
+    <defName>Faction_Consortium</defName>
+    <label>Consortium</label>
+    <description>Golden towers, private armies and contracts written in blood. The Consortium is a transnational cartel that owns refineries, orbital docks, laboratories and, when necessary, whole nations. For its shareholders everything has a price: land, loyalty, organs, even the law.\n\nIts executives live in gold and chrome, its guards wear recon armor, and its cyber-guards are more machine than employee. The Consortium sells weapons, components, medicine and implants, and it pays well — as long as the contract is honored. Break it, and the board will send a collection team.</description>
+    <pawnSingular>consortium employee</pawnSingular>
+    <pawnsPlural>consortium employees</pawnsPlural>
+    <leaderTitle>director</leaderTitle>
+
+    <techLevel>Spacer</techLevel>
+    <factionIconPath>World/WorldObjects/Expanding/Town</factionIconPath>
+    <factionNameMaker>NamerFactionConsortium</factionNameMaker>
+    <settlementNameMaker>NamerSettlementConsortium</settlementNameMaker>
+
+    <allowedCultures Inherit="False">
+      <li>Astropolitan</li>
+    </allowedCultures>
+
+    <colorSpectrum Inherit="False">
+      <li>(0.85, 0.70, 0.20)</li>
+      <li>(0.65, 0.50, 0.12)</li>
+    </colorSpectrum>
+
+    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
+    <configurationListOrderPriority>55</configurationListOrderPriority>
+
+    <canSiege>true</canSiege>
+    <canStageAttacks>true</canStageAttacks>
+    <naturalEnemy>false</naturalEnemy>
+    <permanentEnemy>false</permanentEnemy>
+
+    <!--
+      Идеология: Individualist + HighLife + Transhumanist, структура — Structure_Ideological.
+      Все элементы Ideology обёрнуты в MayRequire, чтобы фракция работала и без DLC.
+    -->
+    <requiredMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Individualist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">HighLife</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Transhumanist</li>
+    </requiredMemes>
+    <disallowedMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Structure_Animist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Nudism</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Blindsight</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">TreeConnection</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">AnimalPersonhood</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Raider</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">PainIsVirtue</li>
+    </disallowedMemes>
+    <structureMemeWeights Inherit="False">
+      <Structure_Ideological MayRequire="Ludeon.RimWorld.Ideology">10</Structure_Ideological>
+    </structureMemeWeights>
+    <!-- Не даём генератору выдать «корпорации», выступающей за рабство и казни,
+         противоположные прецепты. Приемлемые варианты остаются в пуле мема Individualist. -->
+    <disallowedPrecepts Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Abhorrent</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Execution_Abhorrent</li>
+    </disallowedPrecepts>
+    <styles Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Techist</li>
+    </styles>
+
+    <!-- Spacer-фракция: интеллектуалы-джины и боевые хусары -->
+    <xenotypeSet Inherit="False">
+      <xenotypeChances>
+        <Genie MayRequire="Ludeon.RimWorld.Biotech">0.15</Genie>
+        <Hussar MayRequire="Ludeon.RimWorld.Biotech">0.10</Hussar>
+        <Highmate MayRequire="Ludeon.RimWorld.Biotech">0.03</Highmate>
+        <Neanderthal MayRequire="Ludeon.RimWorld.Biotech">0.02</Neanderthal>
+        <Starjack MayRequire="Ludeon.RimWorld.Biotech,Ludeon.RimWorld.Odyssey">0.05</Starjack>
+      </xenotypeChances>
+    </xenotypeSet>
+
+    <backstoryFilters Inherit="False">
+      <li>
+        <categories>
+          <li>Offworld</li>
+        </categories>
+        <commonality>0.8</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>Outlander</li>
+        </categories>
+        <commonality>0.2</commonality>
+      </li>
+    </backstoryFilters>
+
+    <caravanTraderKinds Inherit="False">
+      <li>Caravan_Outlander_BulkGoods</li>
+      <li>Caravan_Outlander_CombatSupplier</li>
+      <li>Caravan_Outlander_Exotic</li>
+      <li>Caravan_Outlander_PirateMerchant</li>
+    </caravanTraderKinds>
+    <visitorTraderKinds Inherit="False">
+      <li>Visitor_Outlander_Standard</li>
+    </visitorTraderKinds>
+    <baseTraderKinds Inherit="False">
+      <li>Base_Outlander_Standard</li>
+    </baseTraderKinds>
+
+    <allowedArrivalTemperatureRange>-40~45</allowedArrivalTemperatureRange>
+    <raidLootMaker>ConsortiumRaidLootMaker</raidLootMaker>
+
+    <maxPawnCostPerTotalPointsCurve>
+      <points>
+        <li>(0,35)</li>
+        <li>(70, 50)</li>
+        <li>(700, 100)</li>
+        <li>(1300, 150)</li>
+        <li>(100000, 10000)</li>
+      </points>
+    </maxPawnCostPerTotalPointsCurve>
+
+    <pawnGroupMakers Inherit="False">
+      <!-- Стандартный бой: охрана + снайперы + кибергвардия + дуэлянты -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <CON_Guard>10</CON_Guard>
+          <CON_Marksman>7</CON_Marksman>
+          <CON_CyberGuard>4</CON_CyberGuard>
+          <CON_Duelist>3</CON_Duelist>
+          <CON_Executive>1</CON_Executive>
+        </options>
+      </li>
+      <!-- Ближний бой: дуэлянты -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>30</commonality>
+        <disallowedStrategies>
+          <li>Siege</li>
+        </disallowedStrategies>
+        <options>
+          <CON_Duelist>10</CON_Duelist>
+          <CON_Guard>4</CON_Guard>
+        </options>
+      </li>
+      <!-- Снайперский бой -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>20</commonality>
+        <options>
+          <CON_Marksman>10</CON_Marksman>
+          <CON_Guard>5</CON_Guard>
+        </options>
+      </li>
+      <!-- Тяжёлая кибергвардия -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>15</commonality>
+        <options>
+          <CON_CyberGuard>10</CON_CyberGuard>
+          <CON_Guard>5</CON_Guard>
+        </options>
+      </li>
+      <!-- Мирные жители, визитёры и караваны -->
+      <li>
+        <kindDef>Peaceful</kindDef>
+        <options>
+          <CON_Clerk>20</CON_Clerk>
+          <CON_Trader>4</CON_Trader>
+          <CON_Guard>6</CON_Guard>
+          <Villager_Child MayRequire="Ludeon.RimWorld.Biotech">6</Villager_Child>
+        </options>
+      </li>
+      <!-- Торговый караван -->
+      <li>
+        <kindDef>Trader</kindDef>
+        <traders>
+          <CON_Trader>1</CON_Trader>
+        </traders>
+        <carriers>
+          <Muffalo>5</Muffalo>
+          <Dromedary>4</Dromedary>
+        </carriers>
+        <guards>
+          <CON_Guard>8</CON_Guard>
+          <CON_Marksman>5</CON_Marksman>
+        </guards>
+      </li>
+      <!-- Гарнизон поселения -->
+      <li>
+        <kindDef>Settlement</kindDef>
+        <options>
+          <CON_Clerk>10</CON_Clerk>
+          <CON_Guard>10</CON_Guard>
+          <CON_Marksman>7</CON_Marksman>
+          <CON_CyberGuard>6</CON_CyberGuard>
+          <CON_Duelist>4</CON_Duelist>
+          <CON_Executive>3</CON_Executive>
+        </options>
+      </li>
+      <!-- Оборона поселения только стрелками -->
+      <li>
+        <kindDef>Settlement_RangedOnly</kindDef>
+        <options>
+          <CON_Guard>10</CON_Guard>
+          <CON_Marksman>10</CON_Marksman>
+          <CON_CyberGuard>5</CON_CyberGuard>
+        </options>
+      </li>
+    </pawnGroupMakers>
+
+    <settlementTexturePath>World/WorldObjects/DefaultSettlement</settlementTexturePath>
+  </FactionDef>
+
+  <!-- Добыча с рейдов: серебро, золото, компоненты, медицина и «сладкая жизнь» -->
+  <ThingSetMakerDef>
+    <defName>ConsortiumRaidLootMaker</defName>
+    <root Class="ThingSetMaker_MarketValue">
+      <fixedParams>
+        <filter>
+          <thingDefs>
+            <li>Silver</li>
+            <li>Gold</li>
+            <li>ComponentIndustrial</li>
+            <li>ComponentSpacer</li>
+            <li>MedicineIndustrial</li>
+            <li>Neutroamine</li>
+            <li>Yayo</li>
+            <li>Flake</li>
+            <li>MealSurvivalPack</li>
+          </thingDefs>
+        </filter>
+      </fixedParams>
+    </root>
+  </ThingSetMakerDef>
+
+</Defs>

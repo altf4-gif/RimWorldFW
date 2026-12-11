@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Faction_FreeCommunes.label>Вольные Коммуны</Faction_FreeCommunes.label>
+  <Faction_FreeCommunes.description>Ни короны, ни устава, ни хозяина. Вольные Коммуны — рыхлая россыпь независимых поселений, банд и сетей взаимопомощи, которые не подчиняются никому, кроме самих себя. Их закон — то, о чём сегодня договорилось собрание, а хозяйство держится на обмене, скрапе и чёрном рынке.\n\nОни принимают беглецов и изгоев, грабят богатых и делятся тем, что могут отдать, — пока очередной спор не расколет коммуну надвое. Их бойцы вооружены дешёвыми стволами, самодельными доспехами и упрямым нежеланием преклонять колени. Перейдёшь им дорогу — встретишь не армию, а толпу.</Faction_FreeCommunes.description>
+  <Faction_FreeCommunes.pawnSingular>вольный коммунар</Faction_FreeCommunes.pawnSingular>
+  <Faction_FreeCommunes.pawnsPlural>вольные коммунары</Faction_FreeCommunes.pawnsPlural>
+  <Faction_FreeCommunes.leaderTitle>говорящий</Faction_FreeCommunes.leaderTitle>
+</LanguageData>

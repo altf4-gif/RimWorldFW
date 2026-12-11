@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!--
+    Ванильная магазинная винтовка (Gun_BoltActionRifle) не имеет weaponTags,
+    поэтому добавляем тег BoltAction для снаряжения Ледниглов.
+    Условная операция не создаёт дубликат weaponTags, если его добавил другой мод.
+  -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="Gun_BoltActionRifle"]/weaponTags</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Gun_BoltActionRifle"]/weaponTags</xpath>
+      <value>
+        <li>BoltAction</li>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Gun_BoltActionRifle"]</xpath>
+      <value>
+        <weaponTags>
+          <li>BoltAction</li>
+        </weaponTags>
+      </value>
+    </nomatch>
+  </Operation>
+</Patch>

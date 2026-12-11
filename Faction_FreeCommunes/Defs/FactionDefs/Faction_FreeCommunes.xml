@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Вольные Коммуны — анархистские коммуны и банды (DESIGN.md, раздел 3.2).
+    База — ванильная абстрактная фракция аутлендеров, техуровень Industrial.
+    Без осад (canSiege=false): налёты мелкие, частые и хаотичные.
+  -->
+  <FactionDef ParentName="OutlanderFactionBase">
+    <defName>Faction_FreeCommunes</defName>
+    <label>Free Communes</label>
+    <description>No crown, no charter, no landlord. The Free Communes are a loose patchwork of independent settlements, gangs and mutual-aid networks that answer to nobody but themselves. Their law is whatever the assembly agrees on today, and their economy runs on barter, scrap and the black market.\n\nThey take in runaways and outcasts, raid the wealthy and share what they can spare — until the next argument splits the commune in two. Their fighters carry cheap guns, homemade plate and a stubborn refusal to kneel. Cross them, and you will meet a mob, not an army.</description>
+    <pawnSingular>free communard</pawnSingular>
+    <pawnsPlural>free communards</pawnsPlural>
+    <leaderTitle>speaker</leaderTitle>
+
+    <techLevel>Industrial</techLevel>
+    <listOrderPriority>60</listOrderPriority>
+    <factionIconPath>World/WorldObjects/Expanding/VillageRough</factionIconPath>
+    <factionNameMaker>NamerFactionFreeCommunes</factionNameMaker>
+    <settlementNameMaker>NamerSettlementFreeCommunes</settlementNameMaker>
+
+    <colorSpectrum Inherit="False">
+      <li>(0.15, 0.15, 0.15)</li>
+      <li>(0.30, 0.30, 0.32)</li>
+    </colorSpectrum>
+
+    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
+    <configurationListOrderPriority>60</configurationListOrderPriority>
+
+    <canSiege>false</canSiege>
+    <canStageAttacks>true</canStageAttacks>
+    <naturalEnemy>false</naturalEnemy>
+    <permanentEnemy>false</permanentEnemy>
+    <allowedArrivalTemperatureRange>-40~45</allowedArrivalTemperatureRange>
+
+    <!--
+      Идеология: Individualist + Raider, структура Structure_Ideological.
+      allowedMemes ограничивает случайные добавки ровно двумя мемами DESIGN.md.
+      Всё из Ideology обёрнуто в MayRequire, чтобы фракция работала и без DLC.
+    -->
+    <requiredMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Individualist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Raider</li>
+    </requiredMemes>
+    <allowedMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Individualist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Raider</li>
+    </allowedMemes>
+    <structureMemeWeights Inherit="False">
+      <Structure_Ideological MayRequire="Ludeon.RimWorld.Ideology">10</Structure_Ideological>
+    </structureMemeWeights>
+
+    <!--
+      Прецепты DESIGN.md: Slavery_Abhorrent, DrugUse_MedicalOrSocial,
+      Charity_Worthwhile, AutonomousWeapons_Disapproved.
+      Конкурирующие варианты запрещены здесь, а Patches/IdeoPrecepts.xml
+      открывает нужные прецепты для мемов фракции.
+
+      Execution_Abhorrent несовместим с мемом Raider: его requireOne требует
+      один из четырёх «рейдерских» вариантов казни. Оставлен ближайший —
+      Execution_HorribleIfInnocent («казнить невиновного — ужасно»).
+    -->
+    <disallowedPrecepts Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">DrugUse_Prohibited</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">DrugUse_MedicalOnly</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">DrugUse_Essential</li>
+
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Horrible</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Disapproved</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Acceptable</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Honorable</li>
+
+      <li MayRequire="Ludeon.RimWorld.Ideology">Execution_Abhorrent</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Execution_Horrible</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Execution_DontCare</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Execution_RespectedIfGuilty</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Execution_Required</li>
+
+      <li MayRequire="Ludeon.RimWorld.Ideology">Charity_Essential</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Charity_Important</li>
+
+      <li MayRequire="Ludeon.RimWorld.Ideology">AutonomousWeapons_Prohibited</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">AutonomousWeapons_Horrible</li>
+    </disallowedPrecepts>
+
+    <backstoryFilters Inherit="False">
+      <li>
+        <categories>
+          <li>Outlander</li>
+        </categories>
+        <commonality>0.8</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>Tribal</li>
+        </categories>
+        <commonality>0.2</commonality>
+      </li>
+    </backstoryFilters>
+
+    <!-- Чёрный рынок: скрап, оружие, наркотики; покупают еду и медикаменты -->
+    <caravanTraderKinds Inherit="False">
+      <li>Caravan_Outlander_BulkGoods</li>
+      <li>Caravan_Outlander_Exotic</li>
+      <li>Caravan_Outlander_PirateMerchant</li>
+      <li>Caravan_Outlander_CombatSupplier</li>
+    </caravanTraderKinds>
+    <visitorTraderKinds Inherit="False">
+      <li>Visitor_Outlander_Standard</li>
+    </visitorTraderKinds>
+    <baseTraderKinds Inherit="False">
+      <li>Base_Outlander_Standard</li>
+    </baseTraderKinds>
+
+    <raidLootMaker>FreeCommunesRaidLootMaker</raidLootMaker>
+
+    <maxPawnCostPerTotalPointsCurve>
+      <points>
+        <li>(0,35)</li>
+        <li>(70, 50)</li>
+        <li>(700, 100)</li>
+        <li>(1300, 150)</li>
+        <li>(100000, 10000)</li>
+      </points>
+    </maxPawnCostPerTotalPointsCurve>
+
+    <pawnGroupMakers Inherit="False">
+      <!-- Обычный налёт: ополчение, стрелки, драчуны и бомбисты -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <FC_Militia>10</FC_Militia>
+          <FC_Gunner>8</FC_Gunner>
+          <FC_Brawler>5</FC_Brawler>
+          <FC_Bomber>4</FC_Bomber>
+        </options>
+      </li>
+      <!-- Бомбисты и засады -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>30</commonality>
+        <options>
+          <FC_Bomber>8</FC_Bomber>
+          <FC_Gunner>5</FC_Gunner>
+          <FC_Militia>5</FC_Militia>
+        </options>
+      </li>
+      <!-- Уличная драка: самодельная броня и клинки -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>25</commonality>
+        <options>
+          <FC_Brawler>10</FC_Brawler>
+          <FC_Militia>5</FC_Militia>
+        </options>
+      </li>
+      <!-- Мирные жители, визитёры и караваны -->
+      <li>
+        <kindDef>Peaceful</kindDef>
+        <options>
+          <FC_Militia>12</FC_Militia>
+          <FC_Trader>3</FC_Trader>
+          <FC_Speaker>2</FC_Speaker>
+          <Villager_Child MayRequire="Ludeon.RimWorld.Biotech">6</Villager_Child>
+        </options>
+      </li>
+      <!-- Торговый караван -->
+      <li>
+        <kindDef>Trader</kindDef>
+        <traders>
+          <FC_Trader>1</FC_Trader>
+        </traders>
+        <carriers>
+          <Muffalo>4</Muffalo>
+          <Horse>3</Horse>
+          <Dromedary>2</Dromedary>
+        </carriers>
+        <guards>
+          <FC_Militia>6</FC_Militia>
+          <FC_Gunner>4</FC_Gunner>
+        </guards>
+      </li>
+      <!-- Гарнизон поселения -->
+      <li>
+        <kindDef>Settlement</kindDef>
+        <options>
+          <FC_Militia>10</FC_Militia>
+          <FC_Gunner>8</FC_Gunner>
+          <FC_Brawler>5</FC_Brawler>
+          <FC_Bomber>4</FC_Bomber>
+          <FC_Speaker>2</FC_Speaker>
+          <FC_Trader>2</FC_Trader>
+        </options>
+      </li>
+      <!-- Оборона поселения только стрелками -->
+      <li>
+        <kindDef>Settlement_RangedOnly</kindDef>
+        <options>
+          <FC_Gunner>10</FC_Gunner>
+          <FC_Militia>8</FC_Militia>
+        </options>
+      </li>
+    </pawnGroupMakers>
+
+    <settlementTexturePath>World/WorldObjects/DefaultSettlement</settlementTexturePath>
+  </FactionDef>
+
+  <!-- Добыча с рейдов: серебро, скрап, компоненты, медицина и товар чёрного рынка -->
+  <ThingSetMakerDef>
+    <defName>FreeCommunesRaidLootMaker</defName>
+    <root Class="ThingSetMaker_MarketValue">
+      <fixedParams>
+        <filter>
+          <thingDefs>
+            <li>Silver</li>
+            <li>Steel</li>
+            <li>ComponentIndustrial</li>
+            <li>Chemfuel</li>
+            <li>MedicineIndustrial</li>
+            <li>MealSurvivalPack</li>
+            <li>SmokeleafJoint</li>
+            <li>Beer</li>
+            <li>Yayo</li>
+            <li>Flake</li>
+          </thingDefs>
+        </filter>
+      </fixedParams>
+    </root>
+  </ThingSetMakerDef>
+
+</Defs>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Faction_Consortium.label>Консорциум</Faction_Consortium.label>
+  <Faction_Consortium.description>Золотые башни, частные армии и контракты, подписанные кровью. Консорциум — транснациональный картель, которому принадлежат заводы, орбитальные доки, лаборатории и, если понадобится, целые государства. Для его акционеров у всего есть цена: земля, верность, органы, даже закон.\n\nДиректора живут в золоте и хроме, охрана носит разведывательную броню, а кибергвардия — скорее машины, чем служащие. Консорциум торгует оружием, компонентами, медикаментами и имплантами и платит щедро — пока контракт соблюдается. Нарушишь его — и совет директоров пришлёт бригаду взыскания.</Faction_Consortium.description>
+  <Faction_Consortium.pawnSingular>служащий консорциума</Faction_Consortium.pawnSingular>
+  <Faction_Consortium.pawnsPlural>служащие консорциума</Faction_Consortium.pawnsPlural>
+  <Faction_Consortium.leaderTitle>директор</Faction_Consortium.leaderTitle>
+</LanguageData>

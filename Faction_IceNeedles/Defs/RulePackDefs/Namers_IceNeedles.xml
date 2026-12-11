@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Суровые «полярные» имена фракции -->
+  <RulePackDef>
+    <defName>NamerFactionIceNeedles</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=5)->[IN_adjective] [IN_group]</li>
+        <li>r_name(p=3)->The [IN_adjective] [IN_group]</li>
+        <li>r_name(p=2)->[IN_noun] of the [IN_place]</li>
+        <li>r_name(p=1)->[IN_group] of [IN_noun]</li>
+
+        <li>IN_adjective->Frozen</li>
+        <li>IN_adjective->Pale</li>
+        <li>IN_adjective->Silent</li>
+        <li>IN_adjective->White</li>
+        <li>IN_adjective->Glacial</li>
+        <li>IN_adjective->Polar</li>
+        <li>IN_adjective->Winter</li>
+        <li>IN_adjective->Northern</li>
+        <li>IN_adjective->Long</li>
+        <li>IN_adjective->Hungry</li>
+
+        <li>IN_noun->Needles</li>
+        <li>IN_noun->Pines</li>
+        <li>IN_noun->Wolves</li>
+        <li>IN_noun->Winds</li>
+        <li>IN_noun->Lights</li>
+        <li>IN_noun->Stars</li>
+        <li>IN_noun->Frosts</li>
+        <li>IN_noun->Reach</li>
+
+        <li>IN_group->Compact</li>
+        <li>IN_group->Pact</li>
+        <li>IN_group->Kin</li>
+        <li>IN_group->Clan</li>
+        <li>IN_group->Folk</li>
+        <li>IN_group->Lodge</li>
+        <li>IN_group->Fellowship</li>
+        <li>IN_group->Watch</li>
+
+        <li>IN_place->Ice</li>
+        <li>IN_place->North</li>
+        <li>IN_place->White</li>
+        <li>IN_place->Long Night</li>
+        <li>IN_place->Frozen Sea</li>
+        <li>IN_place->Rim</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <!-- Названия стоянок и промысловых лагерей -->
+  <RulePackDef>
+    <defName>NamerSettlementIceNeedles</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=4)->[IN_site] [IN_settlement]</li>
+        <li>r_name(p=3)->[IN_site] [IN_sector]</li>
+        <li>r_name(p=2)->[IN_prefix] [IN_site]</li>
+        <li>r_name(p=1)->[IN_site] [IN_settlement] [IN_sector]</li>
+
+        <li>IN_site->Frost</li>
+        <li>IN_site->Pine</li>
+        <li>IN_site->Wolf</li>
+        <li>IN_site->Snow</li>
+        <li>IN_site->Star</li>
+        <li>IN_site->Wind</li>
+        <li>IN_site->Ice</li>
+        <li>IN_site->Glacier</li>
+        <li>IN_site->Aurora</li>
+        <li>IN_site->Larch</li>
+
+        <li>IN_settlement->Camp</li>
+        <li>IN_settlement->Lodge</li>
+        <li>IN_settlement->Hollow</li>
+        <li>IN_settlement->Point</li>
+        <li>IN_settlement->Watch</li>
+        <li>IN_settlement->Rest</li>
+        <li>IN_settlement->Den</li>
+        <li>IN_settlement->Hold</li>
+        <li>IN_settlement->Roost</li>
+        <li>IN_settlement->Cairn</li>
+
+        <li>IN_prefix->Old</li>
+        <li>IN_prefix->Cold</li>
+        <li>IN_prefix->North</li>
+        <li>IN_prefix->Far</li>
+        <li>IN_prefix->Upper</li>
+        <li>IN_prefix->Lower</li>
+
+        <li>IN_sector->I</li>
+        <li>IN_sector->II</li>
+        <li>IN_sector->III</li>
+        <li>IN_sector->IV</li>
+        <li>IN_sector->V</li>
+        <li>IN_sector->VII</li>
+        <li>IN_sector->IX</li>
+        <li>IN_sector->XII</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+</Defs>

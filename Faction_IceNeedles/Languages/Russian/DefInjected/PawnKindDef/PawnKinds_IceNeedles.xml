@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <IN_Hunter.label>охотник ледниглов</IN_Hunter.label>
+  <IN_Hunter.labelPlural>охотники ледниглов</IN_Hunter.labelPlural>
+
+  <IN_Sharpshooter.label>снайпер ледниглов</IN_Sharpshooter.label>
+  <IN_Sharpshooter.labelPlural>снайперы ледниглов</IN_Sharpshooter.labelPlural>
+
+  <IN_Warrior.label>воин ледниглов</IN_Warrior.label>
+  <IN_Warrior.labelPlural>воины ледниглов</IN_Warrior.labelPlural>
+
+  <IN_Scout.label>разведчик ледниглов</IN_Scout.label>
+  <IN_Scout.labelPlural>разведчики ледниглов</IN_Scout.labelPlural>
+
+  <IN_Trader.label>торговец ледниглов</IN_Trader.label>
+  <IN_Trader.labelPlural>торговцы ледниглов</IN_Trader.labelPlural>
+</LanguageData>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <packageId>vlad.factionsofideologies.core</packageId>
+  <name>Factions of Ideologies: Core</name>
+  <author>Влад</author>
+  <description>Общий фреймворк для фракций Factions of Ideologies: матрица отношений, общие данные и служебные утилиты. Обязателен для всех модов фракций.</description>
+  <supportedVersions>
+    <li>1.6</li>
+  </supportedVersions>
+  <modVersion>0.1.0</modVersion>
+</ModMetaData>

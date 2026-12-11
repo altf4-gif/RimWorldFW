@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Проект Венера — утопия ресурсной экономики (DESIGN.md, раздел 3.9).
+    Наследуемся от ванильной абстрактной фракции аутлендеров, чтобы получить
+    все обязательные поля FactionDef, и переопределяем нужное.
+
+    Фракция почти не воюет: осады и подготовленные атаки выключены, а вес
+    выбора для рейдов сведён почти к нулю. Оборона поселений при этом работает.
+  -->
+  <FactionDef ParentName="OutlanderFactionBase">
+    <defName>Faction_VenusProject</defName>
+    <label>Venus Project</label>
+    <description>Clean towers rise from reclaimed soil. The Venus Project is a network of resource-based communities that measure wealth not in silver, but in free food, free medicine, free shelter and free upgrades for everyone who joins. Its people are engineers, doctors, teachers and dreamers who believe scarcity is a design flaw — and that humanity's future is a symbiosis of ecology and technology.\n\nThey ask for no payment, only that you renounce private property and let the collective decide what is needed. Those who accept receive medicine, components and tools without price. Those who refuse are still fed, but the Project's patience has limits. Its guardians wear power armor, its envoys speak in calm certainties, and its architects have already drawn the blueprint for your better life.</description>
+    <pawnSingular>venusian</pawnSingular>
+    <pawnsPlural>venusians</pawnsPlural>
+    <leaderTitle>architect</leaderTitle>
+
+    <techLevel>Spacer</techLevel>
+    <listOrderPriority>65</listOrderPriority>
+    <factionIconPath>World/WorldObjects/Expanding/Town</factionIconPath>
+    <factionNameMaker>NamerFactionVenusProject</factionNameMaker>
+    <settlementNameMaker>NamerSettlementVenusProject</settlementNameMaker>
+
+    <allowedCultures Inherit="False">
+      <li>Astropolitan</li>
+    </allowedCultures>
+
+    <colorSpectrum Inherit="False">
+      <li>(0.70, 0.95, 0.90)</li>
+      <li>(0.55, 0.85, 0.82)</li>
+    </colorSpectrum>
+
+    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
+    <configurationListOrderPriority>65</configurationListOrderPriority>
+
+    <canSiege>false</canSiege>
+    <canStageAttacks>false</canStageAttacks>
+    <naturalEnemy>false</naturalEnemy>
+    <permanentEnemy>false</permanentEnemy>
+    <allowedArrivalTemperatureRange>-40~50</allowedArrivalTemperatureRange>
+
+    <!-- Рейды практически отсутствуют: вес фракции в выборе рейдеров близок к нулю. -->
+    <raidCommonalityFromPointsCurve>
+      <points>
+        <li>(0, 0)</li>
+        <li>(400, 0.01)</li>
+        <li>(100000, 0.03)</li>
+      </points>
+    </raidCommonalityFromPointsCurve>
+    <earliestRaidDays>120</earliestRaidDays>
+
+    <!--
+      Идеология DESIGN.md: Transhumanist + NaturePrimacy + Proselytizer,
+      структура Structure_Ideological. Все элементы Ideology обёрнуты
+      в MayRequire, чтобы фракция работала и без DLC.
+    -->
+    <requiredMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Transhumanist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">NaturePrimacy</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Proselytizer</li>
+    </requiredMemes>
+    <allowedMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Transhumanist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">NaturePrimacy</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Proselytizer</li>
+    </allowedMemes>
+    <disallowedMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">FleshPurity</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">HighLife</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Raider</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Supremacist</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">PainIsVirtue</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Nudism</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Blindsight</li>
+    </disallowedMemes>
+    <structureMemeWeights Inherit="False">
+      <Structure_Ideological MayRequire="Ludeon.RimWorld.Ideology">10</Structure_Ideological>
+    </structureMemeWeights>
+
+    <!--
+      Прецепты DESIGN.md:
+        Charity_Essential, Slavery_Abhorrent, OrganUse_HorribleNoSell,
+        DrugUse_Prohibited, TreeCutting_Disapproved, MeatEating_Disapproved,
+        AutonomousWeapons_Disapproved.
+      Часть из них в ванили привязана к мемам, которых у фракции нет.
+      Patches/IdeoPrecepts.xml открывает нужные прецепты для мемов фракции,
+      а disallowedPrecepts убирает всех конкурентов по этим вопросам.
+
+      Дополнительно запрещены казни, каннибализм и рейдерство: утопия
+      не должна случайно получить противоположные прецепты. Research
+      зафиксирован на VeryFast — фракция высоких технологий.
+    -->
+    <disallowedPrecepts Inherit="False">
+      <!-- Charity -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">Charity_Important</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Charity_Worthwhile</li>
+
+      <!-- Slavery -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Acceptable</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Disapproved</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Horrible</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Slavery_Honorable</li>
+
+      <!-- Execution: у утопии нет казней -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">Execution_Abhorrent</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Execution_Horrible</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Execution_HorribleIfInnocent</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Execution_DontCare</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Execution_RespectedIfGuilty</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Execution_Required</li>
+
+      <!-- OrganUse -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">OrganUse_Abhorrent</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">OrganUse_Acceptable</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">OrganUse_HorribleSellOK</li>
+
+      <!-- DrugUse -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">DrugUse_Essential</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">DrugUse_MedicalOnly</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">DrugUse_MedicalOrSocial</li>
+
+      <!-- TreeCutting -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">TreeCutting_Horrible</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">TreeCutting_Prohibited</li>
+
+      <!-- MeatEating -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">MeatEating_Abhorrent</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">MeatEating_Horrible</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">MeatEating_NonMeat_Abhorrent</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">MeatEating_NonMeat_Disapproved</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">MeatEating_NonMeat_Horrible</li>
+
+      <!-- AutonomousWeapons -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">AutonomousWeapons_Horrible</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">AutonomousWeapons_Prohibited</li>
+
+      <!-- Каннибализм и рейдерство -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibalism_Abhorrent</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibalism_Horrible</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibalism_Preferred</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibalism_RequiredStrong</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibalism_RequiredRavenous</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Raiding_Respected</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Raiding_Required</li>
+
+      <!-- Research: оставляем только Research_VeryFast -->
+      <li MayRequire="Ludeon.RimWorld.Ideology">Research_None</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Research_ExtremelySlow</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Research_VerySlow</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Research_Slow</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Research_Normal</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Research_Fast</li>
+    </disallowedPrecepts>
+
+    <styles Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Techist</li>
+    </styles>
+
+    <!-- Биотех-ксенотипы; без Biotech фракция остаётся базовыми людьми. -->
+    <xenotypeSet Inherit="False">
+      <xenotypeChances>
+        <Genie MayRequire="Ludeon.RimWorld.Biotech">0.12</Genie>
+        <Hussar MayRequire="Ludeon.RimWorld.Biotech">0.08</Hussar>
+        <Highmate MayRequire="Ludeon.RimWorld.Biotech">0.05</Highmate>
+        <Starjack MayRequire="Ludeon.RimWorld.Biotech,Ludeon.RimWorld.Odyssey">0.05</Starjack>
+      </xenotypeChances>
+    </xenotypeSet>
+
+    <backstoryFilters Inherit="False">
+      <li>
+        <categories>
+          <li>Offworld</li>
+        </categories>
+        <commonality>0.8</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>Outlander</li>
+        </categories>
+        <commonality>0.2</commonality>
+      </li>
+    </backstoryFilters>
+
+    <!-- Торговля: еда, медикаменты, компоненты, технологии и импланты. -->
+    <caravanTraderKinds Inherit="False">
+      <li>Caravan_Outlander_BulkGoods</li>
+      <li>Caravan_Outlander_Exotic</li>
+    </caravanTraderKinds>
+    <orbitalTraderKinds Inherit="False">
+      <li>Orbital_BulkGoods</li>
+      <li>Orbital_Exotic</li>
+    </orbitalTraderKinds>
+    <visitorTraderKinds Inherit="False">
+      <li>Visitor_Outlander_Standard</li>
+    </visitorTraderKinds>
+    <baseTraderKinds Inherit="False">
+      <li>Base_Outlander_Standard</li>
+    </baseTraderKinds>
+
+    <raidLootMaker>VenusProjectRaidLootMaker</raidLootMaker>
+
+    <maxPawnCostPerTotalPointsCurve>
+      <points>
+        <li>(400, 200)</li>
+        <li>(900, 300)</li>
+        <li>(100000, 10000)</li>
+      </points>
+    </maxPawnCostPerTotalPointsCurve>
+
+    <pawnGroupMakers Inherit="False">
+      <!-- Оборона: силовая броня, щиты и дым -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <VP_Guardian>10</VP_Guardian>
+          <VP_Warden>5</VP_Warden>
+          <VP_GuardianElite MayRequire="Ludeon.RimWorld.Royalty">4</VP_GuardianElite>
+          <VP_VoidWarden MayRequire="Ludeon.RimWorld.Odyssey">3</VP_VoidWarden>
+        </options>
+      </li>
+      <!-- Оборона без осад -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>40</commonality>
+        <disallowedStrategies>
+          <li>Siege</li>
+        </disallowedStrategies>
+        <options>
+          <VP_Guardian>10</VP_Guardian>
+          <VP_Warden>6</VP_Warden>
+          <VP_GuardianElite MayRequire="Ludeon.RimWorld.Royalty">5</VP_GuardianElite>
+        </options>
+      </li>
+      <!-- Элитная охрана: широкий щит -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>15</commonality>
+        <options>
+          <VP_GuardianElite MayRequire="Ludeon.RimWorld.Royalty">10</VP_GuardianElite>
+          <VP_Guardian>5</VP_Guardian>
+        </options>
+      </li>
+      <!-- Мирные жители, кураторы и посланники -->
+      <li>
+        <kindDef>Peaceful</kindDef>
+        <options>
+          <VP_Curator>10</VP_Curator>
+          <VP_Warden>8</VP_Warden>
+          <VP_Envoy>4</VP_Envoy>
+          <VP_Architect>1</VP_Architect>
+          <VP_ArchitectEltex MayRequire="Ludeon.RimWorld.Royalty">2</VP_ArchitectEltex>
+          <VP_EnvoyRoyal MayRequire="Ludeon.RimWorld.Royalty">2</VP_EnvoyRoyal>
+          <Villager_Child MayRequire="Ludeon.RimWorld.Biotech">6</Villager_Child>
+        </options>
+      </li>
+      <!-- Торговый караван -->
+      <li>
+        <kindDef>Trader</kindDef>
+        <traders>
+          <VP_Envoy>1</VP_Envoy>
+        </traders>
+        <carriers>
+          <Muffalo>4</Muffalo>
+          <Horse>3</Horse>
+          <Dromedary>3</Dromedary>
+        </carriers>
+        <guards>
+          <VP_Guardian>5</VP_Guardian>
+          <VP_Warden>3</VP_Warden>
+        </guards>
+      </li>
+      <!-- Гарнизон поселения -->
+      <li>
+        <kindDef>Settlement</kindDef>
+        <options>
+          <VP_Architect>2</VP_Architect>
+          <VP_Curator>8</VP_Curator>
+          <VP_Guardian>8</VP_Guardian>
+          <VP_Warden>6</VP_Warden>
+          <VP_Envoy>3</VP_Envoy>
+          <VP_ArchitectEltex MayRequire="Ludeon.RimWorld.Royalty">2</VP_ArchitectEltex>
+          <VP_GuardianElite MayRequire="Ludeon.RimWorld.Royalty">3</VP_GuardianElite>
+          <VP_VoidWarden MayRequire="Ludeon.RimWorld.Odyssey">3</VP_VoidWarden>
+        </options>
+      </li>
+      <!-- Оборона поселения только стрелками -->
+      <li>
+        <kindDef>Settlement_RangedOnly</kindDef>
+        <options>
+          <VP_Guardian>10</VP_Guardian>
+          <VP_GuardianElite MayRequire="Ludeon.RimWorld.Royalty">5</VP_GuardianElite>
+          <VP_Warden>4</VP_Warden>
+        </options>
+      </li>
+    </pawnGroupMakers>
+
+    <settlementTexturePath>World/WorldObjects/DefaultSettlement</settlementTexturePath>
+  </FactionDef>
+
+  <!-- Добыча: высокотехнологичные ресурсы, медицина и компоненты, а не серебро толпы -->
+  <ThingSetMakerDef>
+    <defName>VenusProjectRaidLootMaker</defName>
+    <root Class="ThingSetMaker_MarketValue">
+      <fixedParams>
+        <filter>
+          <thingDefs>
+            <li>Silver</li>
+            <li>Gold</li>
+            <li>ComponentIndustrial</li>
+            <li>ComponentSpacer</li>
+            <li>MedicineIndustrial</li>
+            <li>MedicineUltratech</li>
+            <li>MealSurvivalPack</li>
+            <li>BionicEye</li>
+            <li>BionicArm</li>
+          </thingDefs>
+        </filter>
+      </fixedParams>
+    </root>
+  </ThingSetMakerDef>
+
+</Defs>

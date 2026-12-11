@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!--
+    DESIGN.md требует для Проекта Венера прецепты:
+      Charity_Essential, Slavery_Abhorrent, OrganUse_HorribleNoSell,
+      DrugUse_Prohibited, TreeCutting_Disapproved, MeatEating_Disapproved,
+      AutonomousWeapons_Disapproved.
+
+    TreeCutting_Disapproved и AutonomousWeapons_Disapproved уже привязаны
+    к NaturePrimacy, а MeatEating_Disapproved доступен всем. Остальные
+    в ванили привязаны к мемам, которых у фракции нет, поэтому добавляем
+    в их associatedMemes один из мемов Проекта Венера.
+    Конкурирующие прецепты запрещены в FactionDef.disallowedPrecepts.
+
+    Патч глобальный (как у Ледниглов и Вольных Коммун): игрок с теми же
+    мемами тоже увидит открывшиеся варианты. Работает только при Ideology.
+  -->
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Ideology">
+    <xpath>Defs/PreceptDef[defName="Charity_Essential"]/associatedMemes</xpath>
+    <value>
+      <li>Proselytizer</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Ideology">
+    <xpath>Defs/PreceptDef[defName="Slavery_Abhorrent"]/associatedMemes</xpath>
+    <value>
+      <li>Proselytizer</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Ideology">
+    <xpath>Defs/PreceptDef[defName="OrganUse_HorribleNoSell"]/associatedMemes</xpath>
+    <value>
+      <li>Transhumanist</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd" MayRequire="Ludeon.RimWorld.Ideology">
+    <xpath>Defs/PreceptDef[defName="DrugUse_Prohibited"]/associatedMemes</xpath>
+    <value>
+      <li>Transhumanist</li>
+    </value>
+  </Operation>
+</Patch>

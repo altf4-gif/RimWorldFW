@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <CON_Executive.label>директор консорциума</CON_Executive.label>
+  <CON_Executive.labelPlural>директора консорциума</CON_Executive.labelPlural>
+
+  <CON_Guard.label>охранник консорциума</CON_Guard.label>
+  <CON_Guard.labelPlural>охранники консорциума</CON_Guard.labelPlural>
+
+  <CON_Marksman.label>снайпер консорциума</CON_Marksman.label>
+  <CON_Marksman.labelPlural>снайперы консорциума</CON_Marksman.labelPlural>
+
+  <CON_CyberGuard.label>кибергвардеец консорциума</CON_CyberGuard.label>
+  <CON_CyberGuard.labelPlural>кибергвардейцы консорциума</CON_CyberGuard.labelPlural>
+
+  <CON_Duelist.label>дуэлянт консорциума</CON_Duelist.label>
+  <CON_Duelist.labelPlural>дуэлянты консорциума</CON_Duelist.labelPlural>
+
+  <CON_Trader.label>торговец консорциума</CON_Trader.label>
+  <CON_Trader.labelPlural>торговцы консорциума</CON_Trader.labelPlural>
+
+  <CON_Clerk.label>клерк консорциума</CON_Clerk.label>
+  <CON_Clerk.labelPlural>клерки консорциума</CON_Clerk.labelPlural>
+</LanguageData>

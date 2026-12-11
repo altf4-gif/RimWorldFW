@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Пресет идеологии для игрока: «правление совета директоров».
+    NPC-версия идеологии Консорциума генерируется из FactionDef (requiredMemes).
+  -->
+  <IdeoPresetDef MayRequire="Ludeon.RimWorld.Ideology">
+    <defName>Ideo_Consortium</defName>
+    <label>consortium board</label>
+    <description>Everything has a price, and the only sin is poverty. Work the contract, enjoy the profits, and improve yourself until the flesh is merely a legacy system.\n\nUnlocks the social and research specialist roles. The board expects luxury, drugs and a steady supply of new contracts.</description>
+    <categoryDef>Strong</categoryDef>
+    <memes>
+      <li>Individualist</li>
+      <li>HighLife</li>
+      <li>Transhumanist</li>
+    </memes>
+  </IdeoPresetDef>
+
+</Defs>
