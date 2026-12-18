@@ -3,6 +3,7 @@ using System.Reflection;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 using Verse.AI.Group;
 
@@ -10,7 +11,7 @@ namespace Kenoses
 {
     /// <summary>
     /// Prefix on the enemy raid strategy resolution: builds and applies the Kenoses raid plan
-    /// (base kind + modifiers) instead of letting vanilla roll a random strategy.
+    /// (base kind(s) + modifiers) instead of letting vanilla roll a random strategy.
     /// </summary>
     [HarmonyPatch(typeof(IncidentWorker_RaidEnemy), "ResolveRaidStrategy")]
     public static class Patch_KenosesResolveRaidStrategy
@@ -34,7 +35,7 @@ namespace Kenoses
                     plan = KenosesRaids.Create(parms, map, parms.faction, comp);
                     KenosesRaids.Plans.Add(parms, plan);
                     // Base raid kind adjusts the points budget.
-                    parms.points = UnityEngine.Mathf.Max(1f, parms.points * plan.pointsFactor);
+                    parms.points = Mathf.Max(1f, parms.points * plan.pointsFactor);
                     // Kenoses never retreat and do not shy away from a fight.
                     parms.raidNeverFleeIndividual = true;
                     // Respect a strategy that was already forced by the incident/quest; otherwise pick our own.
@@ -54,10 +55,15 @@ namespace Kenoses
                         }
                         comp.EnqueueDeferredRaid(parms, plan);
                     }
+                    else
+                    {
+                        TryDeferForBarrage(parms, plan, map, comp);
+                    }
                     Log.Message("[Kenoses] Raid plan for " + parms.faction.Name + ": " + plan
                         + ", strategy=" + (plan.strategy != null ? plan.strategy.defName : "null")
                         + ", points=" + parms.points.ToString("F0")
-                        + ", deferredToNight=" + plan.deferredToNight);
+                        + ", deferredToNight=" + plan.deferredToNight
+                        + ", barrage=" + plan.barragePhasePending);
                 }
                 else
                 {
@@ -66,6 +72,10 @@ namespace Kenoses
                         plan.strategy = KenosesRaids.PickStrategy(plan, parms, groupKind);
                     }
                     parms.raidStrategy = plan.strategy;
+                    if (!plan.deferredToNight)
+                    {
+                        TryDeferForBarrage(parms, plan, map, comp);
+                    }
                 }
                 if (parms.raidStrategy == null)
                 {
@@ -79,11 +89,41 @@ namespace Kenoses
                 return true;
             }
         }
+
+        /// <summary>
+        /// Barrage-first plans (#6, #15, #26 and base 16 artillery) shell the colony first and launch
+        /// the ground assault only after the last shell has landed plus a short pause (15-30 s).
+        /// </summary>
+        private static void TryDeferForBarrage(IncidentParms parms, KenosesRaidPlan plan, Map map, KenosesWorldComp comp)
+        {
+            if (comp == null || plan == null || parms == null || map == null)
+            {
+                return;
+            }
+            if (plan.assaultPhase || plan.barrageStarted || plan.barragePhasePending)
+            {
+                return;
+            }
+            if (!KenosesRaids.NeedsBarrageFirst(plan))
+            {
+                return;
+            }
+            int delay = KenosesRaidExecutor.StartBarragePhase(map, parms.faction, comp, plan);
+            plan.barragePhasePending = true;
+            plan.deferredToNight = false;
+            if (parms.raidArrivalMode != null)
+            {
+                plan.deferredArrivalMode = parms.raidArrivalMode;
+                parms.raidArrivalMode = null;
+            }
+            comp.EnqueueBarrageRaid(parms, plan, GenTicks.TicksAbs + delay);
+            Log.Message("[Kenoses] Barrage phase started for " + plan + "; ground assault in " + delay + " ticks");
+        }
     }
 
     /// <summary>
-    /// Night raids (#12) are deferred: abort arrival mode resolution so the raid does not spawn
-    /// during the day; KenosesWorldComp re-executes the same IncidentParms at night.
+    /// Deferred raids (night #12 or the opening bombardment) abort arrival mode resolution so the raid
+    /// does not spawn yet; KenosesWorldComp re-executes the same IncidentParms when it is time.
     /// </summary>
     [HarmonyPatch(typeof(IncidentWorker_Raid), "TryResolveRaidArriveMode")]
     public static class Patch_KenosesResolveArriveMode
@@ -91,7 +131,7 @@ namespace Kenoses
         private static bool Prefix(IncidentParms parms, ref bool __result)
         {
             KenosesRaidPlan plan;
-            if (parms != null && KenosesRaids.TryGetPlan(parms, out plan) && plan.deferredToNight)
+            if (parms != null && KenosesRaids.TryGetPlan(parms, out plan) && (plan.deferredToNight || plan.barragePhasePending))
             {
                 __result = false;
                 return false;
@@ -102,7 +142,7 @@ namespace Kenoses
 
     /// <summary>
     /// After the main raid force has been generated and arrived, add the plan's specialised squads,
-    /// the vehicle group (#13/#14) and fire the rocket/artillery strike (#6/#15).
+    /// the vehicle groups and (when not already done by the barrage phase) fire the strike.
     /// </summary>
     [HarmonyPatch(typeof(IncidentWorker_Raid), "TryGenerateRaidInfo")]
     public static class Patch_KenosesGenerateRaidInfo
@@ -115,7 +155,7 @@ namespace Kenoses
             }
             if (!KenosesRaids.IsKenoses(parms.faction))
             {
-                // A deferred night raid may have been re-resolved to another faction (e.g. peace was made);
+                // A deferred raid may have been re-resolved to another faction (e.g. peace was made);
                 // never apply Kenoses extras to a non-Kenoses raid.
                 return;
             }
@@ -147,12 +187,139 @@ namespace Kenoses
 
     public static class KenosesRaidExecutor
     {
+        // ------------------------------------------------------------------ opening barrage
+
+        /// <summary>
+        /// Starts the bombardment phase for #6/#15/#26 and the artillery base. Schedules all salvos
+        /// and returns how many ticks the WorldComponent should wait before launching the ground assault
+        /// (last shell + a 15-30 second pause).
+        /// </summary>
+        public static int StartBarragePhase(Map map, Faction faction, KenosesWorldComp comp, KenosesRaidPlan plan)
+        {
+            if (map == null || comp == null || plan == null)
+            {
+                return 0;
+            }
+            plan.barrageStarted = true;
+            plan.barragePhasePending = true;
+            plan.strikeDone = true;
+            int now = GenTicks.TicksAbs;
+            int latestEnd = now;
+            const int MaxTotalShells = 140;
+            int budget = MaxTotalShells;
+
+            // #15 missile-artillery strike: IRBM when available, otherwise a heavy scripted barrage.
+            if (plan.Has(KenosesConstants.ModMissileStrike))
+            {
+                comp.SetStrikeUsed(map);
+                bool launched = KenosesReflection.TryLaunchIrbmStrike(faction, map);
+                if (launched)
+                {
+                    latestEnd = Mathf.Max(latestEnd, now + 320);
+                }
+                else
+                {
+                    int repeats = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.SalvoRepeats), 1, 8);
+                    int perSalvo = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketsPerSalvo) * (plan.mergedStrike ? 2 : 1), 4, 30);
+                    int end = ScheduleSalvos(comp, map, repeats, perSalvo, plan.mergedStrike ? 4.8f : 4.2f, plan.mergedStrike ? 85 : 75, now + 180, 55, ref budget);
+                    latestEnd = Mathf.Max(latestEnd, end);
+                }
+            }
+
+            // #6 rocket salvo, #26 RSZO salvo and base 16 artillery preparation.
+            bool rocket = plan.Has(KenosesConstants.ModRocket);
+            bool rszo = plan.Has(KenosesConstants.ModRocketSalvo);
+            bool artillery = plan.HasBase(KenosesConstants.BaseArtillery);
+            if (rocket || rszo || artillery)
+            {
+                int repeats = 1;
+                int perSalvo = 0;
+                int damage = 65;
+                float radius = 3.6f;
+                if (rszo)
+                {
+                    int launchers = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketArtillery), 1, 24);
+                    int rounds = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketsPerSalvo), 1, 16);
+                    perSalvo += launchers * rounds;
+                    repeats = Mathf.Max(repeats, Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.SalvoRepeats), 1, 8));
+                    damage = 80;
+                    radius = 4.2f;
+                }
+                if (rocket)
+                {
+                    int rounds = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketsPerSalvo), 1, 16);
+                    perSalvo += Mathf.Max(4, rounds);
+                    repeats = Mathf.Max(repeats, Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.SalvoRepeats), 1, 8));
+                    damage = Mathf.Max(damage, 65);
+                    radius = Mathf.Max(radius, 3.8f);
+                }
+                if (artillery)
+                {
+                    int guns = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Artillery), 1, 15);
+                    perSalvo += Mathf.Max(3, guns * 2);
+                    damage = Mathf.Max(damage, 60);
+                    radius = Mathf.Max(radius, 3.4f);
+                }
+                perSalvo = Mathf.Clamp(perSalvo, 1, 36);
+                int end = ScheduleSalvos(comp, map, repeats, perSalvo, radius, damage, now + 140, 55, ref budget);
+                latestEnd = Mathf.Max(latestEnd, end);
+            }
+
+            SendBarrageWarning(map);
+            int pause = Rand.RangeInclusive(375, 750); // 15-30 seconds
+            return Mathf.Max(1, latestEnd - now) + pause;
+        }
+
+        private static int ScheduleSalvos(KenosesWorldComp comp, Map map, int repeats, int shellsPerSalvo, float radius, int damage, int initialDelay, int interval, ref int budget)
+        {
+            int cursor = initialDelay;
+            int end = GenTicks.TicksAbs + initialDelay;
+            for (int s = 0; s < repeats && budget > 0; s++)
+            {
+                int shells = Mathf.Min(shellsPerSalvo, budget);
+                if (shells <= 0)
+                {
+                    break;
+                }
+                int endTick = comp.ScheduleBarrageTimed(map, shells, radius, damage, cursor, interval);
+                budget -= shells;
+                end = Mathf.Max(end, endTick);
+                cursor = Mathf.Max(1, endTick - GenTicks.TicksAbs) + 120;
+                if (s + 1 < repeats)
+                {
+                    cursor += 0;
+                }
+            }
+            return end;
+        }
+
+        private static void SendBarrageWarning(Map map)
+        {
+            try
+            {
+                if (map == null || Find.LetterStack == null)
+                {
+                    return;
+                }
+                string label = "KN_BarrageWarningLabel".Translate().ToString();
+                string text = "KN_BarrageWarningText".Translate().ToString();
+                Find.LetterStack.ReceiveLetter(label, text, LetterDefOf.ThreatBig, map.Parent);
+            }
+            catch (System.Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] Could not send barrage warning letter: " + ex.Message, 0x4B4E4257);
+            }
+        }
+
+        // ------------------------------------------------------------------ ground assault extras
+
         public static void ApplyExtras(KenosesRaidPlan plan, IncidentParms parms, List<Pawn> pawns, Map map)
         {
             if (plan == null || parms == null || pawns == null || map == null)
             {
                 return;
             }
+            Faction faction = parms.faction;
 
             // Anchor: first spawned member of the main raid group, otherwise the raid spawn center.
             IntVec3 anchor = IntVec3.Invalid;
@@ -170,38 +337,108 @@ namespace Kenoses
                 anchor = parms.spawnCenter.IsValid ? parms.spawnCenter : map.Center;
             }
 
-            // Vehicle modifiers (#13 motorized, #14 armored): spawn real Vehicle Framework vehicles.
-            bool wantsVehicles = plan.Has(KenosesConstants.ModMotorized) || plan.Has(KenosesConstants.ModArmored);
-            if (wantsVehicles)
+            // 1) Infantry multiplier: bring the regular infantry up to the rolled pawn count.
+            int targetInfantry = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Infantry), 1, 240);
+            int existingInfantry = 0;
+            for (int i = 0; i < pawns.Count; i++)
             {
-                bool armored = plan.Has(KenosesConstants.ModArmored);
-                int vehicleCount = armored ? (plan.reinforcedArmor ? 3 : 2) : 1;
-                string[] defNames = armored ? KenosesReflection.HeavyVehicleDefs : KenosesReflection.LightVehicleDefs;
-                List<Pawn> vehicles;
-                if (KenosesReflection.TrySpawnVehicles(parms.faction, map, anchor, defNames, vehicleCount, true, out vehicles))
+                Pawn p = pawns[i];
+                if (p != null && !KenosesVehiclePools.IsVehiclePawn(p))
                 {
-                    plan.vehicleRaidTriggered = true;
-                    if (!KenosesReflection.TryCreateVrfLord(parms.faction, map, vehicles, 30000))
+                    existingInfantry++;
+                }
+            }
+            int addInfantry = targetInfantry - existingInfantry;
+            if (addInfantry > 0)
+            {
+                SpawnInfantry(pawns, parms, map, anchor, "KN_Legionary", Mathf.Min(addInfantry, 200), 16f, true);
+            }
+
+            // 2) Vehicle groups (VVE vehicles via Vehicle Framework + VRF lord).
+            List<Pawn> allVehicles = new List<Pawn>();
+            int armorCount = 0;
+            if (plan.HasBase(KenosesConstants.BaseTanks))
+            {
+                armorCount += KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Armor);
+            }
+            if (plan.Has(KenosesConstants.ModArmored))
+            {
+                armorCount += KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Armor);
+            }
+            if (plan.reinforcedArmor)
+            {
+                armorCount += 1;
+            }
+            if (plan.HasBase(KenosesConstants.BaseTanks) && plan.HasBase(KenosesConstants.BaseMgBarrage))
+            {
+                // Machine-gun support tank(s) for the combined tank + machine-gun barrage raid.
+                armorCount += 1;
+            }
+            if (armorCount > 0)
+            {
+                string[] tankExtras = plan.Has(KenosesConstants.ModFlamethrower) ? new[] { "VVE_Bunsen" } : null;
+                armorCount = Mathf.Clamp(armorCount, 1, 40);
+                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.Tank, armorCount, tankExtras, false);
+            }
+            if (plan.Has(KenosesConstants.ModMotorized))
+            {
+                int moto = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Moto), 1, 30);
+                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.Moto, moto, null, false);
+            }
+            if (plan.HasBase(KenosesConstants.BaseHelicopters))
+            {
+                int heli = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Helicopters), 1, 20);
+                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.Helicopter, heli, null, false);
+            }
+            if (plan.HasBase(KenosesConstants.BaseTyapLyap))
+            {
+                int tyap = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.TyapLyap), 1, 40);
+                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.TyapLyap, tyap, null, false);
+            }
+            if (plan.HasBase(KenosesConstants.BaseArtillery))
+            {
+                int guns = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Artillery), 1, 20);
+                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.Artillery, guns, null, false);
+                TryPlaceArtilleryFortifications(map, anchor);
+            }
+            if (plan.Has(KenosesConstants.ModWater))
+            {
+                int boats = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Boats), 1, 20);
+                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.Boat, boats, null, true);
+            }
+            if (plan.Has(KenosesConstants.ModDesant))
+            {
+                int aircraft = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Desant), 1, 24);
+                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.Desant, aircraft, null, false);
+            }
+            if (plan.Has(KenosesConstants.ModRocketSalvo))
+            {
+                int launchers = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketArtillery), 1, 20);
+                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.RocketSalvo, launchers, null, false);
+            }
+            if (allVehicles.Count > 0)
+            {
+                plan.vehicleRaidTriggered = true;
+                if (!KenosesReflection.TryCreateVrfLord(faction, map, allVehicles, 30000))
+                {
+                    // Fall back to the main raid lord if VRF's vehicle lord could not be created.
+                    for (int i = 0; i < allVehicles.Count; i++)
                     {
-                        // Fall back to the main raid lord if VRF's vehicle lord could not be created.
-                        for (int i = 0; i < vehicles.Count; i++)
+                        Pawn vehicle = allVehicles[i];
+                        if (vehicle == null)
                         {
-                            Pawn vehicle = vehicles[i];
-                            if (vehicle == null)
-                            {
-                                continue;
-                            }
-                            pawns.Add(vehicle);
-                            if (parms.pawnGroups != null)
-                            {
-                                parms.pawnGroups[vehicle] = 0;
-                            }
+                            continue;
+                        }
+                        pawns.Add(vehicle);
+                        if (parms.pawnGroups != null)
+                        {
+                            parms.pawnGroups[vehicle] = 0;
                         }
                     }
                 }
             }
 
-            // Specialised infantry squads.
+            // 3) Specialised infantry squads (base kinds + multiplier-driven specialists).
             List<KeyValuePair<PawnKindDef, int>> extraSquads = new List<KeyValuePair<PawnKindDef, int>>();
             int fallbackVehicles;
             KenosesRaids.BuildExtraSquads(plan, plan.originalPoints, extraSquads, out fallbackVehicles);
@@ -214,66 +451,148 @@ namespace Kenoses
                 {
                     continue;
                 }
-                for (int n = 0; n < count; n++)
-                {
-                    try
-                    {
-                        PawnGenerationRequest request = new PawnGenerationRequest(
-                            kind,
-                            parms.faction,
-                            PawnGenerationContext.NonPlayer,
-                            tile: map.Tile,
-                            forceGenerateNewPawn: true,
-                            mustBeCapableOfViolence: true);
-                        Pawn pawn = PawnGenerator.GeneratePawn(request);
-                        if (pawn == null)
-                        {
-                            continue;
-                        }
-                        IntVec3 cell = CellFinder.RandomClosewalkCellNear(anchor, map, 10, c => c.Walkable(map));
-                        GenSpawn.Spawn(pawn, cell, map, parms.spawnRotation);
-                        pawns.Add(pawn);
-                        if (parms.pawnGroups != null)
-                        {
-                            parms.pawnGroups[pawn] = 0;
-                        }
-                        spawnedExtras++;
-                    }
-                    catch (System.Exception ex)
-                    {
-                        Log.WarningOnce("[Kenoses] Failed to spawn extra squad pawn " + kind.defName + ": " + ex.Message, 0x4B4E5252);
-                    }
-                }
+                spawnedExtras += SpawnInfantry(pawns, parms, map, anchor, kind.defName, count, 10f, false);
             }
 
-            // Rocket barrage (#6) / missile-artillery strike (#15). When both rolled, one merged strike.
-            if (!plan.strikeDone && (plan.Has(KenosesConstants.ModRocket) || plan.Has(KenosesConstants.ModMissileStrike)))
+            // 4) Rocket barrage (#6) / missile-artillery strike (#15): only when the barrage-first phase
+            // did not run (e.g. no WorldComp in a test map).
+            if (!plan.strikeDone && (plan.Has(KenosesConstants.ModRocket) || plan.Has(KenosesConstants.ModMissileStrike) || plan.Has(KenosesConstants.ModRocketSalvo)))
             {
                 plan.strikeDone = true;
                 KenosesWorldComp comp = Find.World != null ? Find.World.GetComponent<KenosesWorldComp>() : null;
-                if (plan.Has(KenosesConstants.ModMissileStrike))
+                if (comp != null)
                 {
-                    if (comp != null)
+                    int now = GenTicks.TicksAbs;
+                    if (plan.Has(KenosesConstants.ModMissileStrike))
                     {
                         comp.SetStrikeUsed(map);
+                        bool launched = KenosesReflection.TryLaunchIrbmStrike(parms.faction, map);
+                        if (!launched)
+                        {
+                            int shells = plan.mergedStrike ? 14 : 9;
+                            float radius = plan.mergedStrike ? 4.6f : 4f;
+                            comp.ScheduleBarrage(map, shells, radius, 80, 180);
+                        }
                     }
-                    bool launched = KenosesReflection.TryLaunchIrbmStrike(parms.faction, map);
-                    if (!launched && comp != null)
+                    else if (plan.Has(KenosesConstants.ModRocketSalvo))
                     {
-                        // Fallback: scripted artillery barrage. A merged #6+#15 strike is larger.
-                        int shells = plan.mergedStrike ? 14 : 9;
-                        float radius = plan.mergedStrike ? 4.6f : 4f;
-                        comp.ScheduleBarrage(map, shells, radius, 80, 180);
+                        comp.ScheduleBarrage(map, 10, 4f, 80, 160);
                     }
-                }
-                else if (plan.Has(KenosesConstants.ModRocket) && comp != null)
-                {
-                    comp.ScheduleBarrage(map, 7, 3.8f, 65, 240);
+                    else if (plan.Has(KenosesConstants.ModRocket))
+                    {
+                        comp.ScheduleBarrage(map, 7, 3.8f, 65, 200);
+                    }
                 }
             }
 
-            Log.Message("[Kenoses] Raid extras: vehicles=" + plan.vehicleRaidTriggered + ", extraPawns=" + spawnedExtras
+            Log.Message("[Kenoses] Raid extras: vehicles=" + plan.vehicleRaidTriggered + " (" + allVehicles.Count + "), extraPawns=" + spawnedExtras
                 + ", strikeDone=" + plan.strikeDone + " for " + plan);
+        }
+
+        private static void SpawnVehiclePool(Faction faction, Map map, IntVec3 anchor, List<Pawn> allVehicles, KenosesVehiclePool pool, int count, string[] extraDefs, bool preferWater)
+        {
+            if (count <= 0)
+            {
+                return;
+            }
+            List<string> picked = KenosesVehiclePools.Pick(pool, count, extraDefs);
+            if (picked.Count == 0)
+            {
+                return;
+            }
+            string[] defs = picked.ToArray();
+            List<Pawn> vehicles;
+            if (KenosesReflection.TrySpawnVehicles(faction, map, anchor, defs, defs.Length, true, out vehicles, preferWater))
+            {
+                for (int i = 0; i < vehicles.Count; i++)
+                {
+                    if (vehicles[i] != null)
+                    {
+                        allVehicles.Add(vehicles[i]);
+                    }
+                }
+            }
+        }
+
+        private static int SpawnInfantry(List<Pawn> pawns, IncidentParms parms, Map map, IntVec3 anchor, string kindDefName, int count, float radius, bool mixConscripts)
+        {
+            if (count <= 0)
+            {
+                return 0;
+            }
+            PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(kindDefName);
+            if (kind == null)
+            {
+                return 0;
+            }
+            PawnKindDef conscript = mixConscripts ? DefDatabase<PawnKindDef>.GetNamedSilentFail("KN_Conscript") : null;
+            int spawned = 0;
+            for (int n = 0; n < count; n++)
+            {
+                try
+                {
+                    PawnKindDef chosen = (conscript != null && (n % 3 == 2)) ? conscript : kind;
+                    PawnGenerationRequest request = new PawnGenerationRequest(
+                        chosen,
+                        parms.faction,
+                        PawnGenerationContext.NonPlayer,
+                        tile: map.Tile,
+                        forceGenerateNewPawn: true,
+                        mustBeCapableOfViolence: true);
+                    Pawn pawn = PawnGenerator.GeneratePawn(request);
+                    if (pawn == null)
+                    {
+                        continue;
+                    }
+                    IntVec3 cell = CellFinder.RandomClosewalkCellNear(anchor, map, Mathf.Max(4, (int)radius), c => c.Walkable(map));
+                    GenSpawn.Spawn(pawn, cell, map, parms.spawnRotation);
+                    pawns.Add(pawn);
+                    if (parms.pawnGroups != null)
+                    {
+                        parms.pawnGroups[pawn] = 0;
+                    }
+                    spawned++;
+                }
+                catch (System.Exception ex)
+                {
+                    Log.WarningOnce("[Kenoses] Failed to spawn extra squad pawn " + kindDefName + ": " + ex.Message, 0x4B4E5252);
+                }
+            }
+            return spawned;
+        }
+
+        private static void TryPlaceArtilleryFortifications(Map map, IntVec3 anchor)
+        {
+            try
+            {
+                ThingDef barricade = DefDatabase<ThingDef>.GetNamedSilentFail("Barricade");
+                if (barricade == null)
+                {
+                    barricade = DefDatabase<ThingDef>.GetNamedSilentFail("Sandbags");
+                }
+                if (barricade == null)
+                {
+                    return;
+                }
+                int placed = 0;
+                for (int i = 0; i < 24 && placed < 8; i++)
+                {
+                    IntVec3 cell;
+                    if (!CellFinder.TryFindRandomCellNear(anchor, map, 8, c => c.InBounds(map) && c.Walkable(map) && c.GetEdifice(map) == null, out cell))
+                    {
+                        continue;
+                    }
+                    Thing t = GenSpawn.Spawn(barricade, cell, map);
+                    if (t != null)
+                    {
+                        placed++;
+                    }
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] Artillery fortifications failed: " + ex.Message, 0x4B4E4654);
+            }
         }
     }
 }

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <KN_Conscript.label>призывник кенозисов</KN_Conscript.label>
   <KN_Conscript.labelPlural>призывники кенозисов</KN_Conscript.labelPlural>
@@ -38,4 +38,10 @@
 
   <KN_Voice.label>единый голос кенозисов</KN_Voice.label>
   <KN_Voice.labelPlural>единые голоса кенозисов</KN_Voice.labelPlural>
+
+  <KN_Melee.label>рукопашник кенозисов</KN_Melee.label>
+  <KN_Melee.labelPlural>рукопашники кенозисов</KN_Melee.labelPlural>
+
+  <KN_MegaSoldier.label>мега-солдат кенозисов</KN_MegaSoldier.label>
+  <KN_MegaSoldier.labelPlural>мега-солдаты кенозисов</KN_MegaSoldier.labelPlural>
 </LanguageData>

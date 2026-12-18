@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using RimWorld;
 using RimWorld.Planet;
@@ -20,7 +20,8 @@ namespace Kenoses
         {
             "KN_Conscript", "KN_Legionary", "KN_Heavy", "KN_Officer",
             "KN_Flamethrower", "KN_Rocket", "KN_Grenadier", "KN_Marksman",
-            "KN_Sapper", "KN_Medic", "KN_Assimilator", "KN_Trader", "KN_Voice"
+            "KN_Sapper", "KN_Medic", "KN_Assimilator", "KN_Trader", "KN_Voice",
+            "KN_Melee", "KN_MegaSoldier"
         };
 
         // ------------------------------------------------------------------ selection helpers
@@ -183,6 +184,11 @@ namespace Kenoses
             }
             try
             {
+                WorldObject_KenosesOutpost outpost = parent as WorldObject_KenosesOutpost;
+                if (outpost != null)
+                {
+                    return KenosesWorldUtility.TryEnterOutpostNow(caravan, outpost, out error);
+                }
                 Settlement settlement = parent as Settlement;
                 if (settlement != null && settlement.Faction != null && settlement.Faction.HostileTo(Faction.OfPlayer))
                 {
@@ -431,7 +437,7 @@ namespace Kenoses
             }
             if (!faction.HostileTo(Faction.OfPlayer))
             {
-                faction.SetRelationDirect(Faction.OfPlayer, FactionRelationKind.Hostile, false);
+                KenosesWorldUtility.EnsureHostileToPlayer(faction);
             }
             return true;
         }

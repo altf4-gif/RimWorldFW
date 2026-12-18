@@ -5,12 +5,12 @@
     Кенозисы — милитаристское движение, которое силой сливает человечество
     в единое эго (DESIGN.md, раздел 3.18).
     База — ванильная абстрактная фракция аутлендеров, техуровень Industrial:
-    торгуют, ходят в рейды, умеют осаждать и устраивать согласованные атаки.
+    умеют осаждать и устраивать согласованные атаки.
 
-    С игроком стартуют в нейтралитете (naturalEnemy=false), иначе караваны
-    и торговцы не смогут приходить (IncidentWorker_NeutralGroup отсекает
-    враждебные фракции). Вражду со всеми, кроме Китая и Патрикратии,
-    выставляет матрица 0_Core/Data/RelationsMatrix.xml (C#, этап 3).
+    С игроком кенозисы сразу и навсегда враждебны (naturalEnemy + permanentEnemy):
+    ванильная генерация выставляет Hostile (-100), и фракция не может стать нейтральной
+    или дружественной. Это нужно, чтобы рейды приходили именно от кенозисов, а не
+    подменялись другой враждебной фракцией.
   -->
   <FactionDef ParentName="OutlanderFactionBase">
     <defName>Faction_Kenoses</defName>
@@ -37,8 +37,8 @@
 
     <canSiege>true</canSiege>
     <canStageAttacks>true</canStageAttacks>
-    <naturalEnemy>false</naturalEnemy>
-    <permanentEnemy>false</permanentEnemy>
+    <naturalEnemy>true</naturalEnemy>
+    <permanentEnemy>true</permanentEnemy>
 
     <!-- Surface is always allowed. The Rooms (Yellow Rooms) layer is optional:
          if the Rooms mod is installed, KenosesBootstrap adds YellowRooms to these whitelists at startup. -->

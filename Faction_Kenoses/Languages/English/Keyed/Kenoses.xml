@@ -1,10 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
   <KN_TierCapital>Kenoses capital</KN_TierCapital>
   <KN_TierCity>Kenoses city</KN_TierCity>
   <KN_TierProvince>Kenoses province</KN_TierProvince>
-  <KN_OutpostInspect>Kenoses outpost (lowest tier)</KN_OutpostInspect>
+  <KN_OutpostInspect>Kenoses outpost: {0} (lowest tier)</KN_OutpostInspect>
+  <KN_AttackOutpost>Storm {0}</KN_AttackOutpost>
+  <KN_CaravanAttackingOutpost>Caravan attacking {0}</KN_CaravanAttackingOutpost>
   <Kenoses_RuinSiteName>Ancient urban ruins ({0})</Kenoses_RuinSiteName>
 
   <!-- Kenoses developer test menu (G+2, DevMode only) -->
@@ -52,7 +54,7 @@
   <KN_TestMenu_TeleportPawnsOk>Moved {0} pawn(s) to {1}</KN_TestMenu_TeleportPawnsOk>
 
   <!-- raids tab -->
-  <KN_TestMenu_Raids_Step1>Step 1 — base raid type:</KN_TestMenu_Raids_Step1>
+  <KN_TestMenu_Raids_Step1>Step 1 — base raid type (Shift+click to combine):</KN_TestMenu_Raids_Step1>
   <KN_TestMenu_Raids_Step2>Step 2 — modifiers (click = single, Shift+click = toggle multiple):</KN_TestMenu_Raids_Step2>
   <KN_TestMenu_Raids_Step3>Step 3 — target map and points:</KN_TestMenu_Raids_Step3>
   <KN_TestMenu_Raids_Base_1>1. Reconnaissance in force</KN_TestMenu_Raids_Base_1>
@@ -71,7 +73,7 @@
   <KN_TestMenu_Raids_Mod_14>14. Reinforced armored raid</KN_TestMenu_Raids_Mod_14>
   <KN_TestMenu_Raids_Mod_15>15. Rocket-artillery strike</KN_TestMenu_Raids_Mod_15>
   <KN_TestMenu_Raids_ClearMods>Clear modifiers</KN_TestMenu_Raids_ClearMods>
-  <KN_TestMenu_Raids_Preview>Plan preview: base #{0}, points x{1} = {2}, modifiers: {3}</KN_TestMenu_Raids_Preview>
+  <KN_TestMenu_Raids_Preview>Plan preview: bases [{0}], points x{1} = {2}, modifiers: {3}</KN_TestMenu_Raids_Preview>
   <KN_TestMenu_Raids_Flags>Night: {0} | merged strike #6+#15: {1} | reinforced armor: {2}</KN_TestMenu_Raids_Flags>
   <KN_TestMenu_Raids_WarnMerge>★ #13 + #14 are mutually exclusive: #14 is kept as reinforced armor, #13 is removed.</KN_TestMenu_Raids_WarnMerge>
   <KN_TestMenu_Raids_WarnHeavy>★ More than 2 heavy modifiers selected: a natural raid allows at most 2; the forced plan keeps them as chosen.</KN_TestMenu_Raids_WarnHeavy>
@@ -84,10 +86,10 @@
   <KN_TestMenu_Raids_NightDefer>Allow #12 to defer the raid until nightfall</KN_TestMenu_Raids_NightDefer>
   <KN_TestMenu_Raids_Launch>Launch raid</KN_TestMenu_Raids_Launch>
   <KN_TestMenu_Raids_Random>Random by rules</KN_TestMenu_Raids_Random>
-  <KN_TestMenu_Raids_Deferred>Raid deferred to night: {0}</KN_TestMenu_Raids_Deferred>
+  <KN_TestMenu_Raids_Deferred>Raid deferred (night or opening barrage): {0}</KN_TestMenu_Raids_Deferred>
   <KN_TestMenu_Raids_Launched>Raid launched: {0}</KN_TestMenu_Raids_Launched>
   <KN_TestMenu_Raids_RandomError>Random raid failed: {0}</KN_TestMenu_Raids_RandomError>
-  <KN_TestMenu_Raids_RandomDeferred>Random raid ({0} pts) deferred to night</KN_TestMenu_Raids_RandomDeferred>
+  <KN_TestMenu_Raids_RandomDeferred>Random raid ({0} pts) deferred (night or opening barrage)</KN_TestMenu_Raids_RandomDeferred>
   <KN_TestMenu_Raids_RandomLaunched>Random raid ({0} pts) launched</KN_TestMenu_Raids_RandomLaunched>
   <KN_TestMenu_Raids_Err_IneligibleArmored>Reinforced armor raid (#14) requires at least 800 points (enable forcing to bypass)</KN_TestMenu_Raids_Err_IneligibleArmored>
   <KN_TestMenu_Raids_Err_IneligibleStrike>Missile strike (#15) needs a missile silo on a Kenoses capital/city and no active cooldown on the target (enable forcing to bypass)</KN_TestMenu_Raids_Err_IneligibleStrike>
@@ -107,6 +109,8 @@
   <KN_TestMenu_Exp_Rooms>Rooms layer: {0}</KN_TestMenu_Exp_Rooms>
   <KN_TestMenu_Exp_RoomsYes>available</KN_TestMenu_Exp_RoomsYes>
   <KN_TestMenu_Exp_RoomsNo>not available</KN_TestMenu_Exp_RoomsNo>
+  <KN_TestMenu_Exp_RoomsTimer>Rooms expansion: {0}</KN_TestMenu_Exp_RoomsTimer>
+  <KN_TestMenu_Exp_RoomsStarted>active</KN_TestMenu_Exp_RoomsStarted>
   <KN_TestMenu_Exp_IgnoreCaps>Ignore limits (capitals, 5 cities, 10 provinces, 25 outposts)</KN_TestMenu_Exp_IgnoreCaps>
   <KN_TestMenu_Exp_CapSurface>+ Capital (Surface)</KN_TestMenu_Exp_CapSurface>
   <KN_TestMenu_Exp_CapRooms>+ Capital (Rooms)</KN_TestMenu_Exp_CapRooms>
@@ -144,7 +148,7 @@
   <KN_TestMenu_CurrentMap>Current map: {0}</KN_TestMenu_CurrentMap>
   <KN_TestMenu_Pawns_SpawnAll>Spawn one of each KN_* kind (13)</KN_TestMenu_Pawns_SpawnAll>
   <KN_TestMenu_Pawns_SpawnedAll>Spawned: {0}, failed: {1}</KN_TestMenu_Pawns_SpawnedAll>
-  <KN_TestMenu_Pawns_VehicleLight>Spawn light VVE / Heavy Truck vehicle</KN_TestMenu_Pawns_VehicleLight>
+  <KN_TestMenu_Pawns_VehicleLight>Spawn light VVE vehicle</KN_TestMenu_Pawns_VehicleLight>
   <KN_TestMenu_Pawns_VehicleHeavy>Spawn heavy VVE vehicle group (2)</KN_TestMenu_Pawns_VehicleHeavy>
   <KN_TestMenu_Pawns_VehicleOk>Spawned vehicles: {0}</KN_TestMenu_Pawns_VehicleOk>
   <KN_TestMenu_Pawns_VehicleFail>Vehicle spawn failed: {0}</KN_TestMenu_Pawns_VehicleFail>
@@ -184,4 +188,69 @@
   <KN_TestMenu_Status_BarrageOk>Artillery barrage scheduled</KN_TestMenu_Status_BarrageOk>
   <KN_TestMenu_Status_Log>Action log:</KN_TestMenu_Status_Log>
 
+
+  <!-- raid additions: new bases/modifiers, tooltips, multipliers, barrage warning -->
+  <KN_TestMenu_Raids_Base_16>16. Artillery</KN_TestMenu_Raids_Base_16>
+  <KN_TestMenu_Raids_Base_17>17. Helicopters</KN_TestMenu_Raids_Base_17>
+  <KN_TestMenu_Raids_Base_18>18. Tanks</KN_TestMenu_Raids_Base_18>
+  <KN_TestMenu_Raids_Base_19>19. Tyap-lyap</KN_TestMenu_Raids_Base_19>
+  <KN_TestMenu_Raids_Mod_24>24. Airborne assault</KN_TestMenu_Raids_Mod_24>
+  <KN_TestMenu_Raids_Mod_25>25. Water raid</KN_TestMenu_Raids_Mod_25>
+  <KN_TestMenu_Raids_Mod_26>26. RSZO rocket salvo</KN_TestMenu_Raids_Mod_26>
+  <KN_TestMenu_Raids_BasesHint>Click = one base kind, Shift+click = combine several base kinds.</KN_TestMenu_Raids_BasesHint>
+  <KN_TestMenu_Raids_WeightTip>Natural selection weight: {0}</KN_TestMenu_Raids_WeightTip>
+  <KN_TestMenu_Raids_BaseTip_1>Reconnaissance in force: a probing attack with a reduced points budget (x0.65) and a smart approach.</KN_TestMenu_Raids_BaseTip_1>
+  <KN_TestMenu_Raids_BaseTip_2>Mobilization wave: a large wave of conscripts pushing forward (+12% points).</KN_TestMenu_Raids_BaseTip_2>
+  <KN_TestMenu_Raids_BaseTip_3>Linear assault: legionaries and heavy gunners advance head-on.</KN_TestMenu_Raids_BaseTip_3>
+  <KN_TestMenu_Raids_BaseTip_4>Machine-gun barrage: heavy machine gunners lay down a wall of fire (-5% points).</KN_TestMenu_Raids_BaseTip_4>
+  <KN_TestMenu_Raids_BaseTip_10>Assimilator raid: assimilators supported by regular infantry.</KN_TestMenu_Raids_BaseTip_10>
+  <KN_TestMenu_Raids_BaseTip_16>Artillery: opens with a bombardment, then the ground assault brings artillery pieces (Udar/Burya/Scytheman/Toad) and fortifications (+5% points).</KN_TestMenu_Raids_BaseTip_16>
+  <KN_TestMenu_Raids_BaseTip_17>Helicopters: a helicopter group (Cherokee/Mosquito/Louie) lands troops and attacks from the air.</KN_TestMenu_Raids_BaseTip_17>
+  <KN_TestMenu_Raids_BaseTip_18>Tanks: a tank group (Roadkill/Bulldog/Marshal/Badger/Paladin); requires 800+ points (+12%).</KN_TestMenu_Raids_BaseTip_18>
+  <KN_TestMenu_Raids_BaseTip_19>Tyap-lyap: a motley convoy of light vehicles (Hermano/Springbok/BangBus/Dirtbike/Prowler/Traveller/Mule/Wagon/BigRig/Nomad) with infantry support (-18% points).</KN_TestMenu_Raids_BaseTip_19>
+  <KN_TestMenu_Raids_ModTip_5>Flamethrower sweep: flamethrower squads; adds the VVE Bunsen tank when tanks are present.</KN_TestMenu_Raids_ModTip_5>
+  <KN_TestMenu_Raids_ModTip_6>Rocket salvo: bombards the colony first, then the ground assault follows; rocketmen, rockets per salvo and salvo repeats are scaled by the multipliers.</KN_TestMenu_Raids_ModTip_6>
+  <KN_TestMenu_Raids_ModTip_7>Grenade launcher raid: grenadier squads.</KN_TestMenu_Raids_ModTip_7>
+  <KN_TestMenu_Raids_ModTip_8>Sapper demolition: sappers breach defences; sapper strategy; +50% weight at night.</KN_TestMenu_Raids_ModTip_8>
+  <KN_TestMenu_Raids_ModTip_9>Sniper fireteam: marksmen; +50% weight at night.</KN_TestMenu_Raids_ModTip_9>
+  <KN_TestMenu_Raids_ModTip_11>Officer guard: an officer with a heavy gunner bodyguard.</KN_TestMenu_Raids_ModTip_11>
+  <KN_TestMenu_Raids_ModTip_12>Night raid: defers the raid until nightfall (21:00-05:00).</KN_TestMenu_Raids_ModTip_12>
+  <KN_TestMenu_Raids_ModTip_13>Motorized rifle raid: VVE motorized group (Snatcher/Tango/Roadrunner/Charley/Wisent/Highwayman/Prowler/Dirtbike/BangBus); excluded with #14.</KN_TestMenu_Raids_ModTip_13>
+  <KN_TestMenu_Raids_ModTip_14>Reinforced armored raid: VVE tank group (Roadkill/Bulldog/Badger/Paladin/Marshal/Highwayman); needs 800+ points; with #13 keeps only #14 as reinforced armor.</KN_TestMenu_Raids_ModTip_14>
+  <KN_TestMenu_Raids_ModTip_15>Rocket-artillery strike: an IRBM / missile-artillery strike first (24 h cooldown), then the ground assault.</KN_TestMenu_Raids_ModTip_15>
+  <KN_TestMenu_Raids_ModTip_24>Airborne assault: air transports (Warbird/Smuggler/Frog/Toad) land 3-5 troops each.</KN_TestMenu_Raids_ModTip_24>
+  <KN_TestMenu_Raids_ModTip_25>Water raid: boats (Trawler/Dinghy) deliver landing parties.</KN_TestMenu_Raids_ModTip_25>
+  <KN_TestMenu_Raids_ModTip_26>RSZO salvo: rocket-launcher vehicles (Scytheman/Burya/Udar/Goliath/Toad) fire rocket salvos first, then the ground assault follows.</KN_TestMenu_Raids_ModTip_26>
+  <KN_TestMenu_Raids_Multipliers>Step 2b — multipliers (left click = next grade, right click = previous, Auto = weighted roll):</KN_TestMenu_Raids_Multipliers>
+  <KN_TestMenu_Raids_MultipliersReset>Reset all multipliers to Auto</KN_TestMenu_Raids_MultipliersReset>
+  <KN_TestMenu_Raids_MultiplierHint>Multipliers scale specific parts of the raid: infantry, vehicles, salvos, specialists, artillery and mega soldiers.</KN_TestMenu_Raids_MultiplierHint>
+  <KN_Mult_Auto>Auto</KN_Mult_Auto>
+  <KN_Mult_AutoHint>Auto is rolled by weight: lighter grades are common, Warhammer is rare.</KN_Mult_AutoHint>
+  <KN_Mult_Cat_Infantry>Infantry (pawns)</KN_Mult_Cat_Infantry>
+  <KN_Mult_Cat_Armor>Tanks / armor</KN_Mult_Cat_Armor>
+  <KN_Mult_Cat_Moto>Motor vehicles</KN_Mult_Cat_Moto>
+  <KN_Mult_Cat_RocketArtillery>Rocket-artillery salvo (launchers)</KN_Mult_Cat_RocketArtillery>
+  <KN_Mult_Cat_SalvoRepeats>Salvo repeats</KN_Mult_Cat_SalvoRepeats>
+  <KN_Mult_Cat_Snipers>Snipers</KN_Mult_Cat_Snipers>
+  <KN_Mult_Cat_Flamethrowers>Flamethrowers</KN_Mult_Cat_Flamethrowers>
+  <KN_Mult_Cat_Grenadiers>Grenade launchers</KN_Mult_Cat_Grenadiers>
+  <KN_Mult_Cat_TyapLyap>Tyap-lyap convoy</KN_Mult_Cat_TyapLyap>
+  <KN_Mult_Cat_Boats>Boats</KN_Mult_Cat_Boats>
+  <KN_Mult_Cat_Desant>Airborne / landing</KN_Mult_Cat_Desant>
+  <KN_Mult_Cat_Rocketmen>Rocketmen</KN_Mult_Cat_Rocketmen>
+  <KN_Mult_Cat_RocketsPerSalvo>Rockets per salvo</KN_Mult_Cat_RocketsPerSalvo>
+  <KN_Mult_Cat_Helicopters>Helicopters</KN_Mult_Cat_Helicopters>
+  <KN_Mult_Cat_Artillery>Artillery</KN_Mult_Cat_Artillery>
+  <KN_Mult_Cat_Melee>Melee fighters</KN_Mult_Cat_Melee>
+  <KN_Mult_Cat_MegaSoldiers>Mega soldiers</KN_Mult_Cat_MegaSoldiers>
+  <KN_MultGrade_Normal>Normal</KN_MultGrade_Normal>
+  <KN_MultGrade_VerySmall>Very small</KN_MultGrade_VerySmall>
+  <KN_MultGrade_Small>Small</KN_MultGrade_Small>
+  <KN_MultGrade_Medium>Medium</KN_MultGrade_Medium>
+  <KN_MultGrade_Many>Many</KN_MultGrade_Many>
+  <KN_MultGrade_VeryMany>Very many</KN_MultGrade_VeryMany>
+  <KN_MultGrade_SpecOps>Spec ops</KN_MultGrade_SpecOps>
+  <KN_MultGrade_Warhammer>Warhammer</KN_MultGrade_Warhammer>
+  <KN_BarrageWarningLabel>Artillery barrage incoming!</KN_BarrageWarningLabel>
+  <KN_BarrageWarningText>Kenoses spotters have marked your colony. Shells are already inbound — the ground assault will begin after the last salvo lands. Brace for impact!</KN_BarrageWarningText>
 </LanguageData>

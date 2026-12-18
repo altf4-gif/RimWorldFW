@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
   <KenosesCapital.label>столица кенозисов</KenosesCapital.label>
@@ -10,7 +10,100 @@
   <KenosesProvince.label>провинция кенозисов</KenosesProvince.label>
   <KenosesProvince.description>Провинция кенозисов: небольшое поселение, закреплённое за столицей, а не за городом.</KenosesProvince.description>
 
-  <KenosesOutpost.label>аванпост кенозисов</KenosesOutpost.label>
-  <KenosesOutpost.description>Аванпост кенозисов: низший класс поселений, привязанный к городу.</KenosesOutpost.description>
+  <KenosesOutpost_Mining.label>шахтёрский аванпост кенозисов</KenosesOutpost_Mining.label>
+  <KenosesOutpost_Mining.description>Шахтёрский аванпост кенозисов: низший класс поселений, укреплённый горный лагерь при городе.</KenosesOutpost_Mining.description>
+
+  <KenosesOutpost_Drilling.label>буровой аванпост кенозисов</KenosesOutpost_Drilling.label>
+  <KenosesOutpost_Drilling.description>Буровой аванпост кенозисов: низший класс поселений, добывающий лагерь при городе.</KenosesOutpost_Drilling.description>
+
+  <KenosesOutpost_Logging.label>лесозаготовительный аванпост кенозисов</KenosesOutpost_Logging.label>
+  <KenosesOutpost_Logging.description>Лесозаготовительный аванпост кенозисов: низший класс поселений, лесной лагерь при городе.</KenosesOutpost_Logging.description>
+
+  <KenosesOutpost_Farming.label>сельскохозяйственный аванпост кенозисов</KenosesOutpost_Farming.label>
+  <KenosesOutpost_Farming.description>Сельскохозяйственный аванпост кенозисов: низший класс поселений, фермерский лагерь при городе.</KenosesOutpost_Farming.description>
+
+  <KenosesOutpost_Defensive.label>оборонительный аванпост кенозисов</KenosesOutpost_Defensive.label>
+  <KenosesOutpost_Defensive.description>Оборонительный аванпост кенозисов: низший класс поселений, укреплённый опорный пункт при городе.</KenosesOutpost_Defensive.description>
+
+  <KenosesOutpost_Artillery.label>артиллерийский аванпост кенозисов</KenosesOutpost_Artillery.label>
+  <KenosesOutpost_Artillery.description>Артиллерийский аванпост кенозисов: низший класс поселений, лагерь огневой поддержки при городе.</KenosesOutpost_Artillery.description>
+
+  <KenosesOutpost_Encampment.label>лагерный аванпост кенозисов</KenosesOutpost_Encampment.label>
+  <KenosesOutpost_Encampment.description>Лагерь-стоянка при городе — низший класс поселений кенозисов.</KenosesOutpost_Encampment.description>
+
+  <KenosesOutpost_Hunting.label>охотничий аванпост кенозисов</KenosesOutpost_Hunting.label>
+  <KenosesOutpost_Hunting.description>Охотничий лагерь при городе — низший класс поселений кенозисов.</KenosesOutpost_Hunting.description>
+
+  <KenosesOutpost_Production.label>производственный аванпост кенозисов</KenosesOutpost_Production.label>
+  <KenosesOutpost_Production.description>Ремесленный лагерь при городе — низший класс поселений кенозисов.</KenosesOutpost_Production.description>
+
+  <KenosesOutpost_Scavenging.label>сборный аванпост кенозисов</KenosesOutpost_Scavenging.label>
+  <KenosesOutpost_Scavenging.description>Лагерь сбора утиля при городе — низший класс поселений кенозисов.</KenosesOutpost_Scavenging.description>
+
+  <KenosesOutpost_Science.label>научный аванпост кенозисов</KenosesOutpost_Science.label>
+  <KenosesOutpost_Science.description>Исследовательский лагерь при городе — низший класс поселений кенозисов.</KenosesOutpost_Science.description>
+
+  <KenosesOutpost_Town.label>городской аванпост кенозисов</KenosesOutpost_Town.label>
+  <KenosesOutpost_Town.description>Небольшой пригородный посёлок при городе — низший класс поселений кенозисов.</KenosesOutpost_Town.description>
+
+  <KenosesOutpost_Trading.label>торговый аванпост кенозисов</KenosesOutpost_Trading.label>
+  <KenosesOutpost_Trading.description>Торговый лагерь при городе — низший класс поселений кенозисов.</KenosesOutpost_Trading.description>
+
+  <KenosesOutpost_ConstructionSite.label>строительный аванпост кенозисов</KenosesOutpost_ConstructionSite.label>
+  <KenosesOutpost_ConstructionSite.description>Строительная бригада при городе — низший класс поселений кенозисов.</KenosesOutpost_ConstructionSite.description>
+
+  <KenosesOutpost_FieldHospital.label>госпитальный аванпост кенозисов</KenosesOutpost_FieldHospital.label>
+  <KenosesOutpost_FieldHospital.description>Полевой госпиталь при городе — низший класс поселений кенозисов.</KenosesOutpost_FieldHospital.description>
+
+  <KenosesOutpost_Restaurant.label>трактирный аванпост кенозисов</KenosesOutpost_Restaurant.label>
+  <KenosesOutpost_Restaurant.description>Постоялый двор при городе — низший класс поселений кенозисов.</KenosesOutpost_Restaurant.description>
+
+  <KenosesOutpost_Circus.label>цирковой аванпост кенозисов</KenosesOutpost_Circus.label>
+  <KenosesOutpost_Circus.description>Бродячий цирк при городе — низший класс поселений кенозисов.</KenosesOutpost_Circus.description>
+
+  <KenosesOutpost_Embassy.label>посольский аванпост кенозисов</KenosesOutpost_Embassy.label>
+  <KenosesOutpost_Embassy.description>Посольство при городе — низший класс поселений кенозисов.</KenosesOutpost_Embassy.description>
+
+  <KenosesOutpost_BorderPost.label>пограничный аванпост кенозисов</KenosesOutpost_BorderPost.label>
+  <KenosesOutpost_BorderPost.description>Пограничная застава при городе — низший класс поселений кенозисов.</KenosesOutpost_BorderPost.description>
+
+  <KenosesOutpost_MercenaryCamp.label>наёмный аванпост кенозисов</KenosesOutpost_MercenaryCamp.label>
+  <KenosesOutpost_MercenaryCamp.description>Лагерь наёмников при городе — низший класс поселений кенозисов.</KenosesOutpost_MercenaryCamp.description>
+
+  <KenosesOutpost_Prison.label>тюремный аванпост кенозисов</KenosesOutpost_Prison.label>
+  <KenosesOutpost_Prison.description>Острог при городе — низший класс поселений кенозисов.</KenosesOutpost_Prison.description>
+
+  <KenosesOutpost_Ranch.label>скотоводческий аванпост кенозисов</KenosesOutpost_Ranch.label>
+  <KenosesOutpost_Ranch.description>Ранчо при городе — низший класс поселений кенозисов.</KenosesOutpost_Ranch.description>
+
+  <KenosesOutpost_EducationalCenter.label>учебный аванпост кенозисов</KenosesOutpost_EducationalCenter.label>
+  <KenosesOutpost_EducationalCenter.description>Учебный центр при городе — низший класс поселений кенозисов.</KenosesOutpost_EducationalCenter.description>
+
+  <KenosesOutpost_Church.label>церковный аванпост кенозисов</KenosesOutpost_Church.label>
+  <KenosesOutpost_Church.description>Церковь-аванпост при городе — низший класс поселений кенозисов.</KenosesOutpost_Church.description>
+
+  <KenosesOutpost_Fishing.label>рыбацкий аванпост кенозисов</KenosesOutpost_Fishing.label>
+  <KenosesOutpost_Fishing.description>Рыбацкая стоянка при городе — низший класс поселений кенозисов.</KenosesOutpost_Fishing.description>
+
+  <KenosesOutpost_Vault.label>хранилище аванпост кенозисов</KenosesOutpost_Vault.label>
+  <KenosesOutpost_Vault.description>Укреплённое хранилище ценностей при городе — низший класс поселений кенозисов.</KenosesOutpost_Vault.description>
+
+  <KenosesOutpost_ChemLab.label>химический аванпост кенозисов</KenosesOutpost_ChemLab.label>
+  <KenosesOutpost_ChemLab.description>Лаборатория по переработке химикатов при городе — низший класс поселений кенозисов.</KenosesOutpost_ChemLab.description>
+
+  <KenosesOutpost_Ironworks.label>кузнечный аванпост кенозисов</KenosesOutpost_Ironworks.label>
+  <KenosesOutpost_Ironworks.description>Кузнечный завод при городе — низший класс поселений кенозисов.</KenosesOutpost_Ironworks.description>
+
+  <KenosesOutpost_MilitaryComplex.label>военный аванпост кенозисов</KenosesOutpost_MilitaryComplex.label>
+  <KenosesOutpost_MilitaryComplex.description>Военный завод при городе — низший класс поселений кенозисов.</KenosesOutpost_MilitaryComplex.description>
+
+  <KenosesOutpost_TextileMill.label>текстильный аванпост кенозисов</KenosesOutpost_TextileMill.label>
+  <KenosesOutpost_TextileMill.description>Текстильная фабрика при городе — низший класс поселений кенозисов.</KenosesOutpost_TextileMill.description>
+
+  <KenosesOutpost_ProstheticLab.label>протезный аванпост кенозисов</KenosesOutpost_ProstheticLab.label>
+  <KenosesOutpost_ProstheticLab.description>Лаборатория протезирования при городе — низший класс поселений кенозисов.</KenosesOutpost_ProstheticLab.description>
+
+  <KenosesOutpost_Recycling.label>перерабатывающий аванпост кенозисов</KenosesOutpost_Recycling.label>
+  <KenosesOutpost_Recycling.description>Перерабатывающий центр при городе — низший класс поселений кенозисов.</KenosesOutpost_Recycling.description>
 
 </LanguageData>

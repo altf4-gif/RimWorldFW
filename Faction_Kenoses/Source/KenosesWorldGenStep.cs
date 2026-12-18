@@ -33,8 +33,10 @@ namespace Kenoses
                 {
                     if (KenosesWorldUtility.IsRoomsLayer(layer))
                     {
-                        // Rooms (Yellow Rooms) layer: Kenoses have portal access and found a colony there.
-                        KenosesWorldUtility.PopulateInitialWorld(faction, layer);
+                        // Rooms (Yellow Rooms) layer: do not seed a colony at world generation.
+                        // Any settlements the vanilla Factions step placed there are removed; expansion
+                        // into Rooms starts 4-6 in-game hours after the game begins (KenosesWorldComp).
+                        KenosesWorldUtility.ClearKenosesSettlements(faction, layer);
                         return;
                     }
                     bool hasSettlementsHere = false;

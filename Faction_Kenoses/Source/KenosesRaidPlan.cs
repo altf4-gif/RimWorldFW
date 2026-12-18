@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Text;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -9,8 +10,10 @@ namespace Kenoses
     public sealed class KenosesRaidPlan
     {
         public IncidentParms parms;
-        public int baseId;
+        public List<int> baseIds = new List<int>();
         public List<int> modifiers = new List<int>();
+        public List<int> multiplierGrades = new List<int>();
+        public List<int> rolledCounts = new List<int>();
         public float originalPoints;
         public float pointsFactor = 1f;
         public bool wantsNight;
@@ -20,9 +23,39 @@ namespace Kenoses
         public bool mergedStrike;    // #6 + #15 merged into a single strike
         public bool vehicleRaidTriggered;
         public bool strikeDone;
+        public bool barrageStarted;
+        public bool barragePhasePending;
+        public bool assaultPhase;
         public RaidStrategyDef strategy;
         // Preset arrival mode (quest/incident) stashed while a night raid (#12) waits for nightfall.
         public PawnsArrivalModeDef deferredArrivalMode;
+
+        public int baseId
+        {
+            get { return baseIds.Count > 0 ? baseIds[0] : KenosesConstants.BaseLineAssault; }
+        }
+
+        public int GetMultiplierGrade(int cat)
+        {
+            if (multiplierGrades == null || cat < 0 || cat >= multiplierGrades.Count)
+            {
+                return -1;
+            }
+            return multiplierGrades[cat];
+        }
+
+        public bool HasBase(int id)
+        {
+            return baseIds != null && baseIds.Contains(id);
+        }
+
+        public void AddBase(int id)
+        {
+            if (!baseIds.Contains(id))
+            {
+                baseIds.Add(id);
+            }
+        }
 
         public bool Has(int modifierId)
         {
@@ -39,7 +72,9 @@ namespace Kenoses
 
         public override string ToString()
         {
-            return "KenosesRaid(base=" + baseId + ", mods=[" + string.Join(",", modifiers.ConvertAll(m => m.ToString()).ToArray()) + "], night=" + wantsNight + ", pts=" + originalPoints.ToString("F0") + ")";
+            return "KenosesRaid(bases=[" + string.Join(",", baseIds.ConvertAll(b => b.ToString()).ToArray())
+                + "], mods=[" + string.Join(",", modifiers.ConvertAll(m => m.ToString()).ToArray())
+                + "], night=" + wantsNight + ", pts=" + originalPoints.ToString("F0") + ")";
         }
     }
 
@@ -47,14 +82,18 @@ namespace Kenoses
     {
         public static readonly ConditionalWeakTable<IncidentParms, KenosesRaidPlan> Plans = new ConditionalWeakTable<IncidentParms, KenosesRaidPlan>();
 
-        private static readonly int[] BaseIds = { 1, 2, 3, 4, 10 };
-        private static readonly float[] BaseWeights = { 20f, 25f, 25f, 15f, 15f };
+        private static readonly int[] BaseIds = { 1, 2, 3, 4, 10, 16, 17, 18, 19 };
+        private static readonly float[] BaseWeights = { 18f, 22f, 20f, 13f, 12f, 8f, 7f, 7f, 14f };
 
-        private static readonly int[] ModifierIds = { 5, 6, 7, 8, 9, 11, 12, 13, 14, 15 };
-        private static readonly float[] ModifierWeights = { 12f, 10f, 12f, 10f, 10f, 8f, 12f, 10f, 6f, 5f };
+        private static readonly int[] ModifierIds = { 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 24, 25, 26 };
+        // Heavy modifiers are rarer than light ones (and their weight still grows a bit with raid points).
+        private static readonly float[] ModifierWeights = { 12f, 8f, 12f, 11f, 11f, 8f, 12f, 8f, 4f, 3f, 5f, 5f, 5f };
 
         private static readonly int[] ModifierCounts = { 2, 3, 4, 5 };
         private static readonly float[] ModifierCountWeights = { 35f, 30f, 20f, 15f };
+
+        public static readonly int[] AllBaseIds = BaseIds;
+        public static readonly int[] AllModifierIds = ModifierIds;
 
         public static bool IsKenoses(Faction faction)
         {
@@ -64,7 +103,13 @@ namespace Kenoses
         public static bool IsHeavyModifier(int id)
         {
             return id == KenosesConstants.ModRocket || id == KenosesConstants.ModMotorized
-                || id == KenosesConstants.ModArmored || id == KenosesConstants.ModMissileStrike;
+                || id == KenosesConstants.ModArmored || id == KenosesConstants.ModMissileStrike
+                || id == KenosesConstants.ModDesant || id == KenosesConstants.ModRocketSalvo;
+        }
+
+        public static bool IsHeavyBase(int id)
+        {
+            return id == KenosesConstants.BaseArtillery || id == KenosesConstants.BaseHelicopters || id == KenosesConstants.BaseTanks;
         }
 
         public static bool IsNight(Map map)
@@ -77,6 +122,17 @@ namespace Kenoses
         {
             plan = null;
             return parms != null && Plans.TryGetValue(parms, out plan);
+        }
+
+        /// <summary>Barrage-first modifiers and the artillery base open with a bombardment before the assault.</summary>
+        public static bool NeedsBarrageFirst(KenosesRaidPlan plan)
+        {
+            if (plan == null)
+            {
+                return false;
+            }
+            return plan.Has(KenosesConstants.ModRocket) || plan.Has(KenosesConstants.ModMissileStrike)
+                || plan.Has(KenosesConstants.ModRocketSalvo) || plan.HasBase(KenosesConstants.BaseArtillery);
         }
 
         /// <summary>
@@ -119,25 +175,57 @@ namespace Kenoses
             }
         }
 
-        private static float PickWeight(int id, float baseWeight, float points, bool modifierWeight)
+        private static bool BaseEligible(int id, float points, Map map, Faction faction, KenosesWorldComp worldComp)
         {
-            if (!modifierWeight)
+            if (id == KenosesConstants.BaseTanks)
             {
-                return baseWeight;
+                return points >= KenosesConstants.ArmoredRaidMinPoints;
             }
-            return WeightOfModifier(id, false, points) * baseWeight;
+            return true;
         }
 
-        private static int PickWeighted(int[] ids, float[] weights, System.Predicate<int> allowed, float points, bool modifierWeight)
+        private static float BaseWeightOfInternal(int id)
+        {
+            for (int i = 0; i < BaseIds.Length; i++)
+            {
+                if (BaseIds[i] == id)
+                {
+                    return BaseWeights[i];
+                }
+            }
+            return 0f;
+        }
+
+        private static int PickWeightedBase(HashSet<int> exclude, float points, Map map, Faction faction, KenosesWorldComp worldComp, bool respectHeavyLimit, KenosesRaidPlan plan)
         {
             float total = 0f;
-            for (int i = 0; i < ids.Length; i++)
+            int heavyCount = 0;
+            if (respectHeavyLimit && plan != null)
             {
-                if (allowed != null && !allowed(ids[i]))
+                for (int i = 0; i < plan.baseIds.Count; i++)
+                {
+                    if (IsHeavyBase(plan.baseIds[i]))
+                    {
+                        heavyCount++;
+                    }
+                }
+            }
+            for (int i = 0; i < BaseIds.Length; i++)
+            {
+                int id = BaseIds[i];
+                if (exclude != null && exclude.Contains(id))
                 {
                     continue;
                 }
-                total += PickWeight(ids[i], weights[i], points, modifierWeight);
+                if (!BaseEligible(id, points, map, faction, worldComp))
+                {
+                    continue;
+                }
+                if (respectHeavyLimit && heavyCount >= 2 && IsHeavyBase(id))
+                {
+                    continue;
+                }
+                total += BaseWeights[i];
             }
             if (total <= 0f)
             {
@@ -145,17 +233,26 @@ namespace Kenoses
             }
             float roll = Rand.Value * total;
             int last = -1;
-            for (int i = 0; i < ids.Length; i++)
+            for (int i = 0; i < BaseIds.Length; i++)
             {
-                if (allowed != null && !allowed(ids[i]))
+                int id = BaseIds[i];
+                if (exclude != null && exclude.Contains(id))
                 {
                     continue;
                 }
-                last = ids[i];
-                roll -= PickWeight(ids[i], weights[i], points, modifierWeight);
+                if (!BaseEligible(id, points, map, faction, worldComp))
+                {
+                    continue;
+                }
+                if (respectHeavyLimit && heavyCount >= 2 && IsHeavyBase(id))
+                {
+                    continue;
+                }
+                last = id;
+                roll -= BaseWeights[i];
                 if (roll <= 0f)
                 {
-                    return ids[i];
+                    return id;
                 }
             }
             return last;
@@ -268,21 +365,67 @@ namespace Kenoses
             plan.parms = parms;
             plan.originalPoints = parms.points;
 
-            plan.baseId = PickWeighted(BaseIds, BaseWeights, null, plan.originalPoints, false);
-            if (plan.baseId <= 0)
+            int primary = PickWeightedBase(null, plan.originalPoints, map, faction, worldComp, false, null);
+            if (primary <= 0)
             {
-                plan.baseId = KenosesConstants.BaseLineAssault;
+                primary = KenosesConstants.BaseLineAssault;
+            }
+            plan.AddBase(primary);
+
+            // Sometimes two (rarely three) base raid kinds attack together.
+            if (plan.originalPoints >= 500f)
+            {
+                float chance = Mathf.Clamp(0.12f + (plan.originalPoints - 400f) / 4000f, 0.05f, 0.35f);
+                if (Rand.Chance(chance))
+                {
+                    int extraCount = plan.originalPoints >= 1500f && Rand.Chance(0.25f) ? 2 : 1;
+                    HashSet<int> exclude = new HashSet<int>(plan.baseIds);
+                    for (int k = 0; k < extraCount; k++)
+                    {
+                        int extra = PickWeightedBase(exclude, plan.originalPoints, map, faction, worldComp, true, plan);
+                        if (extra <= 0)
+                        {
+                            break;
+                        }
+                        plan.AddBase(extra);
+                        exclude.Add(extra);
+                    }
+                }
             }
 
-            int wantedCount = PickWeighted(ModifierCounts, ModifierCountWeights, null, plan.originalPoints, false);
+            int wantedCount = PickWeightedCount(ModifierCounts, ModifierCountWeights);
             if (wantedCount <= 0)
             {
                 wantedCount = 2;
             }
 
             PickModifierSubset(plan, wantedCount, plan.originalPoints, map, faction, worldComp);
+            plan.multiplierGrades = KenosesMultipliers.ResolveChoices(null);
             FinalizePlan(plan);
             return plan;
+        }
+
+        private static int PickWeightedCount(int[] ids, float[] weights)
+        {
+            float total = 0f;
+            for (int i = 0; i < weights.Length; i++)
+            {
+                total += weights[i];
+            }
+            if (total <= 0f)
+            {
+                return -1;
+            }
+            float roll = Rand.Value * total;
+            for (int i = 0; i < ids.Length; i++)
+            {
+                roll -= weights[i];
+                if (roll <= 0f)
+                {
+                    return ids[i];
+                }
+            }
+            return ids[ids.Length - 1];
         }
 
         /// <summary>
@@ -290,7 +433,7 @@ namespace Kenoses
         /// #13 + #14 mutual exclusion (keep #14 as reinforced armor), night and merged-strike flags
         /// and the base kind points factor.
         /// </summary>
-        private static void FinalizePlan(KenosesRaidPlan plan)
+        public static void FinalizePlan(KenosesRaidPlan plan)
         {
             // #13 + #14 are mutually exclusive: if both rolled, keep #14 as a reinforced armored raid.
             if (plan.Has(KenosesConstants.ModMotorized) && plan.Has(KenosesConstants.ModArmored))
@@ -299,7 +442,9 @@ namespace Kenoses
                 plan.reinforcedArmor = true;
             }
             plan.wantsNight = plan.Has(KenosesConstants.ModNight);
-            plan.mergedStrike = plan.Has(KenosesConstants.ModRocket) && plan.Has(KenosesConstants.ModMissileStrike);
+            plan.mergedStrike = (plan.Has(KenosesConstants.ModRocket) && plan.Has(KenosesConstants.ModMissileStrike))
+                || (plan.Has(KenosesConstants.ModRocket) && plan.Has(KenosesConstants.ModRocketSalvo))
+                || (plan.Has(KenosesConstants.ModMissileStrike) && plan.Has(KenosesConstants.ModRocketSalvo));
 
             switch (plan.baseId)
             {
@@ -312,9 +457,22 @@ namespace Kenoses
                 case KenosesConstants.BaseMgBarrage:
                     plan.pointsFactor = 0.95f;
                     break;
+                case KenosesConstants.BaseTanks:
+                    plan.pointsFactor = 1.12f;
+                    break;
+                case KenosesConstants.BaseTyapLyap:
+                    plan.pointsFactor = 0.82f;
+                    break;
+                case KenosesConstants.BaseArtillery:
+                    plan.pointsFactor = 1.05f;
+                    break;
                 default:
                     plan.pointsFactor = 1f;
                     break;
+            }
+            if (plan.baseIds.Count > 1)
+            {
+                plan.pointsFactor *= 1f + 0.1f * (plan.baseIds.Count - 1);
             }
         }
 
@@ -349,14 +507,7 @@ namespace Kenoses
 
         public static float BaseWeightOf(int id)
         {
-            for (int i = 0; i < BaseIds.Length; i++)
-            {
-                if (BaseIds[i] == id)
-                {
-                    return BaseWeights[i];
-                }
-            }
-            return 0f;
+            return BaseWeightOfInternal(id);
         }
 
         public static float ModifierWeightOf(int id)
@@ -372,14 +523,29 @@ namespace Kenoses
         }
 
         /// <summary>
-        /// Debug/test menu: builds a plan from explicitly chosen base kind and modifiers using the
+        /// Debug/test menu: builds a plan from explicitly chosen base kinds, modifiers and multipliers using the
         /// same normalization as a natural roll. Does not touch IncidentParms.
+        /// multiplierChoices: -1 = Auto, otherwise 0-based grade index.
         /// </summary>
-        public static KenosesRaidPlan BuildForcedPlan(int baseId, IEnumerable<int> modifierIds, float points, bool allowNightDeferral)
+        public static KenosesRaidPlan BuildForcedPlan(IEnumerable<int> baseIds, IEnumerable<int> modifierIds, List<int> multiplierChoices, float points, bool allowNightDeferral)
         {
             KenosesRaidPlan plan = new KenosesRaidPlan();
             plan.originalPoints = Mathf.Max(1f, points);
-            plan.baseId = IsKnownBase(baseId) ? baseId : KenosesConstants.BaseLineAssault;
+            if (baseIds != null)
+            {
+                foreach (int id in baseIds)
+                {
+                    if (IsKnownBase(id) && !plan.baseIds.Contains(id))
+                    {
+                        plan.baseIds.Add(id);
+                    }
+                }
+            }
+            if (plan.baseIds.Count == 0)
+            {
+                plan.baseIds.Add(KenosesConstants.BaseLineAssault);
+            }
+            plan.baseIds.Sort();
             if (modifierIds != null)
             {
                 List<int> chosen = new List<int>();
@@ -396,6 +562,7 @@ namespace Kenoses
                     plan.AddModifier(chosen[i]);
                 }
             }
+            plan.multiplierGrades = KenosesMultipliers.ResolveChoices(multiplierChoices);
             FinalizePlan(plan);
             if (!allowNightDeferral)
             {
@@ -407,11 +574,11 @@ namespace Kenoses
 
         /// <summary>
         /// Debug/test menu: launches an enemy raid of the Kenoses faction against targetMap with the
-        /// chosen base kind and modifiers. Returns false with a machine-readable reason code in error:
+        /// chosen base kinds, modifiers and multipliers. Returns false with a machine-readable reason code in error:
         /// NO_MAP, NO_FACTION, INELIGIBLE_ARMORED, INELIGIBLE_STRIKE, EXCEPTION.
-        /// When deferredToNight is true the raid was queued in KenosesWorldComp and will run at night.
+        /// When deferredToNight is true the raid was queued in KenosesWorldComp and will run later.
         /// </summary>
-        public static bool TryLaunchDebugRaid(Map targetMap, int baseId, IEnumerable<int> modifierIds, float points, bool forceIneligible, bool allowNightDeferral, out string error, out bool deferredToNight)
+        public static bool TryLaunchDebugRaid(Map targetMap, List<int> baseIds, IEnumerable<int> modifierIds, List<int> multiplierChoices, float points, bool forceIneligible, bool allowNightDeferral, out string error, out bool deferredToNight)
         {
             error = null;
             deferredToNight = false;
@@ -437,10 +604,11 @@ namespace Kenoses
                     }
                 }
             }
+            bool wantsTanks = mods.Contains(KenosesConstants.ModArmored) || (baseIds != null && baseIds.Contains(KenosesConstants.BaseTanks));
             KenosesWorldComp comp = Find.World != null ? Find.World.GetComponent<KenosesWorldComp>() : null;
             if (!forceIneligible)
             {
-                if (mods.Contains(KenosesConstants.ModArmored) && points < KenosesConstants.ArmoredRaidMinPoints)
+                if (wantsTanks && points < KenosesConstants.ArmoredRaidMinPoints)
                 {
                     error = "INELIGIBLE_ARMORED";
                     return false;
@@ -458,10 +626,7 @@ namespace Kenoses
             {
                 // A raid launched for another faction would not get the Kenoses plan, so make sure
                 // the faction is hostile to the player (forced flag bypasses relation checks only partially).
-                if (!faction.HostileTo(Faction.OfPlayer))
-                {
-                    faction.SetRelationDirect(Faction.OfPlayer, FactionRelationKind.Hostile, false);
-                }
+                KenosesWorldUtility.EnsureHostileToPlayer(faction);
 
                 IncidentParms parms = StorytellerUtility.DefaultParmsNow(IncidentCategoryDefOf.ThreatBig, targetMap);
                 parms.target = targetMap;
@@ -473,7 +638,7 @@ namespace Kenoses
                 parms.raidNeverFleeIndividual = true;
                 parms.spawnCenter = IntVec3.Invalid;
 
-                KenosesRaidPlan plan = BuildForcedPlan(baseId, mods, points, allowNightDeferral);
+                KenosesRaidPlan plan = BuildForcedPlan(baseIds, mods, multiplierChoices, points, allowNightDeferral);
                 plan.parms = parms;
                 return LaunchDebugPlan(targetMap, faction, comp, parms, plan, out error, out deferredToNight);
             }
@@ -486,8 +651,8 @@ namespace Kenoses
         }
 
         /// <summary>
-        /// Debug/test menu: rolls a plan by the natural rules (base weights, modifier count/weights,
-        /// heavy cap, eligibility, #13/#14 rule) and launches it against targetMap.
+        /// Debug/test menu: rolls a plan by the natural rules (base weights/combinations, modifier count/weights,
+        /// heavy cap, eligibility, #13/#14 rule, auto multipliers) and launches it against targetMap.
         /// </summary>
         public static bool TryLaunchRandomRaid(Map targetMap, float points, out string error, out bool deferredToNight)
         {
@@ -512,10 +677,7 @@ namespace Kenoses
             KenosesWorldComp comp = Find.World != null ? Find.World.GetComponent<KenosesWorldComp>() : null;
             try
             {
-                if (!faction.HostileTo(Faction.OfPlayer))
-                {
-                    faction.SetRelationDirect(Faction.OfPlayer, FactionRelationKind.Hostile, false);
-                }
+                KenosesWorldUtility.EnsureHostileToPlayer(faction);
                 IncidentParms parms = StorytellerUtility.DefaultParmsNow(IncidentCategoryDefOf.ThreatBig, targetMap);
                 parms.target = targetMap;
                 parms.faction = faction;
@@ -552,6 +714,9 @@ namespace Kenoses
             plan.parms = parms;
             plan.extrasApplied = false;
             plan.deferredToNight = false;
+            plan.assaultPhase = false;
+            plan.barrageStarted = false;
+            plan.barragePhasePending = false;
             Plans.Remove(parms);
             Plans.Add(parms, plan);
 
@@ -559,6 +724,15 @@ namespace Kenoses
             {
                 plan.deferredToNight = true;
                 comp.EnqueueDeferredRaid(parms, plan);
+                deferredToNight = true;
+                return true;
+            }
+            // Barrage-first plans: bombard now, launch the ground assault when the shells are done.
+            if (NeedsBarrageFirst(plan) && comp != null)
+            {
+                int delay = KenosesRaidExecutor.StartBarragePhase(targetMap, faction, comp, plan);
+                plan.barrageStarted = true;
+                comp.EnqueueBarrageRaid(parms, plan, GenTicks.TicksAbs + delay);
                 deferredToNight = true;
                 return true;
             }
@@ -582,7 +756,7 @@ namespace Kenoses
                     return sappers;
                 }
             }
-            if (plan.baseId == KenosesConstants.BaseProbe)
+            if (plan.baseId == KenosesConstants.BaseProbe && plan.baseIds.Count == 1)
             {
                 RaidStrategyDef smart = DefDatabase<RaidStrategyDef>.GetNamedSilentFail("ImmediateAttackSmart");
                 if (smart != null && StrategyUsable(smart, parms, groupKind))
@@ -618,46 +792,60 @@ namespace Kenoses
 
         /// <summary>
         /// Extra specialised squads added on top of the regular raid force.
-        /// Counts scale mildly with raid points.
+        /// Counts follow the multiplier grades (auto grades are rolled in the plan).
         /// </summary>
         public static void BuildExtraSquads(KenosesRaidPlan plan, float points, List<KeyValuePair<PawnKindDef, int>> result, out int fallbackVehicleVehicles)
         {
             fallbackVehicleVehicles = 0;
-            switch (plan.baseId)
+            if (plan.HasBase(KenosesConstants.BaseMobilization))
             {
-                case KenosesConstants.BaseMobilization:
-                    Add(result, "KN_Conscript", Scale(4, points));
-                    break;
-                case KenosesConstants.BaseLineAssault:
-                    Add(result, "KN_Legionary", Scale(3, points));
-                    break;
-                case KenosesConstants.BaseMgBarrage:
-                    Add(result, "KN_Heavy", Scale(3, points));
-                    break;
-                case KenosesConstants.BaseAssimilation:
-                    Add(result, "KN_Assimilator", Scale(4, points));
-                    break;
+                Add(result, "KN_Conscript", Scale(4, points));
+            }
+            if (plan.HasBase(KenosesConstants.BaseLineAssault))
+            {
+                Add(result, "KN_Legionary", Scale(3, points));
+            }
+            if (plan.HasBase(KenosesConstants.BaseMgBarrage))
+            {
+                Add(result, "KN_Heavy", Scale(3, points));
+            }
+            if (plan.HasBase(KenosesConstants.BaseAssimilation))
+            {
+                Add(result, "KN_Assimilator", Scale(4, points));
+            }
+            if (plan.HasBase(KenosesConstants.BaseTyapLyap))
+            {
+                Add(result, "KN_Conscript", Scale(2, points));
+                Add(result, "KN_Legionary", Scale(2, points));
+            }
+            if (plan.HasBase(KenosesConstants.BaseArtillery))
+            {
+                Add(result, "KN_Conscript", Scale(2, points));
+            }
+            if (plan.HasBase(KenosesConstants.BaseHelicopters))
+            {
+                Add(result, "KN_Legionary", Scale(2, points));
+            }
+            if (plan.HasBase(KenosesConstants.BaseTanks))
+            {
+                Add(result, "KN_Legionary", Scale(2, points));
+                Add(result, "KN_Heavy", Scale(1, points));
             }
 
-            if (plan.Has(KenosesConstants.ModFlamethrower))
+            // Multiplier-driven specialist squads.
+            Add(result, "KN_Flamethrower", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Flamethrowers));
+            Add(result, "KN_Grenadier", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Grenadiers));
+            Add(result, "KN_Marksman", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Snipers));
+            if (plan.Has(KenosesConstants.ModRocket) || plan.Has(KenosesConstants.ModRocketSalvo) || plan.Has(KenosesConstants.ModMissileStrike))
             {
-                Add(result, "KN_Flamethrower", Scale(2, points));
+                Add(result, "KN_Rocket", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Rocketmen));
             }
-            if (plan.Has(KenosesConstants.ModRocket))
-            {
-                Add(result, "KN_Rocket", Scale(2, points));
-            }
-            if (plan.Has(KenosesConstants.ModGrenadier))
-            {
-                Add(result, "KN_Grenadier", Scale(2, points));
-            }
+            Add(result, "KN_Melee", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Melee));
+            Add(result, "KN_MegaSoldier", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Mega));
+
             if (plan.Has(KenosesConstants.ModSapper))
             {
                 Add(result, "KN_Sapper", Scale(2, points));
-            }
-            if (plan.Has(KenosesConstants.ModMarksman))
-            {
-                Add(result, "KN_Marksman", Scale(2, points));
             }
             if (plan.Has(KenosesConstants.ModOfficerGuard))
             {
@@ -668,6 +856,18 @@ namespace Kenoses
             {
                 // Ground wave supporting the rocket-artillery strike.
                 Add(result, "KN_Conscript", Scale(3, points));
+            }
+            if (plan.Has(KenosesConstants.ModDesant))
+            {
+                int aircraft = KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Desant);
+                int troopsPerAircraft = Rand.RangeInclusive(3, 5);
+                Add(result, "KN_Legionary", Mathf.Clamp(aircraft * troopsPerAircraft, 3, 180));
+                Add(result, "KN_Heavy", Mathf.Clamp(aircraft, 1, 14));
+            }
+            if (plan.Has(KenosesConstants.ModWater))
+            {
+                Add(result, "KN_Legionary", Scale(4, points));
+                Add(result, "KN_Heavy", Scale(2, points));
             }
 
             // Vehicle modifiers: if the VRF armored division could not be spawned, fall back to extra infantry.
@@ -693,7 +893,7 @@ namespace Kenoses
             }
         }
 
-        private static int Scale(int baseCount, float points)
+        public static int Scale(int baseCount, float points)
         {
             float factor = Mathf.Clamp(points / 500f, 0.6f, 2.2f);
             return Mathf.Clamp(Mathf.RoundToInt(baseCount * factor), 1, 12);

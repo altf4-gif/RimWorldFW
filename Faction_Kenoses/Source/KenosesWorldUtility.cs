@@ -12,6 +12,45 @@ namespace Kenoses
     /// </summary>
     public static class KenosesWorldUtility
     {
+        private static readonly string[] OutpostDefNames =
+        {
+            // VOE base outposts.
+            "KenosesOutpost_Mining",
+            "KenosesOutpost_Drilling",
+            "KenosesOutpost_Logging",
+            "KenosesOutpost_Farming",
+            "KenosesOutpost_Defensive",
+            "KenosesOutpost_Artillery",
+            "KenosesOutpost_Encampment",
+            "KenosesOutpost_Hunting",
+            "KenosesOutpost_Production",
+            "KenosesOutpost_Scavenging",
+            "KenosesOutpost_Science",
+            "KenosesOutpost_Town",
+            "KenosesOutpost_Trading",
+            // VOE Additional Outposts (including Biotech/Ideology/Odyssey variants).
+            "KenosesOutpost_ConstructionSite",
+            "KenosesOutpost_FieldHospital",
+            "KenosesOutpost_Restaurant",
+            "KenosesOutpost_Circus",
+            "KenosesOutpost_Embassy",
+            "KenosesOutpost_BorderPost",
+            "KenosesOutpost_MercenaryCamp",
+            "KenosesOutpost_Prison",
+            "KenosesOutpost_Ranch",
+            "KenosesOutpost_EducationalCenter",
+            "KenosesOutpost_Church",
+            "KenosesOutpost_Fishing",
+            // VOE Factory Add-On.
+            "KenosesOutpost_Vault",
+            "KenosesOutpost_ChemLab",
+            "KenosesOutpost_Ironworks",
+            "KenosesOutpost_MilitaryComplex",
+            "KenosesOutpost_TextileMill",
+            "KenosesOutpost_ProstheticLab",
+            "KenosesOutpost_Recycling"
+        };
+
         public static Faction KenosesFaction
         {
             get
@@ -21,6 +60,41 @@ namespace Kenoses
                     return null;
                 }
                 return Find.FactionManager.FirstFactionOfDef(KenosesDefOf.Faction_Kenoses);
+            }
+        }
+
+        /// <summary>
+        /// Forces the Kenoses faction into permanent hostility with the player. The XML def marks the
+        /// faction as a permanent enemy already; this helper is a safety net for existing worlds.
+        /// </summary>
+        public static void EnsureHostileToPlayer(Faction faction)
+        {
+            if (faction == null || faction.def == null || faction.def.defName != KenosesConstants.FactionDefName)
+            {
+                return;
+            }
+            Faction player = Faction.OfPlayerSilentFail;
+            if (player == null || faction == player || faction.HostileTo(player))
+            {
+                return;
+            }
+            FactionRelation relation = faction.RelationWith(player, true);
+            FactionRelation playerRelation = player.RelationWith(faction, true);
+            if (relation == null || playerRelation == null)
+            {
+                return;
+            }
+            FactionRelationKind oldKind = relation.kind;
+            relation.baseGoodwill = -100;
+            relation.kind = FactionRelationKind.Hostile;
+            playerRelation.baseGoodwill = -100;
+            playerRelation.kind = FactionRelationKind.Hostile;
+            if (oldKind != FactionRelationKind.Hostile)
+            {
+                // Mirror Faction.SetRelationDirect without its goodwill guard (which rejects goodwill factions).
+                bool sentLetter;
+                faction.Notify_RelationKindChanged(player, oldKind, false, null, GlobalTargetInfo.Invalid, out sentLetter);
+                player.Notify_RelationKindChanged(faction, oldKind, false, null, GlobalTargetInfo.Invalid, out sentLetter);
             }
         }
 
@@ -137,12 +211,12 @@ namespace Kenoses
         }
 
         /// <summary>
-        /// World generation: wipe vanilla Kenoses settlements on the layer and replace them with
-        /// exactly one capital and 3-5 cities around it.
+        /// Removes every Kenoses settlement on the layer (used at world generation to wipe the vanilla
+        /// Factions step result before seeding our own layout).
         /// </summary>
-        public static void PopulateInitialWorld(Faction faction, PlanetLayer layer)
+        public static void ClearKenosesSettlements(Faction faction, PlanetLayer layer)
         {
-            if (faction == null || layer == null)
+            if (faction == null || layer == null || Find.WorldObjects == null)
             {
                 return;
             }
@@ -160,6 +234,19 @@ namespace Kenoses
             {
                 Find.WorldObjects.Remove(existing[i]);
             }
+        }
+
+        /// <summary>
+        /// World generation: wipe vanilla Kenoses settlements on the layer and replace them with
+        /// exactly one capital and 3-5 cities around it.
+        /// </summary>
+        public static void PopulateInitialWorld(Faction faction, PlanetLayer layer)
+        {
+            if (faction == null || layer == null)
+            {
+                return;
+            }
+            ClearKenosesSettlements(faction, layer);
             bool rooms = IsRoomsLayer(layer);
             Settlement capital = CreateInitialCapital(faction, layer);
             if (capital == null)
@@ -293,7 +380,17 @@ namespace Kenoses
                 }
                 if (tier == SettlementTier.City || tier == SettlementTier.Province)
                 {
-                    TrySpawnRuinsAround(settlement, tier);
+                    // Ancient urban ruins do not appear instantly: they are queued and spawned
+                    // 12-36 in-game hours later (see KenosesWorldComp.ProcessPendingRuins).
+                    KenosesWorldComp comp = Find.World != null ? Find.World.GetComponent<KenosesWorldComp>() : null;
+                    if (comp != null)
+                    {
+                        comp.QueueRuinSpawn(settlement, tier);
+                    }
+                    else
+                    {
+                        TrySpawnRuinsAround(settlement, tier);
+                    }
                 }
             }
             return settlement;
@@ -413,9 +510,23 @@ namespace Kenoses
             return CreateSettlement(faction, tier, parentId, tile);
         }
 
+        private static WorldObjectDef GetRandomOutpostDef()
+        {
+            for (int attempt = 0; attempt < OutpostDefNames.Length; attempt++)
+            {
+                string defName = OutpostDefNames[Rand.Range(0, OutpostDefNames.Length)];
+                WorldObjectDef def = DefDatabase<WorldObjectDef>.GetNamedSilentFail(defName);
+                if (def != null)
+                {
+                    return def;
+                }
+            }
+            return null;
+        }
+
         public static WorldObject_KenosesOutpost CreateOutpost(Faction faction, PlanetTile tile, int parentCityId)
         {
-            WorldObjectDef def = KenosesDefOf.KenosesOutpost;
+            WorldObjectDef def = GetRandomOutpostDef();
             if (def == null || !tile.Valid)
             {
                 return null;
@@ -484,6 +595,95 @@ namespace Kenoses
                 placed++;
             }
             return placed;
+        }
+
+        // ------------------------------------------------------------------ outpost map entry
+
+        /// <summary>
+        /// Caravan arrival at a hostile Kenoses outpost: generates its map on demand (Base_Faction),
+        /// sends the usual "entered enemy base" letter and enters it at the edge with drafted colonists.
+        /// </summary>
+        public static void EnterOutpost(Caravan caravan, WorldObject_KenosesOutpost outpost)
+        {
+            if (caravan == null || outpost == null || !outpost.Tile.Valid)
+            {
+                return;
+            }
+            if (!outpost.HasMap)
+            {
+                LongEventHandler.QueueLongEvent(delegate
+                {
+                    EnterOutpostNow(caravan, outpost);
+                }, "GeneratingMapForNewEncounter", false, null);
+            }
+            else
+            {
+                EnterOutpostNow(caravan, outpost);
+            }
+        }
+
+        /// <summary>Debug/test-menu helper: enters the outpost map immediately without the long event.</summary>
+        public static bool TryEnterOutpostNow(Caravan caravan, WorldObject_KenosesOutpost outpost, out string error)
+        {
+            error = null;
+            if (caravan == null)
+            {
+                error = "NO_CARAVAN";
+                return false;
+            }
+            if (outpost == null || !outpost.Tile.Valid)
+            {
+                error = "NO_TARGET";
+                return false;
+            }
+            try
+            {
+                EnterOutpostNow(caravan, outpost);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = "EXCEPTION";
+                Log.Error("[Kenoses] Enter outpost failed: " + ex);
+                return false;
+            }
+        }
+
+        private static void EnterOutpostNow(Caravan caravan, WorldObject_KenosesOutpost outpost)
+        {
+            if (caravan == null || outpost == null || !outpost.Tile.Valid)
+            {
+                return;
+            }
+            bool generated = !outpost.HasMap;
+            Map map = GetOrGenerateMapUtility.GetOrGenerateMap(outpost.Tile, (WorldObjectDef)null);
+            if (map == null)
+            {
+                return;
+            }
+            Faction faction = outpost.Faction;
+            TaggedString letterLabel = "LetterLabelCaravanEnteredEnemyBase".Translate();
+            string outpostTag = faction != null ? faction.GetUniqueLoadID() : string.Empty;
+            TaggedString letterText = "LetterCaravanEnteredEnemyBase".Translate(caravan.Label, outpost.Label.ApplyTag(TagType.Settlement, outpostTag)).CapitalizeFirst();
+            SettlementUtility.AffectRelationsOnAttacked(outpost, ref letterText);
+            if (generated)
+            {
+                Find.TickManager.Notify_GeneratedPotentiallyHostileMap();
+                PawnRelationUtility.Notify_PawnsSeenByPlayer_Letter(map.mapPawns.AllPawns, ref letterLabel, ref letterText, "LetterRelatedPawnsSettlement".Translate(Faction.OfPlayer.def.pawnsPlural), informEvenIfSeenBefore: true);
+            }
+            Find.LetterStack.ReceiveLetter(letterLabel, letterText, LetterDefOf.NeutralEvent, caravan.PawnsListForReading, faction);
+            if (caravan.Tile != outpost.Tile)
+            {
+                if (caravan.pather != null)
+                {
+                    caravan.pather.StopDead();
+                }
+                caravan.Tile = outpost.Tile;
+                caravan.Notify_Teleported();
+            }
+            CaravanEnterMapUtility.Enter(caravan, map, CaravanEnterMode.Edge, CaravanDropInventoryMode.DoNotDrop, draftColonists: true);
+            CameraJumper.TryJump(map.Center, map);
+            Find.GoodwillSituationManager.RecalculateAll(canSendHostilityChangedLetter: true);
         }
     }
 }

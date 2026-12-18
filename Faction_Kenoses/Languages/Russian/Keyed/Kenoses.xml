@@ -1,10 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
   <KN_TierCapital>Столица кенозисов</KN_TierCapital>
   <KN_TierCity>Город кенозисов</KN_TierCity>
   <KN_TierProvince>Провинция кенозисов</KN_TierProvince>
-  <KN_OutpostInspect>Аванпост кенозисов (низший класс)</KN_OutpostInspect>
+  <KN_OutpostInspect>Аванпост кенозисов: {0} (низший класс)</KN_OutpostInspect>
+  <KN_AttackOutpost>Штурмовать {0}</KN_AttackOutpost>
+  <KN_CaravanAttackingOutpost>Караван штурмует {0}</KN_CaravanAttackingOutpost>
   <Kenoses_RuinSiteName>Древние городские руины ({0})</Kenoses_RuinSiteName>
 
   <!-- Тестовое меню разработчика «Кенозисы» (G+2, только при режиме разработчика) -->
@@ -52,7 +54,7 @@
   <KN_TestMenu_TeleportPawnsOk>Перенесено пешек: {0} → {1}</KN_TestMenu_TeleportPawnsOk>
 
   <!-- вкладка «Рейды» -->
-  <KN_TestMenu_Raids_Step1>Шаг 1 — базовый тип рейда:</KN_TestMenu_Raids_Step1>
+  <KN_TestMenu_Raids_Step1>Шаг 1 — базовый тип рейда (Shift+клик — комбинировать):</KN_TestMenu_Raids_Step1>
   <KN_TestMenu_Raids_Step2>Шаг 2 — модификаторы (клик = один, Shift+клик = несколько):</KN_TestMenu_Raids_Step2>
   <KN_TestMenu_Raids_Step3>Шаг 3 — карта-цель и очки:</KN_TestMenu_Raids_Step3>
   <KN_TestMenu_Raids_Base_1>1. Разведка боем</KN_TestMenu_Raids_Base_1>
@@ -71,7 +73,7 @@
   <KN_TestMenu_Raids_Mod_14>14. Бронерейд</KN_TestMenu_Raids_Mod_14>
   <KN_TestMenu_Raids_Mod_15>15. Ракетно-артиллерийский удар</KN_TestMenu_Raids_Mod_15>
   <KN_TestMenu_Raids_ClearMods>Сбросить модификаторы</KN_TestMenu_Raids_ClearMods>
-  <KN_TestMenu_Raids_Preview>Предпросмотр плана: база #{0}, очки x{1} = {2}, модификаторы: {3}</KN_TestMenu_Raids_Preview>
+  <KN_TestMenu_Raids_Preview>Предпросмотр плана: базы [{0}], очки x{1} = {2}, модификаторы: {3}</KN_TestMenu_Raids_Preview>
   <KN_TestMenu_Raids_Flags>Ночь: {0} | объединённый удар #6+#15: {1} | усиленная броня: {2}</KN_TestMenu_Raids_Flags>
   <KN_TestMenu_Raids_WarnMerge>★ #13 и #14 взаимоисключаемы: остаётся #14 (усиленная броня), #13 убирается.</KN_TestMenu_Raids_WarnMerge>
   <KN_TestMenu_Raids_WarnHeavy>★ Выбрано больше 2 тяжёлых модификаторов: обычный рейд допускает максимум 2; форсированный план сохраняет выбор как есть.</KN_TestMenu_Raids_WarnHeavy>
@@ -84,10 +86,10 @@
   <KN_TestMenu_Raids_NightDefer>Разрешить #12 отложить рейд до ночи</KN_TestMenu_Raids_NightDefer>
   <KN_TestMenu_Raids_Launch>Запустить рейд</KN_TestMenu_Raids_Launch>
   <KN_TestMenu_Raids_Random>Случайный по правилам</KN_TestMenu_Raids_Random>
-  <KN_TestMenu_Raids_Deferred>Рейд отложен до ночи: {0}</KN_TestMenu_Raids_Deferred>
+  <KN_TestMenu_Raids_Deferred>Рейд отложен (ночь или начальный обстрел): {0}</KN_TestMenu_Raids_Deferred>
   <KN_TestMenu_Raids_Launched>Рейд запущен: {0}</KN_TestMenu_Raids_Launched>
   <KN_TestMenu_Raids_RandomError>Случайный рейд не удался: {0}</KN_TestMenu_Raids_RandomError>
-  <KN_TestMenu_Raids_RandomDeferred>Случайный рейд ({0} очк.) отложен до ночи</KN_TestMenu_Raids_RandomDeferred>
+  <KN_TestMenu_Raids_RandomDeferred>Случайный рейд ({0} очк.) отложен (ночь или начальный обстрел)</KN_TestMenu_Raids_RandomDeferred>
   <KN_TestMenu_Raids_RandomLaunched>Случайный рейд ({0} очк.) запущен</KN_TestMenu_Raids_RandomLaunched>
   <KN_TestMenu_Raids_Err_IneligibleArmored>Для бронерейда (#14) нужно не менее 800 очков (включите форсирование, чтобы обойти)</KN_TestMenu_Raids_Err_IneligibleArmored>
   <KN_TestMenu_Raids_Err_IneligibleStrike>Для ракетного удара (#15) нужна ракетная шахта в столице/городе кенозисов и отсутствие кулдауна на цели (включите форсирование, чтобы обойти)</KN_TestMenu_Raids_Err_IneligibleStrike>
@@ -107,6 +109,8 @@
   <KN_TestMenu_Exp_Rooms>Слой Rooms: {0}</KN_TestMenu_Exp_Rooms>
   <KN_TestMenu_Exp_RoomsYes>доступен</KN_TestMenu_Exp_RoomsYes>
   <KN_TestMenu_Exp_RoomsNo>недоступен</KN_TestMenu_Exp_RoomsNo>
+  <KN_TestMenu_Exp_RoomsTimer>Экспансия в Rooms: {0}</KN_TestMenu_Exp_RoomsTimer>
+  <KN_TestMenu_Exp_RoomsStarted>активна</KN_TestMenu_Exp_RoomsStarted>
   <KN_TestMenu_Exp_IgnoreCaps>Игнорировать лимиты (столицы, 5 городов, 10 провинций, 25 аванпостов)</KN_TestMenu_Exp_IgnoreCaps>
   <KN_TestMenu_Exp_CapSurface>+ Столица (Surface)</KN_TestMenu_Exp_CapSurface>
   <KN_TestMenu_Exp_CapRooms>+ Столица (Rooms)</KN_TestMenu_Exp_CapRooms>
@@ -144,7 +148,7 @@
   <KN_TestMenu_CurrentMap>Текущая карта: {0}</KN_TestMenu_CurrentMap>
   <KN_TestMenu_Pawns_SpawnAll>Спавнить по одному каждого типа KN_* (13)</KN_TestMenu_Pawns_SpawnAll>
   <KN_TestMenu_Pawns_SpawnedAll>Создано: {0}, не удалось: {1}</KN_TestMenu_Pawns_SpawnedAll>
-  <KN_TestMenu_Pawns_VehicleLight>Спавнить лёгкую технику VVE / Heavy Truck</KN_TestMenu_Pawns_VehicleLight>
+  <KN_TestMenu_Pawns_VehicleLight>Спавнить лёгкую технику VVE</KN_TestMenu_Pawns_VehicleLight>
   <KN_TestMenu_Pawns_VehicleHeavy>Спавнить тяжёлую технику VVE (2)</KN_TestMenu_Pawns_VehicleHeavy>
   <KN_TestMenu_Pawns_VehicleOk>Создано техники: {0}</KN_TestMenu_Pawns_VehicleOk>
   <KN_TestMenu_Pawns_VehicleFail>Не удалось создать технику: {0}</KN_TestMenu_Pawns_VehicleFail>
@@ -184,4 +188,69 @@
   <KN_TestMenu_Status_BarrageOk>Артобстрел запланирован</KN_TestMenu_Status_BarrageOk>
   <KN_TestMenu_Status_Log>Журнал действий:</KN_TestMenu_Status_Log>
 
+
+  <!-- raid additions: new bases/modifiers, tooltips, multipliers, barrage warning -->
+  <KN_TestMenu_Raids_Base_16>16. Артиллерия</KN_TestMenu_Raids_Base_16>
+  <KN_TestMenu_Raids_Base_17>17. Вертолёты</KN_TestMenu_Raids_Base_17>
+  <KN_TestMenu_Raids_Base_18>18. Танки</KN_TestMenu_Raids_Base_18>
+  <KN_TestMenu_Raids_Base_19>19. «Тяп-ляп»</KN_TestMenu_Raids_Base_19>
+  <KN_TestMenu_Raids_Mod_24>24. Десант</KN_TestMenu_Raids_Mod_24>
+  <KN_TestMenu_Raids_Mod_25>25. Водный рейд</KN_TestMenu_Raids_Mod_25>
+  <KN_TestMenu_Raids_Mod_26>26. Ракетный залп РСЗО</KN_TestMenu_Raids_Mod_26>
+  <KN_TestMenu_Raids_BasesHint>Клик = один базовый тип, Shift+клик = комбинировать несколько базовых типов.</KN_TestMenu_Raids_BasesHint>
+  <KN_TestMenu_Raids_WeightTip>Вес при случайном выборе: {0}</KN_TestMenu_Raids_WeightTip>
+  <KN_TestMenu_Raids_BaseTip_1>Разведка боем: пробная атака с урезанным бюджетом очков (x0.65) и умным подходом.</KN_TestMenu_Raids_BaseTip_1>
+  <KN_TestMenu_Raids_BaseTip_2>Мобилизационная волна: большая волна призывников (+12% очков).</KN_TestMenu_Raids_BaseTip_2>
+  <KN_TestMenu_Raids_BaseTip_3>Линейный штурм: легионеры и пулемётчики наступают в лоб.</KN_TestMenu_Raids_BaseTip_3>
+  <KN_TestMenu_Raids_BaseTip_4>Пулемётная завеса: тяжёлые пулемётчики создают стену огня (-5% очков).</KN_TestMenu_Raids_BaseTip_4>
+  <KN_TestMenu_Raids_BaseTip_10>Ассимиляторский рейд: ассимиляторы при поддержке обычной пехоты.</KN_TestMenu_Raids_BaseTip_10>
+  <KN_TestMenu_Raids_BaseTip_16>Артиллерия: рейд начинается с обстрела, затем в наземном наступлении участвуют артиллерийские машины (Udar/Burya/Scytheman/Toad) и фортификации (+5% очков).</KN_TestMenu_Raids_BaseTip_16>
+  <KN_TestMenu_Raids_BaseTip_17>Вертолёты: группа вертолётов (Cherokee/Mosquito/Louie) высаживает войска и атакует с воздуха.</KN_TestMenu_Raids_BaseTip_17>
+  <KN_TestMenu_Raids_BaseTip_18>Танки: группа танков (Roadkill/Bulldog/Marshal/Badger/Paladin); нужно 800+ очков (+12%).</KN_TestMenu_Raids_BaseTip_18>
+  <KN_TestMenu_Raids_BaseTip_19>«Тяп-ляп»: пёстрый конвой лёгкой техники (Hermano/Springbok/BangBus/Dirtbike/Prowler/Traveller/Mule/Wagon/BigRig/Nomad) с пехотной поддержкой (-18% очков).</KN_TestMenu_Raids_BaseTip_19>
+  <KN_TestMenu_Raids_ModTip_5>Огнемётная зачистка: отряды огнемётчиков; при наличии танков добавляется танк VVE Bunsen.</KN_TestMenu_Raids_ModTip_5>
+  <KN_TestMenu_Raids_ModTip_6>Ракетный залп: сначала обстрел колонии, затем наземное наступление; ракетчики, ракеты в залпе и повторы залпа задаются мультипликаторами.</KN_TestMenu_Raids_ModTip_6>
+  <KN_TestMenu_Raids_ModTip_7>Гранатомётный налёт: отряды гранатомётчиков.</KN_TestMenu_Raids_ModTip_7>
+  <KN_TestMenu_Raids_ModTip_8>Сапёрный подрыв: сапёры пробивают оборону; стратегия сапёров; +50% к весу ночью.</KN_TestMenu_Raids_ModTip_8>
+  <KN_TestMenu_Raids_ModTip_9>Снайперский отстрел: снайперы; +50% к весу ночью.</KN_TestMenu_Raids_ModTip_9>
+  <KN_TestMenu_Raids_ModTip_11>Офицерская гвардия: офицер с охраной из пулемётчиков.</KN_TestMenu_Raids_ModTip_11>
+  <KN_TestMenu_Raids_ModTip_12>Ночной налёт: рейд откладывается до ночи (21:00–05:00).</KN_TestMenu_Raids_ModTip_12>
+  <KN_TestMenu_Raids_ModTip_13>Мотострелковый рейд: моторизованная группа VVE (Snatcher/Tango/Roadrunner/Charley/Wisent/Highwayman/Prowler/Dirtbike/BangBus); не сочетается с #14.</KN_TestMenu_Raids_ModTip_13>
+  <KN_TestMenu_Raids_ModTip_14>Бронерейд: группа танков VVE (Roadkill/Bulldog/Badger/Paladin/Marshal/Highwayman); нужно 800+ очков; с #13 остаётся только #14 как усиленная броня.</KN_TestMenu_Raids_ModTip_14>
+  <KN_TestMenu_Raids_ModTip_15>Ракетно-артиллерийский удар: сначала удар IRBM / ракетной артиллерии (кулдаун 24 ч), затем наземное наступление.</KN_TestMenu_Raids_ModTip_15>
+  <KN_TestMenu_Raids_ModTip_24>Десант: транспортные самолёты (Warbird/Smuggler/Frog/Toad) высаживают по 3–5 солдат.</KN_TestMenu_Raids_ModTip_24>
+  <KN_TestMenu_Raids_ModTip_25>Водный рейд: катера и лодки (Trawler/Dinghy) доставляют десантные группы.</KN_TestMenu_Raids_ModTip_25>
+  <KN_TestMenu_Raids_ModTip_26>Ракетный залп РСЗО: пусковые машины (Scytheman/Burya/Udar/Goliath/Toad) дают ракетные залпы, затем идёт наземное наступление.</KN_TestMenu_Raids_ModTip_26>
+  <KN_TestMenu_Raids_Multipliers>Шаг 2б — мультипликаторы (ЛКМ = следующая градация, ПКМ = предыдущая, Авто = взвешенный случай):</KN_TestMenu_Raids_Multipliers>
+  <KN_TestMenu_Raids_MultipliersReset>Сбросить все мультипликаторы в Авто</KN_TestMenu_Raids_MultipliersReset>
+  <KN_TestMenu_Raids_MultiplierHint>Мультипликаторы задают масштаб отдельных частей рейда: пехоты, техники, залпов, специалистов, артиллерии и мега-солдат.</KN_TestMenu_Raids_MultiplierHint>
+  <KN_Mult_Auto>Авто</KN_Mult_Auto>
+  <KN_Mult_AutoHint>«Авто» выбирается случайно по весам: лёгкие градации часты, «Вархаммер» редок.</KN_Mult_AutoHint>
+  <KN_Mult_Cat_Infantry>Пешки (пехота)</KN_Mult_Cat_Infantry>
+  <KN_Mult_Cat_Armor>Танки / броня</KN_Mult_Cat_Armor>
+  <KN_Mult_Cat_Moto>Мототехника</KN_Mult_Cat_Moto>
+  <KN_Mult_Cat_RocketArtillery>Ракетно-артиллерийский залп (установки)</KN_Mult_Cat_RocketArtillery>
+  <KN_Mult_Cat_SalvoRepeats>Повторы залпа</KN_Mult_Cat_SalvoRepeats>
+  <KN_Mult_Cat_Snipers>Снайперы</KN_Mult_Cat_Snipers>
+  <KN_Mult_Cat_Flamethrowers>Огнемётчики</KN_Mult_Cat_Flamethrowers>
+  <KN_Mult_Cat_Grenadiers>Гранатомётчики</KN_Mult_Cat_Grenadiers>
+  <KN_Mult_Cat_TyapLyap>Тяп-ляп</KN_Mult_Cat_TyapLyap>
+  <KN_Mult_Cat_Boats>Лодки</KN_Mult_Cat_Boats>
+  <KN_Mult_Cat_Desant>Десант</KN_Mult_Cat_Desant>
+  <KN_Mult_Cat_Rocketmen>Ракетчики</KN_Mult_Cat_Rocketmen>
+  <KN_Mult_Cat_RocketsPerSalvo>Ракеты в залпе</KN_Mult_Cat_RocketsPerSalvo>
+  <KN_Mult_Cat_Helicopters>Вертолёты</KN_Mult_Cat_Helicopters>
+  <KN_Mult_Cat_Artillery>Артиллерия</KN_Mult_Cat_Artillery>
+  <KN_Mult_Cat_Melee>Ближний бой</KN_Mult_Cat_Melee>
+  <KN_Mult_Cat_MegaSoldiers>Мега-солдаты</KN_Mult_Cat_MegaSoldiers>
+  <KN_MultGrade_Normal>Обычно</KN_MultGrade_Normal>
+  <KN_MultGrade_VerySmall>Очень мало</KN_MultGrade_VerySmall>
+  <KN_MultGrade_Small>Мало</KN_MultGrade_Small>
+  <KN_MultGrade_Medium>Средне</KN_MultGrade_Medium>
+  <KN_MultGrade_Many>Много</KN_MultGrade_Many>
+  <KN_MultGrade_VeryMany>Очень много</KN_MultGrade_VeryMany>
+  <KN_MultGrade_SpecOps>Спецоп</KN_MultGrade_SpecOps>
+  <KN_MultGrade_Warhammer>Вархаммер</KN_MultGrade_Warhammer>
+  <KN_BarrageWarningLabel>Приближается артиллерийский обстрел!</KN_BarrageWarningLabel>
+  <KN_BarrageWarningText>Кенозисы засекли колонию. Снаряды уже в пути — наземное наступление начнётся после последнего залпа. Приготовьтесь к удару!</KN_BarrageWarningText>
 </LanguageData>

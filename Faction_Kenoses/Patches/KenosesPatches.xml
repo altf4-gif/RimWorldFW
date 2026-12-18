@@ -26,7 +26,9 @@
     на Surface — сразу после Factions (500), до Roads (600).
     Rooms (YellowRooms) — опциональный мод: если его слой YellowRooms загружен,
     KenosesBootstrap добавляет тот же шаг в YellowRooms.worldGenSteps в рантайме
-    (после YellowRooms_Factions), чтобы Кенозисы основали колонию в Rooms.
+    (после YellowRooms_Factions): на генерации мира он убирает поселения Кенозисов
+    из Rooms, а заселение Rooms начинается через 4–6 игровых часов после старта игры
+    (таймер в KenosesWorldComp).
   -->
   <Operation Class="PatchOperationAdd">
     <xpath>/Defs/PlanetLayerDef[defName="Surface"]/worldGenSteps</xpath>

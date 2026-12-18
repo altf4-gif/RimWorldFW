@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <packageId>vlad.factionsofideologies.kenoses</packageId>
   <name>Factions of Ideologies: Кенозисы</name>
@@ -8,18 +8,26 @@
     <li>1.6</li>
   </supportedVersions>
   <modVersion>0.2.0</modVersion>
+  <!--
+    ВАЖНО: RimWorld (ModMetaData.ValidateDependencies) удаляет из modDependencies каждую запись,
+    у которой нет <steamWorkshopUrl> или <downloadUrl> (кроме Ludeon-зависимостей).
+    Поэтому у всех не-Ludeon зависимостей ниже указан Steam Workshop URL.
+  -->
   <modDependencies>
     <li>
       <packageId>vlad.factionsofideologies.core</packageId>
       <displayName>Factions of Ideologies: Core</displayName>
+      <downloadUrl>https://steamcommunity.com/app/294100/workshop/</downloadUrl>
     </li>
     <li>
       <packageId>brrainz.harmony</packageId>
       <displayName>Harmony</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077</steamWorkshopUrl>
     </li>
     <li>
       <packageId>OskarPotocki.VanillaFactionsExpanded.Core</packageId>
       <displayName>Vanilla Expanded Framework</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2023507013</steamWorkshopUrl>
     </li>
     <li>
       <packageId>Ludeon.RimWorld.Ideology</packageId>
@@ -32,118 +40,137 @@
     <li>
       <packageId>VanillaExpanded.VMemesE</packageId>
       <displayName>Vanilla Ideology Expanded - Memes and Structures</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2636329500</steamWorkshopUrl>
     </li>
     <li>
       <packageId>Sarg.AlphaMemes</packageId>
       <displayName>Alpha Memes</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2661356814</steamWorkshopUrl>
     </li>
     <li>
       <packageId>VanillaExpanded.VWE</packageId>
       <displayName>Vanilla Weapons Expanded</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=1814383360</steamWorkshopUrl>
     </li>
     <li>
       <packageId>VanillaExpanded.VWEHW</packageId>
       <displayName>Vanilla Weapons Expanded - Heavy Weapons</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2329126791</steamWorkshopUrl>
     </li>
     <li>
       <packageId>VanillaExpanded.VWEG</packageId>
       <displayName>Vanilla Weapons Expanded - Grenades</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2194472657</steamWorkshopUrl>
     </li>
     <li>
       <packageId>VanillaExpanded.VWEBF</packageId>
       <displayName>Vanilla Weapons Expanded - Bioferrite</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3287469135</steamWorkshopUrl>
     </li>
     <li>
       <packageId>VanillaExpanded.VAPPE</packageId>
       <displayName>Vanilla Apparel Expanded</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=1814987817</steamWorkshopUrl>
     </li>
     <li>
       <packageId>VanillaExpanded.VAEAccessories</packageId>
       <displayName>Vanilla Apparel Expanded - Accessories</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2521176396</steamWorkshopUrl>
     </li>
     <li>
       <packageId>EvilEyeGuy.CustomBaseFramework</packageId>
       <displayName>Custom Base Framework</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3813689040</steamWorkshopUrl>
     </li>
     <li>
       <packageId>XMB.AncientUrbanrUins.MO</packageId>
       <displayName>Ancient urban ruins</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3316062206</steamWorkshopUrl>
     </li>
     <li>
       <packageId>VanillaExpanded.BaseGeneration</packageId>
       <displayName>Vanilla Base Generation Expanded</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3209927822</steamWorkshopUrl>
     </li>
     <li>
       <packageId>vanillaexpanded.outposts</packageId>
       <displayName>Vanilla Outposts Expanded</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2688941031</steamWorkshopUrl>
     </li>
     <li>
       <packageId>MrHydralisk.VOEAdditionalOutposts</packageId>
       <displayName>Vanilla Outposts Expanded - Additional Outposts</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2873841790</steamWorkshopUrl>
     </li>
     <li>
       <packageId>Scorpio.VOEFactory</packageId>
       <displayName>Vanilla Outposts Expanded - Factory Add-On</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3658808349</steamWorkshopUrl>
     </li>
     <li>
       <packageId>SmashPhil.VehicleFramework</packageId>
       <displayName>Vehicle Framework</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3014915404</steamWorkshopUrl>
     </li>
     <li>
       <packageId>OskarPotocki.VanillaVehiclesExpanded</packageId>
       <displayName>Vanilla Vehicles Expanded</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3014906877</steamWorkshopUrl>
     </li>
     <li>
       <packageId>OskarPotocki.VanillaVehiclesExpandedUpgrades</packageId>
       <displayName>Vanilla Vehicles Expanded - Upgrades</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3302208420</steamWorkshopUrl>
     </li>
     <li>
       <packageId>OskarPotocki.VanillaVehiclesExpandedTier3</packageId>
       <displayName>Vanilla Vehicles Expanded - Tier 3</displayName>
-    </li>
-    <li>
-      <packageId>RimThunder.Core</packageId>
-      <displayName>RimThunder Core</displayName>
-    </li>
-    <li>
-      <packageId>RimThunderTeams.RimThunder.LibertyOfDelivery</packageId>
-      <displayName>RimThunder - Liberty of Delivery</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3047892432</steamWorkshopUrl>
     </li>
     <li>
       <packageId>HT.LUNARTIKA</packageId>
       <displayName>Heavy Truck</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3556798940</steamWorkshopUrl>
     </li>
     <li>
       <packageId>gabrieel1482.raidvehicleframework</packageId>
       <displayName>Vehicle Raid Framework</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3667863988</steamWorkshopUrl>
     </li>
     <li>
       <packageId>kazepsi.irbm</packageId>
       <displayName>InterRim Ballistic Missile</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3682304832</steamWorkshopUrl>
     </li>
     <li>
       <packageId>Aoba.Fortress.Industrial</packageId>
       <displayName>Fortifications - Industrial</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2561619583</steamWorkshopUrl>
     </li>
     <li>
       <packageId>Aoba.Fortress.Industrial.Citadel</packageId>
       <displayName>Fortification Industrial - Citadel</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2887532326</steamWorkshopUrl>
     </li>
     <li>
       <packageId>Aoba.Fortress.Industrial.NuclearDawn</packageId>
       <displayName>Fortification Industrial - Nuclear Dawn</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2733185331</steamWorkshopUrl>
     </li>
     <li>
       <packageId>Aoba.Fortress.Frontier</packageId>
       <displayName>Fortification Industrial - Frontier</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3093455596</steamWorkshopUrl>
     </li>
     <li>
       <packageId>AOBA.Framework</packageId>
       <displayName>Fortified Features Framework</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3498575851</steamWorkshopUrl>
     </li>
     <li>
       <packageId>VanillaExpanded.VFESecurity</packageId>
       <displayName>Vanilla Furniture Expanded - Security</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=1845154007</steamWorkshopUrl>
     </li>
   </modDependencies>
   <loadAfter>
@@ -174,8 +201,6 @@
     <li>OskarPotocki.VanillaVehiclesExpanded</li>
     <li>OskarPotocki.VanillaVehiclesExpandedUpgrades</li>
     <li>OskarPotocki.VanillaVehiclesExpandedTier3</li>
-    <li>RimThunder.Core</li>
-    <li>RimThunderTeams.RimThunder.LibertyOfDelivery</li>
     <li>HT.LUNARTIKA</li>
     <li>gabrieel1482.raidvehicleframework</li>
     <li>kazepsi.irbm</li>

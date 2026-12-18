@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
   <!--
@@ -415,7 +415,7 @@
     <weaponTags>
       <li>ShortShots</li>
     </weaponTags>
-    <weaponMoney>150~300</weaponMoney>
+    <weaponMoney>230~350</weaponMoney>
     <inventoryOptions>
       <skipChance>0.0</skipChance>
       <subOptionsTakeAll>
@@ -440,7 +440,7 @@
         <range>4~9</range>
       </li>
       <li>
-        <skill>Medical</skill>
+        <skill>Medicine</skill>
         <range>9~16</range>
       </li>
       <li>
@@ -679,6 +679,81 @@
     </skills>
     <initialWillRange>6~10</initialWillRange>
     <initialResistanceRange>22~32</initialResistanceRange>
+  </PawnKindDef>
+
+
+  <!-- Ближний бой: мечи, ножи, щиты -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Melee</defName>
+    <label>kenosis melee fighter</label>
+    <labelPlural>kenosis melee fighters</labelPlural>
+    <combatPower>48</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.7~1.9</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_SimpleHelmet</li>
+    </apparelRequired>
+    <apparelMoney>900~1500</apparelMoney>
+    <apparelColor>(0.73, 0.67, 0.57)</apparelColor>
+    <weaponTags>
+      <li>Melee</li>
+      <li>MedievalMelee</li>
+      <li>NeolithicMelee</li>
+    </weaponTags>
+    <weaponMoney>350~700</weaponMoney>
+    <skills>
+      <li>
+        <skill>Melee</skill>
+        <range>8~15</range>
+      </li>
+      <li>
+        <skill>Shooting</skill>
+        <range>2~6</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>14~22</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Мега-солдат: огромный, почти бессмертный, очень быстро регенерирует (см. KenosesRaidForces.cs) -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_MegaSoldier</defName>
+    <label>kenosis mega soldier</label>
+    <labelPlural>kenosis mega soldiers</labelPlural>
+    <combatPower>420</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>1.4~2.6</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_PowerArmor</li>
+      <li>Apparel_AdvancedHelmet</li>
+      <li>VAEA_Apparel_AmmoPack</li>
+    </apparelRequired>
+    <apparelMoney>4000~6000</apparelMoney>
+    <apparelColor>(0.73, 0.67, 0.57)</apparelColor>
+    <weaponTags>
+      <li>KEN_LMG</li>
+      <li>AssaultRifle</li>
+    </weaponTags>
+    <weaponMoney>2200~3200</weaponMoney>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>11~18</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>8~14</range>
+      </li>
+    </skills>
+    <initialWillRange>8~12</initialWillRange>
+    <initialResistanceRange>30~45</initialResistanceRange>
   </PawnKindDef>
 
 </Defs>

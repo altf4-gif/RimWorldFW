@@ -1,23 +1,28 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
   <!--
     Поселения Кенозисов (см. DESIGN.md, раздел 3.18).
-    Столица, город и провинция — это стандартные Settlement-объекты с нашими тирами.
+    Столица, город и провинция — это Settlement-объекты (подкласс WorldObject_KenosesSettlement) с нашими тирами.
+    Иконки на карте мира берутся из существующих текстур модов (CBF — столица/город/провинция,
+    VOE — типы аванпостов) и окрашиваются одним цветом фракции.
     Карта для столицы/города — Custom Base Framework (CBF_Base_Faction, планы Kenoses_Plan_Capital / Kenoses_Plan_City),
     для провинции — Vanilla Base Generation Expanded (KCSG_Base_Faction + KCSG.CustomGenOption фракции).
     Маршрутизация выполняется финализатором Patch_KenosesSettlementMapGenerator.
-    Аванпост — собственный WorldObject_KenosesOutpost (низший класс, ванильная база Base_Faction).
+    Аванпосты — несколько типов WorldObject_KenosesOutpost (низший класс, ванильная база Base_Faction).
   -->
 
   <WorldObjectDef ParentName="StaticWorldObjectBase">
     <defName>KenosesCapital</defName>
     <label>kenoses capital</label>
-    <description>Столица кенозисов: укреплённый город-монастырь с ракетными шахтами, фортификациями и гарнизоном.</description>
-    <worldObjectClass>Settlement</worldObjectClass>
+    <description>Kenoses capital: a fortified monastery-city with missile silos, fortifications and a garrison.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesSettlement</worldObjectClass>
+    <texture>World/WorldObjects/CBF/CBF_Metropolis</texture>
     <fullyExpandedInSpace>true</fullyExpandedInSpace>
     <expandingIcon>true</expandingIcon>
-    <expandingIconPriority>12</expandingIconPriority>
+    <expandingIconTexture>World/WorldObjects/CBF/CBF_Metropolis</expandingIconTexture>
+    <expandingIconPriority>15</expandingIconPriority>
+    <expandingIconDrawSize>1.2</expandingIconDrawSize>
     <canBePlayerHome>true</canBePlayerHome>
     <comps>
       <li Class="CustomBaseFramework.WorldObjectCompProperties_Plan" />
@@ -35,11 +40,14 @@
   <WorldObjectDef ParentName="StaticWorldObjectBase">
     <defName>KenosesCity</defName>
     <label>kenoses city</label>
-    <description>Город кенозисов: промышленный и военный центр поменьше столицы.</description>
-    <worldObjectClass>Settlement</worldObjectClass>
+    <description>Kenoses city: an industrial and military centre smaller than a capital.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesSettlement</worldObjectClass>
+    <texture>World/WorldObjects/CBF/CBF_City</texture>
     <fullyExpandedInSpace>true</fullyExpandedInSpace>
     <expandingIcon>true</expandingIcon>
-    <expandingIconPriority>10</expandingIconPriority>
+    <expandingIconTexture>World/WorldObjects/CBF/CBF_City</expandingIconTexture>
+    <expandingIconPriority>12</expandingIconPriority>
+    <expandingIconDrawSize>1.0</expandingIconDrawSize>
     <canBePlayerHome>true</canBePlayerHome>
     <comps>
       <li Class="CustomBaseFramework.WorldObjectCompProperties_Plan" />
@@ -57,14 +65,16 @@
   <WorldObjectDef ParentName="StaticWorldObjectBase">
     <defName>KenosesProvince</defName>
     <label>kenoses province</label>
-    <description>Провинция кенозисов: небольшое поселение, закреплённое за столицей, а не за городом.</description>
-    <worldObjectClass>Settlement</worldObjectClass>
+    <description>Kenoses province: a small settlement attached directly to a capital rather than to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesSettlement</worldObjectClass>
+    <texture>World/WorldObjects/CBF/CBF_Village</texture>
     <fullyExpandedInSpace>true</fullyExpandedInSpace>
     <expandingIcon>true</expandingIcon>
-    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconTexture>World/WorldObjects/CBF/CBF_Village</expandingIconTexture>
+    <expandingIconPriority>10</expandingIconPriority>
+    <expandingIconDrawSize>0.95</expandingIconDrawSize>
     <canBePlayerHome>true</canBePlayerHome>
     <comps>
-      <li Class="CustomBaseFramework.WorldObjectCompProperties_Plan" />
       <li Class="Kenoses.WorldObjectCompProperties_Tier">
         <tier>Province</tier>
       </li>
@@ -76,19 +86,556 @@
     </comps>
   </WorldObjectDef>
 
+  <!-- Lowest-tier outposts: one WorldObjectDef per type, all using existing VOE world-map textures. -->
+
   <WorldObjectDef ParentName="StaticWorldObjectBase">
-    <defName>KenosesOutpost</defName>
-    <label>kenoses outpost</label>
-    <description>Аванпост кенозисов: низший класс поселений, привязанный к городу.</description>
+    <defName>KenosesOutpost_Mining</defName>
+    <label>kenoses mining outpost</label>
+    <description>Kenoses mining outpost: a lowest-tier fortified mining camp tied to a city.</description>
     <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
     <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostMining</texture>
     <fullyExpandedInSpace>true</fullyExpandedInSpace>
     <expandingIcon>true</expandingIcon>
-    <expandingIconPriority>6</expandingIconPriority>
+    <expandingIconTexture>WorldObjects/OutpostMining</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
     <comps>
       <li Class="WorldObjectCompProperties_FormCaravan" />
       <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
     </comps>
   </WorldObjectDef>
 
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Drilling</defName>
+    <label>kenoses drilling outpost</label>
+    <description>Kenoses drilling outpost: a lowest-tier extraction camp tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostDrilling</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostDrilling</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Logging</defName>
+    <label>kenoses logging outpost</label>
+    <description>Kenoses logging outpost: a lowest-tier timber camp tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostLogging</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostLogging</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Farming</defName>
+    <label>kenoses farming outpost</label>
+    <description>Kenoses farming outpost: a lowest-tier agricultural camp tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostFarming</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostFarming</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Defensive</defName>
+    <label>kenoses defensive outpost</label>
+    <description>Kenoses defensive outpost: a lowest-tier fortified strongpoint tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostDefensive</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostDefensive</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Artillery</defName>
+    <label>kenoses artillery outpost</label>
+    <description>Kenoses artillery outpost: a lowest-tier fire-support camp tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostArtillery</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostArtillery</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Encampment</defName>
+    <label>kenoses Encampment outpost</label>
+    <description>Kenoses Encampment outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostEncampment</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostEncampment</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Hunting</defName>
+    <label>kenoses Hunting outpost</label>
+    <description>Kenoses Hunting outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostHunting</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostHunting</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Production</defName>
+    <label>kenoses Production outpost</label>
+    <description>Kenoses Production outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostProduction</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostProduction</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Scavenging</defName>
+    <label>kenoses Scavenging outpost</label>
+    <description>Kenoses Scavenging outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostScavenging</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostScavenging</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Science</defName>
+    <label>kenoses Science outpost</label>
+    <description>Kenoses Science outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostScience</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostScience</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Town</defName>
+    <label>kenoses Town outpost</label>
+    <description>Kenoses Town outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostTown</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostTown</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Trading</defName>
+    <label>kenoses Trading outpost</label>
+    <description>Kenoses Trading outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostTrading</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostTrading</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_ConstructionSite</defName>
+    <label>kenoses ConstructionSite outpost</label>
+    <description>Kenoses ConstructionSite outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostConstructionSite</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostConstructionSite</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_FieldHospital</defName>
+    <label>kenoses FieldHospital outpost</label>
+    <description>Kenoses FieldHospital outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostFieldHospital</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostFieldHospital</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Restaurant</defName>
+    <label>kenoses Restaurant outpost</label>
+    <description>Kenoses Restaurant outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostRestaurant</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostRestaurant</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Circus</defName>
+    <label>kenoses Circus outpost</label>
+    <description>Kenoses Circus outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostCircus</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostCircus</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Embassy</defName>
+    <label>kenoses Embassy outpost</label>
+    <description>Kenoses Embassy outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostEmbassy</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostEmbassy</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_BorderPost</defName>
+    <label>kenoses BorderPost outpost</label>
+    <description>Kenoses BorderPost outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostBorderPost</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostBorderPost</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_MercenaryCamp</defName>
+    <label>kenoses MercenaryCamp outpost</label>
+    <description>Kenoses MercenaryCamp outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostMercenaryCamp</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostMercenaryCamp</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Prison</defName>
+    <label>kenoses Prison outpost</label>
+    <description>Kenoses Prison outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostPrison</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostPrison</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Ranch</defName>
+    <label>kenoses Ranch outpost</label>
+    <description>Kenoses Ranch outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostRanch</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostRanch</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_EducationalCenter</defName>
+    <label>kenoses EducationalCenter outpost</label>
+    <description>Kenoses EducationalCenter outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostEducationalCenter</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostEducationalCenter</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Church</defName>
+    <label>kenoses Church outpost</label>
+    <description>Kenoses Church outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostChurch</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostChurch</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Fishing</defName>
+    <label>kenoses Fishing outpost</label>
+    <description>Kenoses Fishing outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OutpostFishing</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OutpostFishing</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Vault</defName>
+    <label>kenoses Vault outpost</label>
+    <description>Kenoses Vault outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/SO_Vault</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/SO_Vault</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_ChemLab</defName>
+    <label>kenoses ChemLab outpost</label>
+    <description>Kenoses ChemLab outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/SO_Drug</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/SO_Drug</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Ironworks</defName>
+    <label>kenoses Ironworks outpost</label>
+    <description>Kenoses Ironworks outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/SO_Forge</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/SO_Forge</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_MilitaryComplex</defName>
+    <label>kenoses MilitaryComplex outpost</label>
+    <description>Kenoses MilitaryComplex outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/SO_Military</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/SO_Military</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_TextileMill</defName>
+    <label>kenoses TextileMill outpost</label>
+    <description>Kenoses TextileMill outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/SO_Textile</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/SO_Textile</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_ProstheticLab</defName>
+    <label>kenoses ProstheticLab outpost</label>
+    <description>Kenoses ProstheticLab outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/SO_Prosthetic</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/SO_Prosthetic</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost_Recycling</defName>
+    <label>kenoses Recycling outpost</label>
+    <description>Kenoses Recycling outpost: a lowest-tier outpost tied to a city.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <texture>WorldObjects/OS_Recycling</texture>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>WorldObjects/OS_Recycling</expandingIconTexture>
+    <expandingIconPriority>8</expandingIconPriority>
+    <expandingIconDrawSize>0.82</expandingIconDrawSize>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
 </Defs>

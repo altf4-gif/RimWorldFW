@@ -113,7 +113,7 @@ namespace Kenoses
         /// Spawns vehicles from the given VehicleDef names using Vehicles.VehicleSpawner.SpawnVehicleRandomized.
         /// Returns true when at least one vehicle was spawned; spawned collects the VehiclePawn instances (as Pawn).
         /// </summary>
-        public static bool TrySpawnVehicles(Faction faction, Map map, IntVec3 center, string[] vehicleDefNames, int count, bool autoFill, out List<Pawn> spawned)
+        public static bool TrySpawnVehicles(Faction faction, Map map, IntVec3 center, string[] vehicleDefNames, int count, bool autoFill, out List<Pawn> spawned, bool preferWater = false)
         {
             spawned = new List<Pawn>();
             if (faction == null || map == null || vehicleDefNames == null || vehicleDefNames.Length == 0 || count <= 0)
@@ -150,8 +150,17 @@ namespace Kenoses
                         candidates.Remove(defName);
                         continue;
                     }
-                    IntVec3 cell;
-                    if (!CellFinder.TryFindRandomCellNear(center, map, 25, c => c.InBounds(map) && c.Walkable(map) && !c.Fogged(map), out cell))
+                    IntVec3 cell = IntVec3.Zero;
+                    bool foundCell = false;
+                    if (preferWater)
+                    {
+                        foundCell = CellFinder.TryFindRandomCellNear(center, map, 30, c => c.InBounds(map) && !c.Fogged(map) && c.GetTerrain(map).IsWater, out cell);
+                    }
+                    if (!foundCell)
+                    {
+                        foundCell = CellFinder.TryFindRandomCellNear(center, map, 25, c => c.InBounds(map) && c.Walkable(map) && !c.Fogged(map), out cell);
+                    }
+                    if (!foundCell)
                     {
                         continue;
                     }
@@ -246,9 +255,10 @@ namespace Kenoses
             }
         }
 
-        public static readonly string[] LightVehicleDefs = { "VVE_Bulldog", "VVE_Bulldog", "VVE_Prowler", "HT_A" };
-        public static readonly string[] HeavyVehicleDefs = { "VVE_Wisent", "VVE_Warbird", "VVE_Bulldog", "HT_A", "VVE_BangBus" };
-        public static readonly string[] BaseVehicleDefs = { "VVE_Bulldog", "VVE_Prowler", "VVE_Wisent", "VVE_BangBus", "HT_A", "VVE_Traveller" };
+        // VVE vehicle def pools used by debug actions and settlement garrisons (rotated by tier pools).
+        public static readonly string[] LightVehicleDefs = { "VVE_Snatcher", "VVE_Tango", "VVE_Roadrunner", "VVE_Charley", "VVE_Wisent", "VVE_Prowler", "VVE_Dirtbike", "VVE_BangBus", "VVE_Highwayman" };
+        public static readonly string[] HeavyVehicleDefs = { "VVE_Roadkill", "VVE_Bulldog", "VVE_Badger", "VVE_Paladin", "VVE_Marshal" };
+        public static readonly string[] BaseVehicleDefs = { "VVE_Bulldog", "VVE_Prowler", "VVE_Wisent", "VVE_BangBus", "VVE_Traveller", "VVE_Roadkill" };
 
         // ---------------------------------------------------------------- Ancient urban ruins
         public static bool AncientRuinsAvailable
@@ -322,16 +332,21 @@ namespace Kenoses
                 mapDefField.SetValue(site, mapDef);
                 site.Tile = tile;
                 float points = 350f;
-                try
+                // During world generation there is no player faction/tick manager yet;
+                // DefaultSiteThreatPointsNow would log "Could not find player faction."
+                if (Current.ProgramState == ProgramState.Playing && Faction.OfPlayerSilentFail != null)
                 {
-                    float now = StorytellerUtility.DefaultSiteThreatPointsNow();
-                    if (now > 0f && !float.IsNaN(now))
+                    try
                     {
-                        points = now;
+                        float now = StorytellerUtility.DefaultSiteThreatPointsNow();
+                        if (now > 0f && !float.IsNaN(now))
+                        {
+                            points = now;
+                        }
                     }
-                }
-                catch (Exception)
-                {
+                    catch (Exception)
+                    {
+                    }
                 }
                 SitePartParams parms = null;
                 try

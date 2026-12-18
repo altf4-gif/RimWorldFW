@@ -1,0 +1,453 @@
+using System.Collections.Generic;
+using HarmonyLib;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace Kenoses
+{
+    /// <summary>One raid multiplier category: a single-pick scale with "Auto" weighted roll.</summary>
+    public sealed class KenosesMultiplierDef
+    {
+        public string key;
+        public string[] gradeKeys;
+        public int[][] ranges;
+        public int[] autoWeights;
+    }
+
+    /// <summary>
+    /// Raid attack multipliers (pawn count, tanks, vehicles, salvo sizes, specialists, etc.).
+    /// Grade -1 means "Auto" (weighted roll); resolved plans store a 0-based grade index.
+    /// </summary>
+    public static class KenosesMultipliers
+    {
+        public const int Infantry = 0;
+        public const int Armor = 1;
+        public const int Moto = 2;
+        public const int RocketArtillery = 3;
+        public const int SalvoRepeats = 4;
+        public const int Snipers = 5;
+        public const int Flamethrowers = 6;
+        public const int Grenadiers = 7;
+        public const int TyapLyap = 8;
+        public const int Boats = 9;
+        public const int Desant = 10;
+        public const int Rocketmen = 11;
+        public const int RocketsPerSalvo = 12;
+        public const int Helicopters = 13;
+        public const int Artillery = 14;
+        public const int Melee = 15;
+        public const int Mega = 16;
+
+        private static readonly int[][] Ranges7 = new int[][]
+        {
+            new[] { 2, 5 }, new[] { 5, 10 }, new[] { 11, 16 }, new[] { 20, 30 }, new[] { 31, 50 }, new[] { 50, 100 }, new[] { 101, 250 }
+        };
+
+        private static readonly int[][] RocketRanges = new int[][]
+        {
+            new[] { 1, 1 }, new[] { 2, 3 }, new[] { 4, 6 }, new[] { 7, 10 }, new[] { 10, 15 }, new[] { 16, 25 }
+        };
+
+        private static readonly int[][] StandardRanges = new int[][]
+        {
+            new[] { 3, 3 }, new[] { 5, 7 }, new[] { 7, 7 }, new[] { 7, 15 }, new[] { 15, 25 }, new[] { 25, 50 }
+        };
+
+        private static readonly int[][] VehicleArmorRanges = new int[][]
+        {
+            new[] { 2, 3 }, new[] { 3, 5 }, new[] { 6, 10 }, new[] { 10, 15 }, new[] { 15, 25 }, new[] { 25, 50 }, new[] { 50, 75 }
+        };
+
+        private static readonly int[][] TyapRanges = new int[][]
+        {
+            new[] { 5, 7 }, new[] { 7, 10 }, new[] { 10, 15 }, new[] { 15, 25 }, new[] { 25, 50 }, new[] { 50, 75 }, new[] { 75, 100 }
+        };
+
+        private static readonly int[][] RocketmenRanges = new int[][]
+        {
+            new[] { 2, 2 }, new[] { 5, 7 }, new[] { 7, 7 }, new[] { 7, 15 }, new[] { 15, 25 }, new[] { 25, 50 }
+        };
+
+        private static readonly int[][] ArtilleryRanges = new int[][]
+        {
+            new[] { 1, 1 }, new[] { 2, 2 }, new[] { 5, 5 }, new[] { 7, 7 }, new[] { 10, 10 }, new[] { 15, 15 }
+        };
+
+        private static readonly string[] Grades7A = { "VerySmall", "Small", "Medium", "Many", "VeryMany", "SpecOps", "Warhammer" };
+        private static readonly string[] Grades7B = { "Small", "Small", "Medium", "Many", "VeryMany", "SpecOps", "Warhammer" };
+        private static readonly string[] Grades6Rocket = { "Normal", "Medium", "Many", "VeryMany", "SpecOps", "Warhammer" };
+        private static readonly string[] Grades6Standard = { "Normal", "Medium", "Many", "VeryMany", "SpecOps", "Warhammer" };
+        private static readonly int[] Weights7A = { 38, 26, 16, 10, 6, 3, 1 };
+        private static readonly int[] Weights7B = { 35, 25, 17, 11, 7, 4, 1 };
+        private static readonly int[] Weights7Tyap = { 34, 25, 17, 11, 7, 4, 2 };
+        private static readonly int[] Weights6Rocket = { 36, 25, 17, 11, 7, 4 };
+        private static readonly int[] Weights6Standard = { 36, 25, 17, 11, 7, 4 };
+        private static readonly int[] Weights6Mega = { 55, 22, 12, 6, 3, 2 };
+
+        public static readonly KenosesMultiplierDef[] All =
+        {
+            new KenosesMultiplierDef { key = "Infantry", gradeKeys = Grades7A, ranges = Ranges7, autoWeights = Weights7A },
+            new KenosesMultiplierDef { key = "Armor", gradeKeys = Grades7B, ranges = VehicleArmorRanges, autoWeights = Weights7B },
+            new KenosesMultiplierDef { key = "Moto", gradeKeys = Grades7B, ranges = VehicleArmorRanges, autoWeights = Weights7B },
+            new KenosesMultiplierDef { key = "RocketArtillery", gradeKeys = Grades6Rocket, ranges = RocketRanges, autoWeights = Weights6Rocket },
+            new KenosesMultiplierDef { key = "SalvoRepeats", gradeKeys = Grades6Standard, ranges = RocketRanges, autoWeights = Weights6Standard },
+            new KenosesMultiplierDef { key = "Snipers", gradeKeys = Grades6Standard, ranges = StandardRanges, autoWeights = Weights6Standard },
+            new KenosesMultiplierDef { key = "Flamethrowers", gradeKeys = Grades6Standard, ranges = StandardRanges, autoWeights = Weights6Standard },
+            new KenosesMultiplierDef { key = "Grenadiers", gradeKeys = Grades6Standard, ranges = StandardRanges, autoWeights = Weights6Standard },
+            new KenosesMultiplierDef { key = "TyapLyap", gradeKeys = Grades7B, ranges = TyapRanges, autoWeights = Weights7Tyap },
+            new KenosesMultiplierDef { key = "Boats", gradeKeys = Grades6Standard, ranges = StandardRanges, autoWeights = Weights6Standard },
+            new KenosesMultiplierDef { key = "Desant", gradeKeys = Grades6Standard, ranges = StandardRanges, autoWeights = Weights6Standard },
+            new KenosesMultiplierDef { key = "Rocketmen", gradeKeys = Grades6Standard, ranges = RocketmenRanges, autoWeights = Weights6Standard },
+            new KenosesMultiplierDef { key = "RocketsPerSalvo", gradeKeys = Grades6Rocket, ranges = RocketRanges, autoWeights = Weights6Rocket },
+            new KenosesMultiplierDef { key = "Helicopters", gradeKeys = Grades6Standard, ranges = RocketmenRanges, autoWeights = Weights6Standard },
+            new KenosesMultiplierDef { key = "Artillery", gradeKeys = Grades6Standard, ranges = ArtilleryRanges, autoWeights = Weights6Standard },
+            new KenosesMultiplierDef { key = "Melee", gradeKeys = Grades7A, ranges = Ranges7, autoWeights = Weights7A },
+            new KenosesMultiplierDef { key = "MegaSoldiers", gradeKeys = Grades6Standard, ranges = RocketmenRanges, autoWeights = Weights6Mega }
+        };
+
+        public static int Count
+        {
+            get { return All.Length; }
+        }
+
+        public static int MaxGrade(int cat)
+        {
+            return All[cat].ranges.Length - 1;
+        }
+
+        public static string CategoryLabel(int cat)
+        {
+            return ("KN_Mult_Cat_" + All[cat].key).Translate().ToString();
+        }
+
+        public static string GradeLabel(int cat, int grade)
+        {
+            if (grade < 0)
+            {
+                return "KN_Mult_Auto".Translate().ToString();
+            }
+            KenosesMultiplierDef def = All[cat];
+            int g = Mathf.Clamp(grade, 0, def.gradeKeys.Length - 1);
+            string key = "KN_MultGrade_" + def.gradeKeys[g];
+            string text = key.CanTranslate() ? key.Translate().ToString() : def.gradeKeys[g];
+            return text;
+        }
+
+        public static string RangeLabel(int cat, int grade)
+        {
+            KenosesMultiplierDef def = All[cat];
+            int g = Mathf.Clamp(grade, 0, def.ranges.Length - 1);
+            int min = def.ranges[g][0];
+            int max = def.ranges[g][1];
+            return min == max ? min.ToString() : min + "–" + max;
+        }
+
+        public static string OptionLabel(int cat, int selectedGrade)
+        {
+            if (selectedGrade < 0)
+            {
+                return CategoryLabel(cat) + ": " + GradeLabel(cat, -1);
+            }
+            return CategoryLabel(cat) + ": " + GradeLabel(cat, selectedGrade) + " (" + RangeLabel(cat, selectedGrade) + ")";
+        }
+
+        public static string Tooltip(int cat)
+        {
+            KenosesMultiplierDef def = All[cat];
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            sb.Append("<b>").Append(CategoryLabel(cat)).Append("</b>");
+            for (int g = 0; g < def.ranges.Length; g++)
+            {
+                sb.Append("\n").Append(GradeLabel(cat, g)).Append(" (").Append(RangeLabel(cat, g)).Append(")");
+            }
+            sb.Append("\n").Append("KN_Mult_AutoHint".Translate());
+            return sb.ToString();
+        }
+
+        public static int RollGrade(int cat)
+        {
+            KenosesMultiplierDef def = All[cat];
+            int total = 0;
+            for (int i = 0; i < def.autoWeights.Length; i++)
+            {
+                total += def.autoWeights[i];
+            }
+            if (total <= 0)
+            {
+                return 0;
+            }
+            int roll = Rand.Range(0, total);
+            for (int i = 0; i < def.autoWeights.Length; i++)
+            {
+                roll -= def.autoWeights[i];
+                if (roll < 0)
+                {
+                    return i;
+                }
+            }
+            return 0;
+        }
+
+        /// <summary>Resolves user choices (-1 = Auto) into stored 0-based grades.</summary>
+        public static List<int> ResolveChoices(List<int> choices)
+        {
+            List<int> resolved = new List<int>();
+            for (int cat = 0; cat < All.Length; cat++)
+            {
+                int choice = choices != null && cat < choices.Count ? choices[cat] : -1;
+                if (choice < 0 || choice > MaxGrade(cat))
+                {
+                    choice = RollGrade(cat);
+                }
+                resolved.Add(choice);
+            }
+            return resolved;
+        }
+
+        public static int RollCountForPlan(KenosesRaidPlan plan, int cat)
+        {
+            if (plan == null)
+            {
+                int rollGrade = RollGrade(cat);
+                return RollCount(cat, rollGrade);
+            }
+            if (plan.rolledCounts == null)
+            {
+                plan.rolledCounts = new List<int>();
+            }
+            while (plan.rolledCounts.Count < All.Length)
+            {
+                plan.rolledCounts.Add(-1);
+            }
+            if (plan.rolledCounts[cat] > 0)
+            {
+                return plan.rolledCounts[cat];
+            }
+            int grade = plan.GetMultiplierGrade(cat);
+            if (grade < 0)
+            {
+                grade = RollGrade(cat);
+            }
+            int count = Mathf.Max(1, RollCount(cat, grade));
+            plan.rolledCounts[cat] = count;
+            return count;
+        }
+
+        public static int RollCount(int cat, int grade)
+        {
+            KenosesMultiplierDef def = All[cat];
+            int g = Mathf.Clamp(grade, 0, def.ranges.Length - 1);
+            return Rand.RangeInclusive(def.ranges[g][0], def.ranges[g][1]);
+        }
+    }
+
+    public enum KenosesVehiclePool
+    {
+        Tank,
+        Moto,
+        Helicopter,
+        Boat,
+        Artillery,
+        TyapLyap,
+        Desant,
+        RocketSalvo
+    }
+
+    /// <summary>
+    /// VVE/VVE Tier 3 vehicle pools for the Kenoses raids. Vehicles are picked with weights that
+    /// gently prefer cheaper tiers (Tier 1 x1.4, Tier 2 x1.15, Tier 3 x1.0) so weak hardware shows
+    /// up more often than the coolest one, without a huge gap.
+    /// </summary>
+    public static class KenosesVehiclePools
+    {
+        private static readonly HashSet<string> Tier1 = new HashSet<string>
+        {
+            "VVE_BangBus", "VVE_Bunsen", "VVE_Dinghy", "VVE_Dirtbike", "VVE_Frog", "VVE_Highwayman",
+            "VVE_Mule", "VVE_Prowler", "VVE_Roadkill", "VVE_Scytheman", "VVE_Toad", "VVE_Traveller"
+        };
+
+        private static readonly HashSet<string> Tier2 = new HashSet<string>
+        {
+            "VVE_Bulldog", "VVE_Charley", "VVE_Mosquito", "VVE_Roadrunner", "VVE_Smuggler", "VVE_Snatcher",
+            "VVE_Tango", "VVE_Trawler", "VVE_Wagon", "VVE_Warbird", "VVE_Wisent"
+        };
+
+        private static readonly Dictionary<KenosesVehiclePool, string[]> Pools = new Dictionary<KenosesVehiclePool, string[]>
+        {
+            { KenosesVehiclePool.Tank, new[] { "VVE_Roadkill", "VVE_Bulldog", "VVE_Badger", "VVE_Paladin", "VVE_Marshal", "VVE_Highwayman" } },
+            { KenosesVehiclePool.Moto, new[] { "VVE_Snatcher", "VVE_Tango", "VVE_Roadrunner", "VVE_Charley", "VVE_Wisent", "VVE_Highwayman", "VVE_Prowler", "VVE_Dirtbike", "VVE_BangBus" } },
+            { KenosesVehiclePool.Helicopter, new[] { "VVE_Mosquito", "VVE_Louie", "VVE_Cherokee" } },
+            { KenosesVehiclePool.Boat, new[] { "VVE_Trawler", "VVE_Dinghy" } },
+            { KenosesVehiclePool.Artillery, new[] { "VVE_Udar", "VVE_Burya", "VVE_Scytheman", "VVE_Toad" } },
+            { KenosesVehiclePool.TyapLyap, new[] { "VVE_Hermano", "VVE_Springbok", "VVE_BangBus", "VVE_Dirtbike", "VVE_Prowler", "VVE_Traveller", "VVE_Mule", "VVE_Wagon", "VVE_BigRig", "VVE_Nomad", "VVE_Lightning" } },
+            { KenosesVehiclePool.Desant, new[] { "VVE_Warbird", "VVE_Smuggler", "VVE_Frog", "VVE_Toad" } },
+            { KenosesVehiclePool.RocketSalvo, new[] { "VVE_Scytheman", "VVE_Burya", "VVE_Udar", "VVE_Goliath", "VVE_Toad" } }
+        };
+
+        private static float TierWeight(string defName)
+        {
+            if (Tier1.Contains(defName))
+            {
+                return 1.4f;
+            }
+            if (Tier2.Contains(defName))
+            {
+                return 1.15f;
+            }
+            return 1.0f;
+        }
+
+        private static float WeightOf(string defName)
+        {
+            // Tier weight with a small per-vehicle cost variation (within +-20%).
+            int hash = 17;
+            for (int i = 0; i < defName.Length; i++)
+            {
+                hash = hash * 31 + defName[i];
+            }
+            float variation = 0.8f + 0.4f * (((hash & 0xFF) / 255f));
+            return TierWeight(defName) * variation;
+        }
+
+        private static bool VehicleAvailable(string defName)
+        {
+            return DefDatabase<ThingDef>.GetNamedSilentFail(defName) != null;
+        }
+
+        /// <summary>Picks count weighted vehicle defNames from the pool (repeats allowed).</summary>
+        public static List<string> Pick(KenosesVehiclePool pool, int count, string[] extraDefs = null, params KenosesVehiclePool[] extraPools)
+        {
+            List<string> candidates = new List<string>();
+            AddPool(candidates, pool);
+            if (extraPools != null)
+            {
+                for (int i = 0; i < extraPools.Length; i++)
+                {
+                    AddPool(candidates, extraPools[i]);
+                }
+            }
+            if (extraDefs != null)
+            {
+                for (int i = 0; i < extraDefs.Length; i++)
+                {
+                    string dn = extraDefs[i];
+                    if (VehicleAvailable(dn) && !candidates.Contains(dn))
+                    {
+                        candidates.Add(dn);
+                    }
+                }
+            }
+            List<string> result = new List<string>();
+            if (candidates.Count == 0 || count <= 0)
+            {
+                return result;
+            }
+            for (int n = 0; n < count; n++)
+            {
+                float total = 0f;
+                for (int i = 0; i < candidates.Count; i++)
+                {
+                    total += WeightOf(candidates[i]);
+                }
+                float roll = Rand.Value * total;
+                string chosen = candidates[candidates.Count - 1];
+                for (int i = 0; i < candidates.Count; i++)
+                {
+                    roll -= WeightOf(candidates[i]);
+                    if (roll <= 0f)
+                    {
+                        chosen = candidates[i];
+                        break;
+                    }
+                }
+                result.Add(chosen);
+            }
+            return result;
+        }
+
+        private static void AddPool(List<string> candidates, KenosesVehiclePool pool)
+        {
+            string[] defs;
+            if (!Pools.TryGetValue(pool, out defs))
+            {
+                return;
+            }
+            for (int i = 0; i < defs.Length; i++)
+            {
+                string dn = defs[i];
+                if (VehicleAvailable(dn) && !candidates.Contains(dn))
+                {
+                    candidates.Add(dn);
+                }
+            }
+        }
+
+        public static bool IsVehiclePawn(Pawn pawn)
+        {
+            if (pawn == null || pawn.def == null)
+            {
+                return false;
+            }
+            if (pawn.GetType().Name.IndexOf("VehiclePawn") >= 0)
+            {
+                return true;
+            }
+            return pawn.def.defName != null && pawn.def.defName.StartsWith("VVE_");
+        }
+    }
+
+    /// <summary>
+    /// Mega soldiers: gigantic, very fast-regenerating and almost unkillable.
+    /// Implemented as Harmony patches on Human-race pawns of kind KN_MegaSoldier so no custom
+    /// race defs/DLC genes are required.
+    /// </summary>
+    public static class KenosesMegaSoldier
+    {
+        public static bool IsMega(Pawn pawn)
+        {
+            return pawn != null && pawn.kindDef != null && pawn.kindDef.defName == "KN_MegaSoldier";
+        }
+    }
+
+    [HarmonyPatch(typeof(Pawn), "PreApplyDamage")]
+    public static class Patch_KenosesMegaSoldierDamage
+    {
+        private static void Postfix(Pawn __instance, ref DamageInfo dinfo, ref bool absorbed)
+        {
+            if (absorbed || !KenosesMegaSoldier.IsMega(__instance))
+            {
+                return;
+            }
+            dinfo.SetAmount(dinfo.Amount * 0.3f);
+        }
+    }
+
+    [HarmonyPatch(typeof(Pawn), "Tick")]
+    public static class Patch_KenosesMegaSoldierRegen
+    {
+        private static void Postfix(Pawn __instance)
+        {
+            if (!KenosesMegaSoldier.IsMega(__instance) || !__instance.IsHashIntervalTick(45))
+            {
+                return;
+            }
+            if (__instance.health == null || __instance.health.hediffSet == null)
+            {
+                return;
+            }
+            List<Hediff> hediffs = __instance.health.hediffSet.hediffs;
+            float heal = 0.6f;
+            for (int i = 0; i < hediffs.Count && heal > 0f; i++)
+            {
+                Hediff_Injury injury = hediffs[i] as Hediff_Injury;
+                if (injury != null && !injury.IsPermanent())
+                {
+                    float amount = injury.Severity < heal ? injury.Severity : heal;
+                    injury.Heal(amount);
+                    heal -= amount;
+                }
+            }
+        }
+    }
+}

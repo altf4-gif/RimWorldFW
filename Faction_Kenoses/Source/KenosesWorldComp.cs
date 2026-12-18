@@ -15,6 +15,9 @@ namespace Kenoses
     {
         public IncidentParms parms;
         public KenosesRaidPlan plan;
+        // 0 = waiting for nightfall (#12), 1 = waiting for the opening bombardment to finish.
+        public int mode;
+        public int triggerTick;
 
         public void ExposeData()
         {
@@ -27,11 +30,33 @@ namespace Kenoses
             {
                 plan = new KenosesRaidPlan();
             }
-            Scribe_Values.Look(ref plan.baseId, "baseId", 0);
+            Scribe_Values.Look(ref mode, "mode", 0);
+            Scribe_Values.Look(ref triggerTick, "triggerTick", 0);
             Scribe_Values.Look(ref plan.originalPoints, "originalPoints", 0f);
+            Scribe_Collections.Look(ref plan.rolledCounts, "rolledCounts", LookMode.Value);
+            if (plan.rolledCounts == null)
+            {
+                plan.rolledCounts = new List<int>();
+            }
             Scribe_Values.Look(ref plan.pointsFactor, "pointsFactor", 1f);
             Scribe_Values.Look(ref plan.reinforcedArmor, "reinforcedArmor", false);
             Scribe_Values.Look(ref plan.mergedStrike, "mergedStrike", false);
+            Scribe_Values.Look(ref plan.assaultPhase, "assaultPhase", false);
+            Scribe_Values.Look(ref plan.barrageStarted, "barrageStarted", false);
+            Scribe_Collections.Look(ref plan.baseIds, "baseIds", LookMode.Value);
+            if (plan.baseIds == null)
+            {
+                plan.baseIds = new List<int>();
+            }
+            if (plan.baseIds.Count == 0)
+            {
+                plan.baseIds.Add(KenosesConstants.BaseLineAssault);
+            }
+            Scribe_Collections.Look(ref plan.multiplierGrades, "multiplierGrades", LookMode.Value);
+            if (plan.multiplierGrades == null)
+            {
+                plan.multiplierGrades = new List<int>();
+            }
             Scribe_Collections.Look(ref plan.modifiers, "modifiers", LookMode.Value);
             if (plan.modifiers == null)
             {
@@ -46,7 +71,8 @@ namespace Kenoses
                 plan.wantsNight = plan.Has(KenosesConstants.ModNight);
                 plan.deferredToNight = false;
                 plan.extrasApplied = false;
-                plan.strikeDone = false;
+                plan.strikeDone = plan.assaultPhase;
+                plan.barragePhasePending = false;
             }
         }
 
@@ -59,8 +85,27 @@ namespace Kenoses
             plan.wantsNight = plan.Has(KenosesConstants.ModNight);
             plan.deferredToNight = false;
             plan.extrasApplied = false;
-            plan.strikeDone = false;
+            plan.strikeDone = plan.assaultPhase;
+            plan.barragePhasePending = false;
             return plan;
+        }
+    }
+
+    /// <summary>
+    /// Delayed ancient urban ruin spawn: queued when a Kenoses city/province is founded and
+    /// spawned after a 12-36 in-game hour delay.
+    /// </summary>
+    public class KenosesPendingRuin : IExposable
+    {
+        public int settlementId;
+        public SettlementTier tier;
+        public int ticksLeft;
+
+        public void ExposeData()
+        {
+            Scribe_Values.Look(ref settlementId, "settlementId", 0);
+            Scribe_Values.Look(ref tier, "tier", SettlementTier.None);
+            Scribe_Values.Look(ref ticksLeft, "ticksLeft", 0);
         }
     }
 
@@ -71,18 +116,24 @@ namespace Kenoses
             public Map map;
             public int shellsLeft;
             public int nextTick;
+            public int intervalTicks;
             public float radius;
             public int damage;
         }
 
         private int nextCapitalTick;
         private int nextExpansionTick;
+        private bool expansionTimersArmed;
         private bool siloEstablished;
+        // Rooms (Yellow Rooms) layer: expansion starts 4-6 in-game hours after the game begins.
+        private int roomsExpansionStartTick;
+        private bool roomsExpansionStarted;
         private Dictionary<int, int> nextCityTick = new Dictionary<int, int>();
         private Dictionary<int, int> nextProvinceTick = new Dictionary<int, int>();
         private Dictionary<int, int> nextOutpostTick = new Dictionary<int, int>();
         private Dictionary<int, int> strikeReadyTick = new Dictionary<int, int>();
         private List<KenosesPendingRaid> pendingRaids = new List<KenosesPendingRaid>();
+        private List<KenosesPendingRuin> pendingRuins = new List<KenosesPendingRuin>();
 
         private readonly List<PendingStrike> pendingStrikes = new List<PendingStrike>();
         private readonly List<Settlement> capitalsBuf = new List<Settlement>();
@@ -100,12 +151,20 @@ namespace Kenoses
             base.ExposeData();
             Scribe_Values.Look(ref nextCapitalTick, "knNextCapitalTick", 0);
             Scribe_Values.Look(ref nextExpansionTick, "knNextExpansionTick", 0);
+            Scribe_Values.Look(ref expansionTimersArmed, "knExpansionTimersArmed", false);
             Scribe_Values.Look(ref siloEstablished, "knSiloEstablished", false);
+            Scribe_Values.Look(ref roomsExpansionStartTick, "knRoomsExpansionStartTick", 0);
+            Scribe_Values.Look(ref roomsExpansionStarted, "knRoomsExpansionStarted", false);
             Scribe_Collections.Look(ref nextCityTick, "knNextCityTick", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref nextProvinceTick, "knNextProvinceTick", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref nextOutpostTick, "knNextOutpostTick", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref strikeReadyTick, "knStrikeReadyTick", LookMode.Value, LookMode.Value);
             Scribe_Collections.Look(ref pendingRaids, "knPendingRaids", LookMode.Deep);
+            Scribe_Collections.Look(ref pendingRuins, "knPendingRuins", LookMode.Deep);
+            if (pendingRuins == null)
+            {
+                pendingRuins = new List<KenosesPendingRuin>();
+            }
             if (nextCityTick == null)
             {
                 nextCityTick = new Dictionary<int, int>();
@@ -131,15 +190,120 @@ namespace Kenoses
         public override void FinalizeInit(bool fromLoad)
         {
             base.FinalizeInit(fromLoad);
-            if (nextCapitalTick <= 0)
-            {
-                nextCapitalTick = Mathf.Max(1, GenTicks.TicksAbs) + KenosesConstants.CapitalIntervalTicks;
-            }
-            if (nextExpansionTick <= 0)
-            {
-                nextExpansionTick = GenTicks.TicksAbs;
-            }
+            // Expansion timers are deliberately NOT initialized here: FinalizeInit also runs at the end of
+            // world generation when GenTicks.TicksAbs is still 0 (the tick manager starts only with the map).
+            // They are armed from the real game clock on the first WorldComponentTick instead.
             pendingStrikes.Clear();
+        }
+
+        private static int RandomExpansionDelayTicks()
+        {
+            return Rand.RangeInclusive(KenosesConstants.ExpansionDelayMinTicks, KenosesConstants.ExpansionDelayMaxTicks);
+        }
+
+        private static int RandomProvinceDelayTicks()
+        {
+            return Rand.RangeInclusive(KenosesConstants.ProvinceDelayMinTicks, KenosesConstants.ProvinceDelayMaxTicks);
+        }
+
+        private static int RandomOutpostDelayTicks(bool first)
+        {
+            if (first)
+            {
+                return Rand.RangeInclusive(KenosesConstants.OutpostFirstDelayMinTicks, KenosesConstants.OutpostFirstDelayMaxTicks);
+            }
+            return Rand.RangeInclusive(KenosesConstants.OutpostDelayMinTicks, KenosesConstants.OutpostDelayMaxTicks);
+        }
+
+        private static int RandomRuinDelayTicks()
+        {
+            return Rand.RangeInclusive(KenosesConstants.RuinDelayMinTicks, KenosesConstants.RuinDelayMaxTicks);
+        }
+
+        /// <summary>Queues a delayed ancient urban ruin spawn for a newly founded city/province.</summary>
+        public void QueueRuinSpawn(Settlement settlement, SettlementTier tier)
+        {
+            if (settlement == null || (tier != SettlementTier.City && tier != SettlementTier.Province))
+            {
+                return;
+            }
+            if (pendingRuins == null)
+            {
+                pendingRuins = new List<KenosesPendingRuin>();
+            }
+            pendingRuins.Add(new KenosesPendingRuin
+            {
+                settlementId = settlement.ID,
+                tier = tier,
+                ticksLeft = RandomRuinDelayTicks()
+            });
+        }
+
+        private void ProcessPendingRuins()
+        {
+            if (pendingRuins == null || pendingRuins.Count == 0)
+            {
+                return;
+            }
+            List<WorldObject> all = Find.WorldObjects.AllWorldObjects;
+            for (int i = pendingRuins.Count - 1; i >= 0; i--)
+            {
+                KenosesPendingRuin pending = pendingRuins[i];
+                if (pending == null)
+                {
+                    pendingRuins.RemoveAt(i);
+                    continue;
+                }
+                pending.ticksLeft -= KenosesConstants.ExpansionTickInterval;
+                if (pending.ticksLeft > 0)
+                {
+                    continue;
+                }
+                pendingRuins.RemoveAt(i);
+                Settlement settlement = null;
+                for (int j = 0; j < all.Count; j++)
+                {
+                    Settlement s = all[j] as Settlement;
+                    if (s != null && s.ID == pending.settlementId)
+                    {
+                        settlement = s;
+                        break;
+                    }
+                }
+                if (settlement == null || settlement.Faction != KenosesWorldUtility.KenosesFaction)
+                {
+                    continue;
+                }
+                try
+                {
+                    KenosesWorldUtility.TrySpawnRuinsAround(settlement, pending.tier);
+                }
+                catch (Exception ex)
+                {
+                    Log.WarningOnce("[Kenoses] Delayed ruin spawn failed: " + ex.Message, 0x4B4E5255);
+                }
+            }
+        }
+
+        private void ArmExpansionTimersIfNeeded(int now)
+        {
+            if (expansionTimersArmed || now <= 0 || Current.ProgramState != ProgramState.Playing)
+            {
+                return;
+            }
+            expansionTimersArmed = true;
+            nextExpansionTick = now;
+            nextCapitalTick = now + KenosesConstants.CapitalIntervalTicks;
+            nextCityTick.Clear();
+            nextProvinceTick.Clear();
+            nextOutpostTick.Clear();
+            if (!roomsExpansionStarted)
+            {
+                // 4-6 in-game hours after the real game start (not after world generation tick 0).
+                roomsExpansionStartTick = now + Rand.RangeInclusive(
+                    KenosesConstants.RoomsExpansionDelayMinTicks,
+                    KenosesConstants.RoomsExpansionDelayMaxTicks);
+            }
         }
 
         public override void WorldComponentTick()
@@ -151,6 +315,13 @@ namespace Kenoses
                     return;
                 }
                 int now = GenTicks.TicksAbs;
+                ArmExpansionTimersIfNeeded(now);
+                if (!expansionTimersArmed)
+                {
+                    // Never expand before the real game has started (worldgen / loading).
+                    return;
+                }
+                KenosesWorldUtility.EnsureHostileToPlayer(KenosesWorldUtility.KenosesFaction);
                 if (pendingRaids.Count > 0)
                 {
                     ProcessPendingRaids(now);
@@ -163,7 +334,7 @@ namespace Kenoses
                 {
                     return;
                 }
-                nextExpansionTick = now + 250;
+                nextExpansionTick = now + KenosesConstants.ExpansionTickInterval;
                 Faction faction = KenosesWorldUtility.KenosesFaction;
                 if (faction == null)
                 {
@@ -201,6 +372,42 @@ namespace Kenoses
             pendingRaids.Add(new KenosesPendingRaid { parms = parms, plan = plan });
         }
 
+        public void EnqueueBarrageRaid(IncidentParms parms, KenosesRaidPlan plan, int triggerTick)
+        {
+            if (parms == null || plan == null)
+            {
+                return;
+            }
+            plan.barrageStarted = true;
+            for (int i = 0; i < pendingRaids.Count; i++)
+            {
+                if (pendingRaids[i] != null && pendingRaids[i].parms == parms)
+                {
+                    pendingRaids[i].plan = plan;
+                    pendingRaids[i].mode = 1;
+                    pendingRaids[i].triggerTick = triggerTick;
+                    return;
+                }
+            }
+            pendingRaids.Add(new KenosesPendingRaid { parms = parms, plan = plan, mode = 1, triggerTick = triggerTick });
+        }
+
+        public bool HasPendingStrikeFor(Map map)
+        {
+            if (map == null)
+            {
+                return false;
+            }
+            for (int i = 0; i < pendingStrikes.Count; i++)
+            {
+                if (pendingStrikes[i] != null && pendingStrikes[i].map == map && pendingStrikes[i].shellsLeft > 0)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private void ProcessPendingRaids(int now)
         {
             if (pendingRaids.Count == 0)
@@ -220,7 +427,15 @@ namespace Kenoses
                     pendingRaids.RemoveAt(i);
                     continue;
                 }
-                if (!KenosesRaids.IsNight(map))
+                if (pending.mode == 1)
+                {
+                    // Barrage-first raid: wait for the trigger tick and for every queued shell to land.
+                    if (now < pending.triggerTick || HasPendingStrikeFor(map))
+                    {
+                        continue;
+                    }
+                }
+                else if (!KenosesRaids.IsNight(map))
                 {
                     continue;
                 }
@@ -228,6 +443,12 @@ namespace Kenoses
                 KenosesRaidPlan plan = pending.ToPlan();
                 plan.parms = pending.parms;
                 IncidentParms parms = pending.parms;
+                if (pending.mode == 1)
+                {
+                    // The bombardment is over: launch the ground assault phase (no second barrage).
+                    plan.assaultPhase = true;
+                    plan.strikeDone = true;
+                }
                 // Restore a preset arrival mode (quest/incident) stashed when the raid was deferred.
                 if (parms.raidArrivalMode == null && plan.deferredArrivalMode != null)
                 {
@@ -245,7 +466,7 @@ namespace Kenoses
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("[Kenoses] Deferred night raid execution failed: " + ex);
+                    Log.Error("[Kenoses] Deferred raid execution failed: " + ex);
                 }
             }
         }
@@ -254,17 +475,30 @@ namespace Kenoses
 
         public void ScheduleBarrage(Map map, int shells, float radius, int damage, int initialDelayTicks)
         {
+            ScheduleBarrageTimed(map, shells, radius, damage, initialDelayTicks, 60);
+        }
+
+        /// <summary>
+        /// Schedules a fixed-interval barrage and returns the absolute tick when the last shell lands.
+        /// </summary>
+        public int ScheduleBarrageTimed(Map map, int shells, float radius, int damage, int initialDelayTicks, int intervalTicks)
+        {
+            int now = GenTicks.TicksAbs;
             if (map == null || shells <= 0)
             {
-                return;
+                return now;
             }
+            intervalTicks = Mathf.Max(5, intervalTicks);
+            int delay = Mathf.Max(1, initialDelayTicks);
             PendingStrike s = new PendingStrike();
             s.map = map;
             s.shellsLeft = shells;
             s.radius = radius;
             s.damage = damage;
-            s.nextTick = GenTicks.TicksAbs + Mathf.Max(1, initialDelayTicks);
+            s.intervalTicks = intervalTicks;
+            s.nextTick = now + delay;
             pendingStrikes.Add(s);
+            return now + delay + (shells - 1) * intervalTicks;
         }
 
         private void ProcessStrikes(int now)
@@ -288,7 +522,7 @@ namespace Kenoses
                 }
                 GenExplosion.DoExplosion(cell, s.map, s.radius, DamageDefOf.Bomb, null, s.damage, 0.5f, doVisualEffects: true);
                 s.shellsLeft--;
-                s.nextTick = now + Rand.Range(35, 95);
+                s.nextTick = now + Mathf.Max(5, s.intervalTicks);
                 if (s.shellsLeft <= 0)
                 {
                     pendingStrikes.RemoveAt(i);
@@ -405,6 +639,50 @@ namespace Kenoses
             return v;
         }
 
+        private static bool HasKenosesSettlementOnLayer(Faction faction, PlanetLayer layer)
+        {
+            if (faction == null || layer == null || Find.WorldObjects == null)
+            {
+                return false;
+            }
+            List<WorldObject> onLayer = Find.WorldObjects.AllSettlementsOnLayer(layer);
+            for (int i = 0; i < onLayer.Count; i++)
+            {
+                Settlement s = onLayer[i] as Settlement;
+                if (s != null && s.Faction == faction)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Rooms (Yellow Rooms) expansion starts 4-6 in-game hours after the game begins (the timer is
+        /// armed on the first playing tick from the real game clock). When it elapses the first Rooms colony is seeded (1 capital and
+        /// 2-4 cities); afterwards the normal expansion loop may found more capitals there.
+        /// </summary>
+        private void ProcessRoomsExpansion(Faction faction, int now)
+        {
+            if (roomsExpansionStarted || now < roomsExpansionStartTick)
+            {
+                return;
+            }
+            PlanetLayer roomsLayer = KenosesWorldUtility.GetRoomsLayer();
+            if (roomsLayer == null)
+            {
+                return;
+            }
+            roomsExpansionStarted = true;
+            if (HasKenosesSettlementOnLayer(faction, roomsLayer))
+            {
+                // Already populated (e.g. via the debug menu or carried over from an older save): keep it.
+                return;
+            }
+            KenosesWorldUtility.PopulateInitialWorld(faction, roomsLayer);
+            Log.Message("[Kenoses] Rooms expansion started: seeded the Yellow Rooms layer.");
+        }
+
         private void ProcessExpansion(Faction faction, int now)
         {
             capitalsBuf.Clear();
@@ -412,6 +690,10 @@ namespace Kenoses
             cityCountBuf.Clear();
             provinceCountBuf.Clear();
             outpostCountBuf.Clear();
+
+            // Rooms layer colonisation begins 4-6 hours after game start.
+            ProcessRoomsExpansion(faction, now);
+            ProcessPendingRuins();
 
             List<WorldObject> all = Find.WorldObjects.AllWorldObjects;
             for (int i = 0; i < all.Count; i++)
@@ -463,6 +745,7 @@ namespace Kenoses
                     PlanetLayer targetLayer = Find.WorldGrid.Surface;
                     PlanetLayer roomsLayer = KenosesWorldUtility.GetRoomsLayer();
                     if (roomsLayer != null
+                        && roomsExpansionStarted
                         && KenosesWorldUtility.CountSettlementsOnLayer(capitalsBuf, roomsLayer) < KenosesConstants.MaxRoomsCapitals
                         && Rand.Chance(KenosesConstants.RoomsCapitalChance))
                     {
@@ -492,7 +775,7 @@ namespace Kenoses
                     int timer;
                     if (!nextCityTick.TryGetValue(capitalId, out timer))
                     {
-                        timer = now + KenosesConstants.TicksPerHour;
+                        timer = now + RandomExpansionDelayTicks();
                         nextCityTick[capitalId] = timer;
                     }
                     if (now >= timer)
@@ -503,7 +786,7 @@ namespace Kenoses
                             citiesBuf.Add(city);
                             cityCountBuf[capitalId] = cities + 1;
                         }
-                        nextCityTick[capitalId] = now + KenosesConstants.TicksPerHour;
+                        nextCityTick[capitalId] = now + RandomExpansionDelayTicks();
                     }
                 }
                 else
@@ -517,7 +800,7 @@ namespace Kenoses
                     int timer;
                     if (!nextProvinceTick.TryGetValue(capitalId, out timer))
                     {
-                        timer = now + KenosesConstants.TicksPerHour;
+                        timer = now + RandomProvinceDelayTicks();
                         nextProvinceTick[capitalId] = timer;
                     }
                     if (now >= timer)
@@ -527,7 +810,7 @@ namespace Kenoses
                         {
                             provinceCountBuf[capitalId] = provinces + 1;
                         }
-                        nextProvinceTick[capitalId] = now + KenosesConstants.TicksPerHour;
+                        nextProvinceTick[capitalId] = now + RandomProvinceDelayTicks();
                     }
                 }
                 else
@@ -536,7 +819,7 @@ namespace Kenoses
                 }
             }
 
-            // Outposts around each city: up to 25 total, 5 per hour.
+            // Outposts around each city: up to 25 total; the first in 3-9 hours, then one per 2-6 hours.
             for (int i = 0; i < citiesBuf.Count; i++)
             {
                 Settlement city = citiesBuf[i];
@@ -554,18 +837,17 @@ namespace Kenoses
                 int timer;
                 if (!nextOutpostTick.TryGetValue(cityId, out timer))
                 {
-                    timer = now + KenosesConstants.TicksPerHour;
+                    timer = now + RandomOutpostDelayTicks(outposts == 0);
                     nextOutpostTick[cityId] = timer;
                 }
                 if (now >= timer)
                 {
-                    int toPlace = Mathf.Min(KenosesConstants.OutpostsPerHourPerCity, KenosesConstants.MaxOutpostsPerCity - outposts);
-                    int placed = KenosesWorldUtility.PlaceOutpostsAround(city, faction, toPlace);
+                    int placed = KenosesWorldUtility.PlaceOutpostsAround(city, faction, 1);
                     if (placed > 0)
                     {
                         outpostCountBuf[cityId] = outposts + placed;
                     }
-                    nextOutpostTick[cityId] = now + KenosesConstants.TicksPerHour;
+                    nextOutpostTick[cityId] = now + RandomOutpostDelayTicks(false);
                     if (outposts + placed >= KenosesConstants.MaxOutpostsPerCity)
                     {
                         nextOutpostTick.Remove(cityId);
@@ -630,6 +912,8 @@ namespace Kenoses
 
         public int DebugNextCapitalTick { get { return nextCapitalTick; } }
         public int DebugNextExpansionTick { get { return nextExpansionTick; } }
+        public int DebugRoomsExpansionStartTick { get { return roomsExpansionStartTick; } }
+        public bool DebugRoomsExpansionStarted { get { return roomsExpansionStarted; } }
         public bool DebugSiloFlag { get { return siloEstablished; } }
         public int DebugPendingStrikeCount { get { return pendingStrikes.Count; } }
         public List<KenosesPendingRaid> DebugPendingRaids { get { return pendingRaids; } }
@@ -844,6 +1128,7 @@ namespace Kenoses
         {
             nextExpansionTick = 0;
             nextCapitalTick = 0;
+            roomsExpansionStartTick = 0;
             Faction faction = KenosesWorldUtility.KenosesFaction;
             if (faction == null || Find.WorldObjects == null)
             {
@@ -876,7 +1161,7 @@ namespace Kenoses
         }
 
         /// <summary>Debug: runs a full expansion step immediately (new capital if includeCapital, plus one city and
-        /// one province per capital, five outposts per city) without waiting for timers.</summary>
+        /// one province per capital, one outpost per city) without waiting for timers.</summary>
         public void DebugRunExpansionTick(bool includeCapital)
         {
             Faction faction = KenosesWorldUtility.KenosesFaction;
@@ -934,6 +1219,12 @@ namespace Kenoses
             KenosesRaidPlan plan = pending.ToPlan();
             plan.parms = pending.parms;
             plan.wantsNight = false;
+            if (pending.mode == 1)
+            {
+                plan.assaultPhase = true;
+                plan.strikeDone = true;
+                plan.barrageStarted = true;
+            }
             IncidentParms parms = pending.parms;
             if (parms.raidArrivalMode == null && plan.deferredArrivalMode != null)
             {
