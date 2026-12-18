@@ -253,4 +253,5 @@
   <KN_MultGrade_Warhammer>Вархаммер</KN_MultGrade_Warhammer>
   <KN_BarrageWarningLabel>Приближается артиллерийский обстрел!</KN_BarrageWarningLabel>
   <KN_BarrageWarningText>Кенозисы засекли колонию. Снаряды уже в пути — наземное наступление начнётся после последнего залпа. Приготовьтесь к удару!</KN_BarrageWarningText>
+  <KN_TestMenu_Raids_LaunchHint>Кнопки запуска закреплены вверху вкладки; карта-цель и очки выбираются ниже.</KN_TestMenu_Raids_LaunchHint>
 </LanguageData>

@@ -253,4 +253,5 @@
   <KN_MultGrade_Warhammer>Warhammer</KN_MultGrade_Warhammer>
   <KN_BarrageWarningLabel>Artillery barrage incoming!</KN_BarrageWarningLabel>
   <KN_BarrageWarningText>Kenoses spotters have marked your colony. Shells are already inbound — the ground assault will begin after the last salvo lands. Brace for impact!</KN_BarrageWarningText>
+  <KN_TestMenu_Raids_LaunchHint>The launch buttons are pinned at the top of this tab; target map and points are selected below.</KN_TestMenu_Raids_LaunchHint>
 </LanguageData>

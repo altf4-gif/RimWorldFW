@@ -90,6 +90,7 @@ namespace Kenoses
     {
         private const float TabBarHeight = 42f;
         private const float FooterHeight = 28f;
+        private const float RaidBarHeight = 70f;
         private static readonly string[] TabKeys =
         {
             "KN_TestMenu_TabTeleport",
@@ -158,6 +159,12 @@ namespace Kenoses
                 Rect contentRect = new Rect(0f, TabBarHeight + 4f, inRect.width, inRect.height - TabBarHeight - FooterHeight - 10f);
                 Widgets.DrawMenuSection(contentRect);
                 Rect inner = contentRect.ContractedBy(6f);
+                if (tabIndex == 1)
+                {
+                    Rect bar = new Rect(inner.x, inner.y, inner.width, RaidBarHeight);
+                    DrawRaidActionBar(bar);
+                    inner = new Rect(inner.x, inner.y + RaidBarHeight, inner.width, inner.height - RaidBarHeight);
+                }
                 float viewHeight = EstimateContentHeight(inner.width);
                 Rect viewRect = new Rect(0f, 0f, inner.width - 20f, Mathf.Max(inner.height - 4f, viewHeight));
                 Widgets.BeginScrollView(inner, ref scroll, viewRect);
@@ -222,7 +229,18 @@ namespace Kenoses
                 case 1:
                 {
                     KenosesWorldComp comp = Find.World != null ? Find.World.GetComponent<KenosesWorldComp>() : null;
-                    return 820f + (comp != null ? comp.DebugPendingRaids.Count * 30f : 0f);
+                    // Must cover the whole raids tab: base picker, modifiers, multiplier block,
+                    // preview, target/points controls and the launch buttons at the bottom.
+                    int baseRows = (BaseChoiceIds.Length + 1) / 2;
+                    int modRows = (ModifierChoiceIds.Length + 1) / 2;
+                    float height = 120f
+                        + baseRows * 32f
+                        + modRows * 32f + 36f
+                        + (KenosesMultipliers.Count + 1) * 32f + 70f
+                        + 260f
+                        + 300f
+                        + 170f;
+                    return height + (comp != null ? comp.DebugPendingRaids.Count * 30f : 0f);
                 }
                 case 2: return 560f + objects * 30f;
                 case 3: return 360f;
@@ -892,55 +910,101 @@ namespace Kenoses
             list.CheckboxLabeled("KN_TestMenu_Raids_NightDefer".Translate().ToString(), ref allowNightDeferral);
             list.GetRect(6f);
 
-            DrawButtonRow(list, new[]
+            list.Label("KN_TestMenu_Raids_LaunchHint".Translate().ToString());
+            list.GetRect(8f);
+            DrawPendingRaidsSection(list, comp);
+        }
+
+        private void ExecuteRaidLaunch(int mode)
+        {
+            Map map = ResolveRaidMap();
+            if (map == null)
             {
-                "KN_TestMenu_Raids_Launch".Translate().ToString(),
-                "KN_TestMenu_Raids_Random".Translate().ToString()
-            }, i =>
+                SetStatus("KN_TestMenu_NoMapOpen".Translate().ToString());
+                return;
+            }
+            string err;
+            bool deferred;
+            if (mode == 0)
             {
-                Map map = ResolveRaidMap();
-                if (map == null)
+                List<int> bases = new List<int>(selectedBases);
+                bases.Sort();
+                if (bases.Count == 0)
                 {
-                    SetStatus("KN_TestMenu_NoMapOpen".Translate().ToString());
-                    return;
+                    bases.Add(KenosesConstants.BaseLineAssault);
                 }
-                string err;
-                bool deferred;
-                if (i == 0)
+                KenosesRaidPlan preview = KenosesRaids.BuildForcedPlan(bases, selectedMods, new List<int>(multiplierChoices), raidPoints, allowNightDeferral);
+                bool ok = KenosesRaids.TryLaunchDebugRaid(map, bases, selectedMods, new List<int>(multiplierChoices), raidPoints, forceIneligible, allowNightDeferral, out err, out deferred);
+                if (!ok)
                 {
-                    bool ok = KenosesRaids.TryLaunchDebugRaid(map, previewBases, selectedMods, new List<int>(multiplierChoices), raidPoints, forceIneligible, allowNightDeferral, out err, out deferred);
-                    if (!ok)
-                    {
-                        SetStatus(TranslateError(err));
-                    }
-                    else if (deferred)
-                    {
-                        SetStatus("KN_TestMenu_Raids_Deferred".Translate(preview.ToString()).ToString());
-                    }
-                    else
-                    {
-                        SetStatus("KN_TestMenu_Raids_Launched".Translate((preview + ", target=" + MapLabel(map)).ToString()).ToString());
-                    }
+                    SetStatus(TranslateError(err));
+                }
+                else if (deferred)
+                {
+                    SetStatus("KN_TestMenu_Raids_Deferred".Translate(preview.ToString()).ToString());
                 }
                 else
                 {
-                    bool ok = KenosesRaids.TryLaunchRandomRaid(map, raidPoints, out err, out deferred);
-                    if (!ok)
-                    {
-                        SetStatus("KN_TestMenu_Raids_RandomError".Translate(TranslateError(err)).ToString());
-                    }
-                    else if (deferred)
-                    {
-                        SetStatus("KN_TestMenu_Raids_RandomDeferred".Translate(raidPoints.ToString("0")).ToString());
-                    }
-                    else
-                    {
-                        SetStatus("KN_TestMenu_Raids_RandomLaunched".Translate(raidPoints.ToString("0")).ToString());
-                    }
+                    SetStatus("KN_TestMenu_Raids_Launched".Translate((preview + ", target=" + MapLabel(map)).ToString()).ToString());
                 }
-            }, null, 36f);
-            list.GetRect(8f);
-            DrawPendingRaidsSection(list, comp);
+            }
+            else
+            {
+                bool ok = KenosesRaids.TryLaunchRandomRaid(map, raidPoints, out err, out deferred);
+                if (!ok)
+                {
+                    SetStatus("KN_TestMenu_Raids_RandomError".Translate(TranslateError(err)).ToString());
+                }
+                else if (deferred)
+                {
+                    SetStatus("KN_TestMenu_Raids_RandomDeferred".Translate(raidPoints.ToString("0")).ToString());
+                }
+                else
+                {
+                    SetStatus("KN_TestMenu_Raids_RandomLaunched".Translate(raidPoints.ToString("0")).ToString());
+                }
+            }
+        }
+
+        /// <summary>
+        /// Pinned bar above the scroll view: plan summary and the launch buttons are always visible
+        /// without scrolling through the base/modifier/multiplier lists.
+        /// </summary>
+        private void DrawRaidActionBar(Rect rect)
+        {
+            try
+            {
+                Widgets.DrawBoxSolid(rect, new Color(0.14f, 0.14f, 0.14f, 0.9f));
+                Listing_Standard bar = new Listing_Standard();
+                Rect content = rect.ContractedBy(4f);
+                content.width -= 20f;
+                bar.Begin(content);
+                bar.ColumnWidth = content.width;
+                List<int> bases = new List<int>(selectedBases);
+                bases.Sort();
+                KenosesRaidPlan preview = KenosesRaids.BuildForcedPlan(bases, selectedMods, new List<int>(multiplierChoices), raidPoints, allowNightDeferral);
+                string baseNames = string.Join(", ", bases.ConvertAll(b => ("KN_TestMenu_Raids_Base_" + b).Translate().ToString()).ToArray());
+                string modsList = preview.modifiers.Count > 0
+                    ? string.Join(", ", preview.modifiers.ConvertAll(m => m.ToString()).ToArray())
+                    : "-";
+                string summary = "KN_TestMenu_Raids_Preview".Translate(
+                    baseNames,
+                    preview.pointsFactor.ToString("0.00"),
+                    (preview.originalPoints * preview.pointsFactor).ToString("0"),
+                    modsList).ToString();
+                Text.Font = GameFont.Small;
+                bar.Label(summary);
+                DrawButtonRow(bar, new[]
+                {
+                    "KN_TestMenu_Raids_Launch".Translate().ToString(),
+                    "KN_TestMenu_Raids_Random".Translate().ToString()
+                }, ExecuteRaidLaunch, null, 34f);
+                bar.End();
+            }
+            catch (Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] Raid action bar failed: " + ex.Message, 0x4B4E4142);
+            }
         }
 
         private void DrawPendingRaidsSection(Listing_Standard list, KenosesWorldComp comp)
