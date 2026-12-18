@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!--
+    Фракционные планы Custom Base Framework для столицы и городов Кенозисов:
+    клонируем CBF_Plan_Metropolis и CBF_Plan_City, переписываем defName/лейбл,
+    оставляем план только этой фракции (factionTags, forAllFactions=false, share=0).
+    Класс PatchOperationClonePlan — в Kenoses.dll.
+  -->
+  <Operation Class="Kenoses.PatchOperationClonePlan">
+    <xpath>/Defs/CustomBaseFramework.SettlementPlanDef[defName="CBF_Plan_Metropolis"]</xpath>
+    <newDefName>Kenoses_Plan_Capital</newDefName>
+    <newLabel>kenoses capital plan</newLabel>
+    <factionTag>Faction_Kenoses</factionTag>
+  </Operation>
+
+  <Operation Class="Kenoses.PatchOperationClonePlan">
+    <xpath>/Defs/CustomBaseFramework.SettlementPlanDef[defName="CBF_Plan_City"]</xpath>
+    <newDefName>Kenoses_Plan_City</newDefName>
+    <newLabel>kenoses city plan</newLabel>
+    <factionTag>Faction_Kenoses</factionTag>
+  </Operation>
+
+  <!--
+    Регистрируем шаг генерации мира Kenoses_ExpansionSeed (order 550):
+    на Surface — сразу после Factions (500), до Roads (600).
+    Rooms (YellowRooms) — опциональный мод: если его слой YellowRooms загружен,
+    KenosesBootstrap добавляет тот же шаг в YellowRooms.worldGenSteps в рантайме
+    (после YellowRooms_Factions), чтобы Кенозисы основали колонию в Rooms.
+  -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/PlanetLayerDef[defName="Surface"]/worldGenSteps</xpath>
+    <value>
+      <li>Kenoses_ExpansionSeed</li>
+    </value>
+  </Operation>
+
+</Patch>

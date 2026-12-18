@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- NamerFactionKenoses: 5 шаблонов имени, 12 прилагательных, 11 групп, 10 существительных в родительном падеже -->
+  <NamerFactionKenoses.rulePack.rulesStrings.0>r_name(p=5)->[KN_adj] [KN_group]</NamerFactionKenoses.rulePack.rulesStrings.0>
+  <NamerFactionKenoses.rulePack.rulesStrings.1>r_name(p=3)->[KN_adj] [KN_group]</NamerFactionKenoses.rulePack.rulesStrings.1>
+  <NamerFactionKenoses.rulePack.rulesStrings.2>r_name(p=3)->[KN_group] [KN_noun_gen]</NamerFactionKenoses.rulePack.rulesStrings.2>
+  <NamerFactionKenoses.rulePack.rulesStrings.3>r_name(p=2)->[KN_group] [KN_noun_gen]</NamerFactionKenoses.rulePack.rulesStrings.3>
+  <NamerFactionKenoses.rulePack.rulesStrings.4>r_name(p=2)->[KN_adj] [KN_group]</NamerFactionKenoses.rulePack.rulesStrings.4>
+  <NamerFactionKenoses.rulePack.rulesStrings.5>KN_adj->Единый</NamerFactionKenoses.rulePack.rulesStrings.5>
+  <NamerFactionKenoses.rulePack.rulesStrings.6>KN_adj->Неделимый</NamerFactionKenoses.rulePack.rulesStrings.6>
+  <NamerFactionKenoses.rulePack.rulesStrings.7>KN_adj->Железный</NamerFactionKenoses.rulePack.rulesStrings.7>
+  <NamerFactionKenoses.rulePack.rulesStrings.8>KN_adj->Тихий</NamerFactionKenoses.rulePack.rulesStrings.8>
+  <NamerFactionKenoses.rulePack.rulesStrings.9>KN_adj->Внутренний</NamerFactionKenoses.rulePack.rulesStrings.9>
+  <NamerFactionKenoses.rulePack.rulesStrings.10>KN_adj->Общий</NamerFactionKenoses.rulePack.rulesStrings.10>
+  <NamerFactionKenoses.rulePack.rulesStrings.11>KN_adj->Священный</NamerFactionKenoses.rulePack.rulesStrings.11>
+  <NamerFactionKenoses.rulePack.rulesStrings.12>KN_adj->Вечный</NamerFactionKenoses.rulePack.rulesStrings.12>
+  <NamerFactionKenoses.rulePack.rulesStrings.13>KN_adj->Собранный</NamerFactionKenoses.rulePack.rulesStrings.13>
+  <NamerFactionKenoses.rulePack.rulesStrings.14>KN_adj->Послушный</NamerFactionKenoses.rulePack.rulesStrings.14>
+  <NamerFactionKenoses.rulePack.rulesStrings.15>KN_adj->Аскетический</NamerFactionKenoses.rulePack.rulesStrings.15>
+  <NamerFactionKenoses.rulePack.rulesStrings.16>KN_adj->Нерушимый</NamerFactionKenoses.rulePack.rulesStrings.16>
+  <NamerFactionKenoses.rulePack.rulesStrings.17>KN_group->Хор</NamerFactionKenoses.rulePack.rulesStrings.17>
+  <NamerFactionKenoses.rulePack.rulesStrings.18>KN_group->Легион</NamerFactionKenoses.rulePack.rulesStrings.18>
+  <NamerFactionKenoses.rulePack.rulesStrings.19>KN_group->Орден</NamerFactionKenoses.rulePack.rulesStrings.19>
+  <NamerFactionKenoses.rulePack.rulesStrings.20>KN_group->Собор</NamerFactionKenoses.rulePack.rulesStrings.20>
+  <NamerFactionKenoses.rulePack.rulesStrings.21>KN_group->Завет</NamerFactionKenoses.rulePack.rulesStrings.21>
+  <NamerFactionKenoses.rulePack.rulesStrings.22>KN_group->Союз</NamerFactionKenoses.rulePack.rulesStrings.22>
+  <NamerFactionKenoses.rulePack.rulesStrings.23>KN_group->Круг</NamerFactionKenoses.rulePack.rulesStrings.23>
+  <NamerFactionKenoses.rulePack.rulesStrings.24>KN_group->Строй</NamerFactionKenoses.rulePack.rulesStrings.24>
+  <NamerFactionKenoses.rulePack.rulesStrings.25>KN_group->Синклит</NamerFactionKenoses.rulePack.rulesStrings.25>
+  <NamerFactionKenoses.rulePack.rulesStrings.26>KN_group->Щит</NamerFactionKenoses.rulePack.rulesStrings.26>
+  <NamerFactionKenoses.rulePack.rulesStrings.27>KN_group->Клинок</NamerFactionKenoses.rulePack.rulesStrings.27>
+  <NamerFactionKenoses.rulePack.rulesStrings.28>KN_noun_gen->Голоса</NamerFactionKenoses.rulePack.rulesStrings.28>
+  <NamerFactionKenoses.rulePack.rulesStrings.29>KN_noun_gen->Кенозиса</NamerFactionKenoses.rulePack.rulesStrings.29>
+  <NamerFactionKenoses.rulePack.rulesStrings.30>KN_noun_gen->Многих</NamerFactionKenoses.rulePack.rulesStrings.30>
+  <NamerFactionKenoses.rulePack.rulesStrings.31>KN_noun_gen->Единого</NamerFactionKenoses.rulePack.rulesStrings.31>
+  <NamerFactionKenoses.rulePack.rulesStrings.32>KN_noun_gen->Целого</NamerFactionKenoses.rulePack.rulesStrings.32>
+  <NamerFactionKenoses.rulePack.rulesStrings.33>KN_noun_gen->Духа</NamerFactionKenoses.rulePack.rulesStrings.33>
+  <NamerFactionKenoses.rulePack.rulesStrings.34>KN_noun_gen->Замысла</NamerFactionKenoses.rulePack.rulesStrings.34>
+  <NamerFactionKenoses.rulePack.rulesStrings.35>KN_noun_gen->Молчания</NamerFactionKenoses.rulePack.rulesStrings.35>
+  <NamerFactionKenoses.rulePack.rulesStrings.36>KN_noun_gen->Стада</NamerFactionKenoses.rulePack.rulesStrings.36>
+  <NamerFactionKenoses.rulePack.rulesStrings.37>KN_noun_gen->Воли</NamerFactionKenoses.rulePack.rulesStrings.37>
+
+  <!-- NamerSettlementKenoses: 4 шаблона, 10 мест (родительный), 10 построек, 8 префиксов, 8 секторов -->
+  <NamerSettlementKenoses.rulePack.rulesStrings.0>r_name(p=4)->[KN_settlement] [KN_site_gen]</NamerSettlementKenoses.rulePack.rulesStrings.0>
+  <NamerSettlementKenoses.rulePack.rulesStrings.1>r_name(p=3)->[KN_settlement] [KN_sector]</NamerSettlementKenoses.rulePack.rulesStrings.1>
+  <NamerSettlementKenoses.rulePack.rulesStrings.2>r_name(p=2)->[KN_settlement] [KN_site_gen]</NamerSettlementKenoses.rulePack.rulesStrings.2>
+  <NamerSettlementKenoses.rulePack.rulesStrings.3>r_name(p=1)->[KN_settlement] [KN_site_gen] [KN_sector]</NamerSettlementKenoses.rulePack.rulesStrings.3>
+  <NamerSettlementKenoses.rulePack.rulesStrings.4>KN_site_gen->Эго</NamerSettlementKenoses.rulePack.rulesStrings.4>
+  <NamerSettlementKenoses.rulePack.rulesStrings.5>KN_site_gen->Голоса</NamerSettlementKenoses.rulePack.rulesStrings.5>
+  <NamerSettlementKenoses.rulePack.rulesStrings.6>KN_site_gen->Хора</NamerSettlementKenoses.rulePack.rulesStrings.6>
+  <NamerSettlementKenoses.rulePack.rulesStrings.7>KN_site_gen->Воли</NamerSettlementKenoses.rulePack.rulesStrings.7>
+  <NamerSettlementKenoses.rulePack.rulesStrings.8>KN_site_gen->Кенозиса</NamerSettlementKenoses.rulePack.rulesStrings.8>
+  <NamerSettlementKenoses.rulePack.rulesStrings.9>KN_site_gen->Многих</NamerSettlementKenoses.rulePack.rulesStrings.9>
+  <NamerSettlementKenoses.rulePack.rulesStrings.10>KN_site_gen->Молчания</NamerSettlementKenoses.rulePack.rulesStrings.10>
+  <NamerSettlementKenoses.rulePack.rulesStrings.11>KN_site_gen->Единого</NamerSettlementKenoses.rulePack.rulesStrings.11>
+  <NamerSettlementKenoses.rulePack.rulesStrings.12>KN_site_gen->Восхождения</NamerSettlementKenoses.rulePack.rulesStrings.12>
+  <NamerSettlementKenoses.rulePack.rulesStrings.13>KN_site_gen->Сбора</NamerSettlementKenoses.rulePack.rulesStrings.13>
+  <NamerSettlementKenoses.rulePack.rulesStrings.14>KN_settlement->Цитадель</NamerSettlementKenoses.rulePack.rulesStrings.14>
+  <NamerSettlementKenoses.rulePack.rulesStrings.15>KN_settlement->Бастион</NamerSettlementKenoses.rulePack.rulesStrings.15>
+  <NamerSettlementKenoses.rulePack.rulesStrings.16>KN_settlement->Святилище</NamerSettlementKenoses.rulePack.rulesStrings.16>
+  <NamerSettlementKenoses.rulePack.rulesStrings.17>KN_settlement->Редут</NamerSettlementKenoses.rulePack.rulesStrings.17>
+  <NamerSettlementKenoses.rulePack.rulesStrings.18>KN_settlement->Капитул</NamerSettlementKenoses.rulePack.rulesStrings.18>
+  <NamerSettlementKenoses.rulePack.rulesStrings.19>KN_settlement->Монастырь</NamerSettlementKenoses.rulePack.rulesStrings.19>
+  <NamerSettlementKenoses.rulePack.rulesStrings.20>KN_settlement->Кузня</NamerSettlementKenoses.rulePack.rulesStrings.20>
+  <NamerSettlementKenoses.rulePack.rulesStrings.21>KN_settlement->Собрание</NamerSettlementKenoses.rulePack.rulesStrings.21>
+  <NamerSettlementKenoses.rulePack.rulesStrings.22>KN_settlement->Твердыня</NamerSettlementKenoses.rulePack.rulesStrings.22>
+  <NamerSettlementKenoses.rulePack.rulesStrings.23>KN_settlement->Дозор</NamerSettlementKenoses.rulePack.rulesStrings.23>
+  <NamerSettlementKenoses.rulePack.rulesStrings.24>KN_prefix->Старая</NamerSettlementKenoses.rulePack.rulesStrings.24>
+  <NamerSettlementKenoses.rulePack.rulesStrings.25>KN_prefix->Железная</NamerSettlementKenoses.rulePack.rulesStrings.25>
+  <NamerSettlementKenoses.rulePack.rulesStrings.26>KN_prefix->Глубокая</NamerSettlementKenoses.rulePack.rulesStrings.26>
+  <NamerSettlementKenoses.rulePack.rulesStrings.27>KN_prefix->Верхняя</NamerSettlementKenoses.rulePack.rulesStrings.27>
+  <NamerSettlementKenoses.rulePack.rulesStrings.28>KN_prefix->Внешняя</NamerSettlementKenoses.rulePack.rulesStrings.28>
+  <NamerSettlementKenoses.rulePack.rulesStrings.29>KN_prefix->Внутренняя</NamerSettlementKenoses.rulePack.rulesStrings.29>
+  <NamerSettlementKenoses.rulePack.rulesStrings.30>KN_prefix->Первая</NamerSettlementKenoses.rulePack.rulesStrings.30>
+  <NamerSettlementKenoses.rulePack.rulesStrings.31>KN_prefix->Последняя</NamerSettlementKenoses.rulePack.rulesStrings.31>
+  <NamerSettlementKenoses.rulePack.rulesStrings.32>KN_sector->I</NamerSettlementKenoses.rulePack.rulesStrings.32>
+  <NamerSettlementKenoses.rulePack.rulesStrings.33>KN_sector->II</NamerSettlementKenoses.rulePack.rulesStrings.33>
+  <NamerSettlementKenoses.rulePack.rulesStrings.34>KN_sector->III</NamerSettlementKenoses.rulePack.rulesStrings.34>
+  <NamerSettlementKenoses.rulePack.rulesStrings.35>KN_sector->IV</NamerSettlementKenoses.rulePack.rulesStrings.35>
+  <NamerSettlementKenoses.rulePack.rulesStrings.36>KN_sector->V</NamerSettlementKenoses.rulePack.rulesStrings.36>
+  <NamerSettlementKenoses.rulePack.rulesStrings.37>KN_sector->VII</NamerSettlementKenoses.rulePack.rulesStrings.37>
+  <NamerSettlementKenoses.rulePack.rulesStrings.38>KN_sector->IX</NamerSettlementKenoses.rulePack.rulesStrings.38>
+  <NamerSettlementKenoses.rulePack.rulesStrings.39>KN_sector->XII</NamerSettlementKenoses.rulePack.rulesStrings.39>
+
+  <!-- NamerIdeoKenotic: 2 шаблона, 10 прилагательных (ср. род), 12 групп (ср. род) -->
+  <NamerIdeoKenotic.rulePack.rulesStrings.0>r_ideoName(p=12)->[KNT_adj] [KNT_group]</NamerIdeoKenotic.rulePack.rulesStrings.0>
+  <NamerIdeoKenotic.rulePack.rulesStrings.1>r_ideoName(p=6)->[KNT_group] Единой Воли</NamerIdeoKenotic.rulePack.rulesStrings.1>
+  <NamerIdeoKenotic.rulePack.rulesStrings.2>KNT_adj->Единое</NamerIdeoKenotic.rulePack.rulesStrings.2>
+  <NamerIdeoKenotic.rulePack.rulesStrings.3>KNT_adj->Неделимое</NamerIdeoKenotic.rulePack.rulesStrings.3>
+  <NamerIdeoKenotic.rulePack.rulesStrings.4>KNT_adj->Кенотическое</NamerIdeoKenotic.rulePack.rulesStrings.4>
+  <NamerIdeoKenotic.rulePack.rulesStrings.5>KNT_adj->Священное</NamerIdeoKenotic.rulePack.rulesStrings.5>
+  <NamerIdeoKenotic.rulePack.rulesStrings.6>KNT_adj->Тихое</NamerIdeoKenotic.rulePack.rulesStrings.6>
+  <NamerIdeoKenotic.rulePack.rulesStrings.7>KNT_adj->Вечное</NamerIdeoKenotic.rulePack.rulesStrings.7>
+  <NamerIdeoKenotic.rulePack.rulesStrings.8>KNT_adj->Аскетическое</NamerIdeoKenotic.rulePack.rulesStrings.8>
+  <NamerIdeoKenotic.rulePack.rulesStrings.9>KNT_adj->Нерушимое</NamerIdeoKenotic.rulePack.rulesStrings.9>
+  <NamerIdeoKenotic.rulePack.rulesStrings.10>KNT_adj->Собранное</NamerIdeoKenotic.rulePack.rulesStrings.10>
+  <NamerIdeoKenotic.rulePack.rulesStrings.11>KNT_adj->Железное</NamerIdeoKenotic.rulePack.rulesStrings.11>
+  <NamerIdeoKenotic.rulePack.rulesStrings.12>KNT_group->Эго</NamerIdeoKenotic.rulePack.rulesStrings.12>
+  <NamerIdeoKenotic.rulePack.rulesStrings.13>KNT_group->Служение</NamerIdeoKenotic.rulePack.rulesStrings.13>
+  <NamerIdeoKenotic.rulePack.rulesStrings.14>KNT_group->Братство</NamerIdeoKenotic.rulePack.rulesStrings.14>
+  <NamerIdeoKenotic.rulePack.rulesStrings.15>KNT_group->Воинство</NamerIdeoKenotic.rulePack.rulesStrings.15>
+  <NamerIdeoKenotic.rulePack.rulesStrings.16>KNT_group->Согласие</NamerIdeoKenotic.rulePack.rulesStrings.16>
+  <NamerIdeoKenotic.rulePack.rulesStrings.17>KNT_group->Единство</NamerIdeoKenotic.rulePack.rulesStrings.17>
+  <NamerIdeoKenotic.rulePack.rulesStrings.18>KNT_group->Товарищество</NamerIdeoKenotic.rulePack.rulesStrings.18>
+  <NamerIdeoKenotic.rulePack.rulesStrings.19>KNT_group->Содружество</NamerIdeoKenotic.rulePack.rulesStrings.19>
+  <NamerIdeoKenotic.rulePack.rulesStrings.20>KNT_group->Бдение</NamerIdeoKenotic.rulePack.rulesStrings.20>
+  <NamerIdeoKenotic.rulePack.rulesStrings.21>KNT_group->Сплочение</NamerIdeoKenotic.rulePack.rulesStrings.21>
+  <NamerIdeoKenotic.rulePack.rulesStrings.22>KNT_group->Соборчество</NamerIdeoKenotic.rulePack.rulesStrings.22>
+  <NamerIdeoKenotic.rulePack.rulesStrings.23>KNT_group->Причастие</NamerIdeoKenotic.rulePack.rulesStrings.23>
+
+  <!-- LeaderTitleMaker_Kenotic -->
+  <LeaderTitleMaker_Kenotic.rulePack.rulesStrings.0>r_leaderTitle->единый голос</LeaderTitleMaker_Kenotic.rulePack.rulesStrings.0>
+</LanguageData>

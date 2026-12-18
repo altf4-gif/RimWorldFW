@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Суровые «соборные» имена фракции (до 20 символов) -->
+  <RulePackDef>
+    <defName>NamerFactionKenoses</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=5)->[KN_adj] [KN_group]</li>
+        <li>r_name(p=3)->The [KN_adj] [KN_group]</li>
+        <li>r_name(p=3)->[KN_group] of the [KN_noun]</li>
+        <li>r_name(p=2)->[KN_group] of [KN_noun]</li>
+        <li>r_name(p=2)->The [KN_group] of [KN_noun]</li>
+
+        <li>KN_adj->Single</li>
+        <li>KN_adj->Unified</li>
+        <li>KN_adj->Iron</li>
+        <li>KN_adj->Silent</li>
+        <li>KN_adj->Inner</li>
+        <li>KN_adj->Total</li>
+        <li>KN_adj->Sacred</li>
+        <li>KN_adj->Endless</li>
+        <li>KN_adj->Gathered</li>
+        <li>KN_adj->Obedient</li>
+        <li>KN_adj->Ascetic</li>
+        <li>KN_adj->Unbroken</li>
+
+        <li>KN_group->Ego</li>
+        <li>KN_group->Will</li>
+        <li>KN_group->Choir</li>
+        <li>KN_group->Legion</li>
+        <li>KN_group->Communion</li>
+        <li>KN_group->Concord</li>
+        <li>KN_group->Covenant</li>
+        <li>KN_group->Synod</li>
+        <li>KN_group->Order</li>
+        <li>KN_group->Unity</li>
+        <li>KN_group->Host</li>
+
+        <li>KN_noun->Voice</li>
+        <li>KN_noun->Kenosis</li>
+        <li>KN_noun->Many</li>
+        <li>KN_noun->One</li>
+        <li>KN_noun->Whole</li>
+        <li>KN_noun->Spirit</li>
+        <li>KN_noun->Purpose</li>
+        <li>KN_noun->Silence</li>
+        <li>KN_noun->Flock</li>
+        <li>KN_noun->Will</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <!-- Названия цитаделей, скитов и опорных пунктов -->
+  <RulePackDef>
+    <defName>NamerSettlementKenoses</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_name(p=4)->[KN_site] [KN_settlement]</li>
+        <li>r_name(p=3)->[KN_site] [KN_sector]</li>
+        <li>r_name(p=2)->[KN_prefix] [KN_site]</li>
+        <li>r_name(p=1)->[KN_settlement] of [KN_site]</li>
+
+        <li>KN_site->Ego</li>
+        <li>KN_site->Voice</li>
+        <li>KN_site->Choir</li>
+        <li>KN_site->Will</li>
+        <li>KN_site->Kenosis</li>
+        <li>KN_site->Many</li>
+        <li>KN_site->Silence</li>
+        <li>KN_site->One</li>
+        <li>KN_site->Ascension</li>
+        <li>KN_site->Gathering</li>
+
+        <li>KN_settlement->Citadel</li>
+        <li>KN_settlement->Bastion</li>
+        <li>KN_settlement->Sanctum</li>
+        <li>KN_settlement->Redoubt</li>
+        <li>KN_settlement->Chapter</li>
+        <li>KN_settlement->Cloister</li>
+        <li>KN_settlement->Forge</li>
+        <li>KN_settlement->Assembly</li>
+        <li>KN_settlement->Hold</li>
+        <li>KN_settlement->Watch</li>
+
+        <li>KN_prefix->Old</li>
+        <li>KN_prefix->Iron</li>
+        <li>KN_prefix->Deep</li>
+        <li>KN_prefix->High</li>
+        <li>KN_prefix->Outer</li>
+        <li>KN_prefix->Inner</li>
+        <li>KN_prefix->First</li>
+        <li>KN_prefix->Last</li>
+
+        <li>KN_sector->I</li>
+        <li>KN_sector->II</li>
+        <li>KN_sector->III</li>
+        <li>KN_sector->IV</li>
+        <li>KN_sector->V</li>
+        <li>KN_sector->VII</li>
+        <li>KN_sector->IX</li>
+        <li>KN_sector->XII</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <!--
+    Имена идеологии Кенозисов. Включает ванильный NamerIdeoGlobal
+    (из Ideology) и добавляет собственные варианты вроде «The Silent Choir»
+    или «Order of the One Will».
+  -->
+  <RulePackDef MayRequire="Ludeon.RimWorld.Ideology">
+    <defName>NamerIdeoKenotic</defName>
+    <include>
+      <li>NamerIdeoGlobal</li>
+    </include>
+    <rulePack>
+      <rulesStrings>
+        <li>r_ideoName(p=12)->The [KNT_adj] [KNT_group]</li>
+        <li>r_ideoName(p=6)->[KNT_group] of the One Will</li>
+
+        <li>KNT_adj->Single</li>
+        <li>KNT_adj->Undivided</li>
+        <li>KNT_adj->Kenotic</li>
+        <li>KNT_adj->Sacred</li>
+        <li>KNT_adj->Silent</li>
+        <li>KNT_adj->Eternal</li>
+        <li>KNT_adj->Ascetic</li>
+        <li>KNT_adj->Unbroken</li>
+        <li>KNT_adj->Gathered</li>
+        <li>KNT_adj->Iron</li>
+
+        <li>KNT_group->Ego</li>
+        <li>KNT_group->Will</li>
+        <li>KNT_group->Choir</li>
+        <li>KNT_group->Brotherhood</li>
+        <li>KNT_group->Communion</li>
+        <li>KNT_group->Concord</li>
+        <li>KNT_group->Covenant</li>
+        <li>KNT_group->Order</li>
+        <li>KNT_group->Unity</li>
+        <li>KNT_group->Host</li>
+        <li>KNT_group->Assembly</li>
+        <li>KNT_group->Fellowship</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <!-- Титул лидера: ровно «the Voice» (RU-локализация — «единый голос») -->
+  <RulePackDef MayRequire="Ludeon.RimWorld.Ideology">
+    <defName>LeaderTitleMaker_Kenotic</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>r_leaderTitle->the Voice</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+</Defs>

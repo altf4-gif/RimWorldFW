@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <KN_Conscript.label>призывник кенозисов</KN_Conscript.label>
+  <KN_Conscript.labelPlural>призывники кенозисов</KN_Conscript.labelPlural>
+
+  <KN_Legionary.label>легионер кенозисов</KN_Legionary.label>
+  <KN_Legionary.labelPlural>легионеры кенозисов</KN_Legionary.labelPlural>
+
+  <KN_Heavy.label>пулемётчик кенозисов</KN_Heavy.label>
+  <KN_Heavy.labelPlural>пулемётчики кенозисов</KN_Heavy.labelPlural>
+
+  <KN_Flamethrower.label>огнемётчик кенозисов</KN_Flamethrower.label>
+  <KN_Flamethrower.labelPlural>огнемётчики кенозисов</KN_Flamethrower.labelPlural>
+
+  <KN_Rocket.label>ракетчик кенозисов</KN_Rocket.label>
+  <KN_Rocket.labelPlural>ракетчики кенозисов</KN_Rocket.labelPlural>
+
+  <KN_Grenadier.label>гранатомётчик кенозисов</KN_Grenadier.label>
+  <KN_Grenadier.labelPlural>гранатомётчики кенозисов</KN_Grenadier.labelPlural>
+
+  <KN_Marksman.label>снайпер кенозисов</KN_Marksman.label>
+  <KN_Marksman.labelPlural>снайперы кенозисов</KN_Marksman.labelPlural>
+
+  <KN_Sapper.label>сапёр кенозисов</KN_Sapper.label>
+  <KN_Sapper.labelPlural>сапёры кенозисов</KN_Sapper.labelPlural>
+
+  <KN_Medic.label>медик кенозисов</KN_Medic.label>
+  <KN_Medic.labelPlural>медики кенозисов</KN_Medic.labelPlural>
+
+  <KN_Officer.label>офицер кенозисов</KN_Officer.label>
+  <KN_Officer.labelPlural>офицеры кенозисов</KN_Officer.labelPlural>
+
+  <KN_Assimilator.label>ассимилятор кенозисов</KN_Assimilator.label>
+  <KN_Assimilator.labelPlural>ассимиляторы кенозисов</KN_Assimilator.labelPlural>
+
+  <KN_Trader.label>торговец кенозисов</KN_Trader.label>
+  <KN_Trader.labelPlural>торговцы кенозисов</KN_Trader.labelPlural>
+
+  <KN_Voice.label>единый голос кенозисов</KN_Voice.label>
+  <KN_Voice.labelPlural>единые голоса кенозисов</KN_Voice.labelPlural>
+</LanguageData>

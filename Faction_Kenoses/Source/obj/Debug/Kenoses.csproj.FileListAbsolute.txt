@@ -1,0 +1,5 @@
+C:\Users\Влад\Documents\Проект по умолчанию\Faction_Kenoses\Source\obj\Debug\Kenoses.csproj.AssemblyReference.cache
+C:\Users\Влад\Documents\Проект по умолчанию\Faction_Kenoses\Source\obj\Debug\Kenoses.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Влад\Documents\Проект по умолчанию\Faction_Kenoses\Source\obj\Debug\Kenoses.csproj.CoreCompileInputs.cache
+C:\Users\Влад\Documents\Проект по умолчанию\Faction_Kenoses\Assemblies\Kenoses.dll
+C:\Users\Влад\Documents\Проект по умолчанию\Faction_Kenoses\Source\obj\Debug\Kenoses.dll

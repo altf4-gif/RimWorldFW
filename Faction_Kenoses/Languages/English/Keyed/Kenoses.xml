@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <KN_TierCapital>Kenoses capital</KN_TierCapital>
+  <KN_TierCity>Kenoses city</KN_TierCity>
+  <KN_TierProvince>Kenoses province</KN_TierProvince>
+  <KN_OutpostInspect>Kenoses outpost (lowest tier)</KN_OutpostInspect>
+  <Kenoses_RuinSiteName>Ancient urban ruins ({0})</Kenoses_RuinSiteName>
+
+  <!-- Kenoses developer test menu (G+2, DevMode only) -->
+  <KN_TestMenu_Yes>yes</KN_TestMenu_Yes>
+  <KN_TestMenu_No>no</KN_TestMenu_No>
+  <KN_TestMenu_Title>Kenoses — developer test menu (G+2)</KN_TestMenu_Title>
+
+  <KN_TestMenu_TabTeleport>Teleport</KN_TestMenu_TabTeleport>
+  <KN_TestMenu_TabRaids>Raids</KN_TestMenu_TabRaids>
+  <KN_TestMenu_TabExpansion>Expansion</KN_TestMenu_TabExpansion>
+  <KN_TestMenu_TabPawns>Pawns &amp; vehicles</KN_TestMenu_TabPawns>
+  <KN_TestMenu_TabWorld>World &amp; integrations</KN_TestMenu_TabWorld>
+  <KN_TestMenu_TabStatus>State &amp; debug</KN_TestMenu_TabStatus>
+
+  <!-- error codes -->
+  <KN_TestMenu_Err_Generic>Error: {0}</KN_TestMenu_Err_Generic>
+  <KN_TestMenu_Err_NoCaravan>No player caravan selected</KN_TestMenu_Err_NoCaravan>
+  <KN_TestMenu_Err_NoPawns>No player pawns selected on the current map</KN_TestMenu_Err_NoPawns>
+  <KN_TestMenu_Err_NoTarget>No target selected</KN_TestMenu_Err_NoTarget>
+  <KN_TestMenu_Err_NoMap>Could not generate/open the map</KN_TestMenu_Err_NoMap>
+  <KN_TestMenu_Err_NoTile>No suitable tile found</KN_TestMenu_Err_NoTile>
+  <KN_TestMenu_Err_NoRoomsLayer>Rooms layer not found (Rooms mod inactive?)</KN_TestMenu_Err_NoRoomsLayer>
+  <KN_TestMenu_Err_NoFaction>Kenoses faction not found in this world</KN_TestMenu_Err_NoFaction>
+  <KN_TestMenu_Err_NoIncident>IncidentDefOf.RaidEnemy is unavailable</KN_TestMenu_Err_NoIncident>
+
+  <!-- teleport tab -->
+  <KN_TestMenu_Teleport_Hint>Select a caravan on the world map (or pick one below) and pawns on the current map. "Teleport" moves the caravan onto the object's tile; "Enter / Attack" generates the map and enters it; "Pawns" moves selected pawns to the object's map.</KN_TestMenu_Teleport_Hint>
+  <KN_TestMenu_SelectedCaravan>Selected caravan: {0}</KN_TestMenu_SelectedCaravan>
+  <KN_TestMenu_NoCaravan>Selected caravan: none (select a caravan on the world map or below)</KN_TestMenu_NoCaravan>
+  <KN_TestMenu_PawnsSelected>Selected player pawns on the current map: {0}</KN_TestMenu_PawnsSelected>
+  <KN_TestMenu_TeleportRandomRooms>Teleport caravan to a random Rooms tile</KN_TestMenu_TeleportRandomRooms>
+  <KN_TestMenu_RoomsRandomOk>Caravan {0} teleported to a random Rooms tile</KN_TestMenu_RoomsRandomOk>
+  <KN_TestMenu_RoomsSuffix>[Rooms]</KN_TestMenu_RoomsSuffix>
+  <KN_TestMenu_Capitals>Capitals ({0})</KN_TestMenu_Capitals>
+  <KN_TestMenu_Cities>Cities ({0})</KN_TestMenu_Cities>
+  <KN_TestMenu_Provinces>Provinces ({0})</KN_TestMenu_Provinces>
+  <KN_TestMenu_Outposts>Outposts ({0})</KN_TestMenu_Outposts>
+  <KN_TestMenu_Ruins>Ancient urban ruins ({0})</KN_TestMenu_Ruins>
+  <KN_TestMenu_NoObjects>none</KN_TestMenu_NoObjects>
+  <KN_TestMenu_TeleportBtn>Teleport</KN_TestMenu_TeleportBtn>
+  <KN_TestMenu_EnterBtn>Enter / Attack</KN_TestMenu_EnterBtn>
+  <KN_TestMenu_PawnsBtn>Pawns</KN_TestMenu_PawnsBtn>
+  <KN_TestMenu_TeleportOk>Caravan {0} teleported to {1}</KN_TestMenu_TeleportOk>
+  <KN_TestMenu_EnterOk>Entering {0}</KN_TestMenu_EnterOk>
+  <KN_TestMenu_TeleportPawnsOk>Moved {0} pawn(s) to {1}</KN_TestMenu_TeleportPawnsOk>
+
+  <!-- raids tab -->
+  <KN_TestMenu_Raids_Step1>Step 1 — base raid type:</KN_TestMenu_Raids_Step1>
+  <KN_TestMenu_Raids_Step2>Step 2 — modifiers (click = single, Shift+click = toggle multiple):</KN_TestMenu_Raids_Step2>
+  <KN_TestMenu_Raids_Step3>Step 3 — target map and points:</KN_TestMenu_Raids_Step3>
+  <KN_TestMenu_Raids_Base_1>1. Reconnaissance in force</KN_TestMenu_Raids_Base_1>
+  <KN_TestMenu_Raids_Base_2>2. Mobilization wave</KN_TestMenu_Raids_Base_2>
+  <KN_TestMenu_Raids_Base_3>3. Linear assault</KN_TestMenu_Raids_Base_3>
+  <KN_TestMenu_Raids_Base_4>4. Machine-gun barrage</KN_TestMenu_Raids_Base_4>
+  <KN_TestMenu_Raids_Base_10>10. Assimilator raid</KN_TestMenu_Raids_Base_10>
+  <KN_TestMenu_Raids_Mod_5>5. Flamethrower sweep</KN_TestMenu_Raids_Mod_5>
+  <KN_TestMenu_Raids_Mod_6>6. Rocket salvo</KN_TestMenu_Raids_Mod_6>
+  <KN_TestMenu_Raids_Mod_7>7. Grenade launcher raid</KN_TestMenu_Raids_Mod_7>
+  <KN_TestMenu_Raids_Mod_8>8. Sapper demolition</KN_TestMenu_Raids_Mod_8>
+  <KN_TestMenu_Raids_Mod_9>9. Sniper fireteam</KN_TestMenu_Raids_Mod_9>
+  <KN_TestMenu_Raids_Mod_11>11. Officer guard</KN_TestMenu_Raids_Mod_11>
+  <KN_TestMenu_Raids_Mod_12>12. Night raid</KN_TestMenu_Raids_Mod_12>
+  <KN_TestMenu_Raids_Mod_13>13. Motorized rifle raid</KN_TestMenu_Raids_Mod_13>
+  <KN_TestMenu_Raids_Mod_14>14. Reinforced armored raid</KN_TestMenu_Raids_Mod_14>
+  <KN_TestMenu_Raids_Mod_15>15. Rocket-artillery strike</KN_TestMenu_Raids_Mod_15>
+  <KN_TestMenu_Raids_ClearMods>Clear modifiers</KN_TestMenu_Raids_ClearMods>
+  <KN_TestMenu_Raids_Preview>Plan preview: base #{0}, points x{1} = {2}, modifiers: {3}</KN_TestMenu_Raids_Preview>
+  <KN_TestMenu_Raids_Flags>Night: {0} | merged strike #6+#15: {1} | reinforced armor: {2}</KN_TestMenu_Raids_Flags>
+  <KN_TestMenu_Raids_WarnMerge>★ #13 + #14 are mutually exclusive: #14 is kept as reinforced armor, #13 is removed.</KN_TestMenu_Raids_WarnMerge>
+  <KN_TestMenu_Raids_WarnHeavy>★ More than 2 heavy modifiers selected: a natural raid allows at most 2; the forced plan keeps them as chosen.</KN_TestMenu_Raids_WarnHeavy>
+  <KN_TestMenu_Raids_WarnArmor>★ #14 requires at least 800 points (now {0}); launch is blocked unless "Force ineligible" is checked.</KN_TestMenu_Raids_WarnArmor>
+  <KN_TestMenu_Raids_WarnSilo>★ #15 is unavailable: the Kenoses faction has no missile silo (capital/city).</KN_TestMenu_Raids_WarnSilo>
+  <KN_TestMenu_Raids_WarnCooldown>★ #15 is on cooldown for the target map: {0} h left.</KN_TestMenu_Raids_WarnCooldown>
+  <KN_TestMenu_Raids_NoMap>No player map open — open a colony map first.</KN_TestMenu_Raids_NoMap>
+  <KN_TestMenu_Raids_Points>Raid points: {0}</KN_TestMenu_Raids_Points>
+  <KN_TestMenu_Raids_Force>Force #14 below 800 pts / #15 without silo or cooldown</KN_TestMenu_Raids_Force>
+  <KN_TestMenu_Raids_NightDefer>Allow #12 to defer the raid until nightfall</KN_TestMenu_Raids_NightDefer>
+  <KN_TestMenu_Raids_Launch>Launch raid</KN_TestMenu_Raids_Launch>
+  <KN_TestMenu_Raids_Random>Random by rules</KN_TestMenu_Raids_Random>
+  <KN_TestMenu_Raids_Deferred>Raid deferred to night: {0}</KN_TestMenu_Raids_Deferred>
+  <KN_TestMenu_Raids_Launched>Raid launched: {0}</KN_TestMenu_Raids_Launched>
+  <KN_TestMenu_Raids_RandomError>Random raid failed: {0}</KN_TestMenu_Raids_RandomError>
+  <KN_TestMenu_Raids_RandomDeferred>Random raid ({0} pts) deferred to night</KN_TestMenu_Raids_RandomDeferred>
+  <KN_TestMenu_Raids_RandomLaunched>Random raid ({0} pts) launched</KN_TestMenu_Raids_RandomLaunched>
+  <KN_TestMenu_Raids_Err_IneligibleArmored>Reinforced armor raid (#14) requires at least 800 points (enable forcing to bypass)</KN_TestMenu_Raids_Err_IneligibleArmored>
+  <KN_TestMenu_Raids_Err_IneligibleStrike>Missile strike (#15) needs a missile silo on a Kenoses capital/city and no active cooldown on the target (enable forcing to bypass)</KN_TestMenu_Raids_Err_IneligibleStrike>
+  <KN_TestMenu_PendingRaids>Pending night raids: {0}</KN_TestMenu_PendingRaids>
+  <KN_TestMenu_NoPendingRaids>  none</KN_TestMenu_NoPendingRaids>
+  <KN_TestMenu_PendingNow>Run now</KN_TestMenu_PendingNow>
+  <KN_TestMenu_PendingCancel>Cancel</KN_TestMenu_PendingCancel>
+  <KN_TestMenu_PendingExecNow>Pending raid #{0} executed now</KN_TestMenu_PendingExecNow>
+  <KN_TestMenu_PendingCancelled>Pending raid cancelled</KN_TestMenu_PendingCancelled>
+  <KN_TestMenu_PendingClearAll>Cancel all pending raids</KN_TestMenu_PendingClearAll>
+  <KN_TestMenu_NoMapOpen>No map is currently open.</KN_TestMenu_NoMapOpen>
+
+  <!-- expansion tab -->
+  <KN_TestMenu_Exp_Header>Kenoses expansion — debug controls</KN_TestMenu_Exp_Header>
+  <KN_TestMenu_Exp_Summary>Capitals: {0} | cities: {1} | provinces: {2} | outposts: {3}</KN_TestMenu_Exp_Summary>
+  <KN_TestMenu_Exp_Timers>Next capital: {0} | next expansion tick: {1}</KN_TestMenu_Exp_Timers>
+  <KN_TestMenu_Exp_Rooms>Rooms layer: {0}</KN_TestMenu_Exp_Rooms>
+  <KN_TestMenu_Exp_RoomsYes>available</KN_TestMenu_Exp_RoomsYes>
+  <KN_TestMenu_Exp_RoomsNo>not available</KN_TestMenu_Exp_RoomsNo>
+  <KN_TestMenu_Exp_IgnoreCaps>Ignore limits (capitals, 5 cities, 10 provinces, 25 outposts)</KN_TestMenu_Exp_IgnoreCaps>
+  <KN_TestMenu_Exp_CapSurface>+ Capital (Surface)</KN_TestMenu_Exp_CapSurface>
+  <KN_TestMenu_Exp_CapRooms>+ Capital (Rooms)</KN_TestMenu_Exp_CapRooms>
+  <KN_TestMenu_Exp_CapSpawned>Capital spawned: {0}</KN_TestMenu_Exp_CapSpawned>
+  <KN_TestMenu_Exp_CapFailed>Could not spawn a capital (limit reached or no valid tile)</KN_TestMenu_Exp_CapFailed>
+  <KN_TestMenu_Exp_InHours>in {0} h</KN_TestMenu_Exp_InHours>
+  <KN_TestMenu_Exp_Ready>ready</KN_TestMenu_Exp_Ready>
+  <KN_TestMenu_Exp_CitiesHeader>Capitals — add cities / provinces:</KN_TestMenu_Exp_CitiesHeader>
+  <KN_TestMenu_Exp_NoCapital>no capitals</KN_TestMenu_Exp_NoCapital>
+  <KN_TestMenu_Exp_CapRow>{0} — cities {1}/5, provinces {2}/10 {3}</KN_TestMenu_Exp_CapRow>
+  <KN_TestMenu_Exp_CityAdd1>+1 city</KN_TestMenu_Exp_CityAdd1>
+  <KN_TestMenu_Exp_CityAdd5>+5 cities</KN_TestMenu_Exp_CityAdd5>
+  <KN_TestMenu_Exp_ProvAdd1>+1 prov.</KN_TestMenu_Exp_ProvAdd1>
+  <KN_TestMenu_Exp_ProvAdd5>+5 prov.</KN_TestMenu_Exp_ProvAdd5>
+  <KN_TestMenu_Exp_ProvAdd10>+10 prov.</KN_TestMenu_Exp_ProvAdd10>
+  <KN_TestMenu_Exp_OutHeader>Cities — add outposts:</KN_TestMenu_Exp_OutHeader>
+  <KN_TestMenu_Exp_NoCity>no cities</KN_TestMenu_Exp_NoCity>
+  <KN_TestMenu_Exp_CityRow>{0} — outposts {1}/25 (capital: {2})</KN_TestMenu_Exp_CityRow>
+  <KN_TestMenu_Exp_OutAdd1>+1 outpost</KN_TestMenu_Exp_OutAdd1>
+  <KN_TestMenu_Exp_OutAdd5>+5 outposts</KN_TestMenu_Exp_OutAdd5>
+  <KN_TestMenu_Exp_OutAdd25>+25 outposts</KN_TestMenu_Exp_OutAdd25>
+  <KN_TestMenu_Exp_Spawned>Spawned: {0}</KN_TestMenu_Exp_Spawned>
+  <KN_TestMenu_Exp_NothingSpawned>Nothing spawned (limit reached or no valid tile)</KN_TestMenu_Exp_NothingSpawned>
+  <KN_TestMenu_Exp_TickCapital>Run expansion tick now (with new capital check)</KN_TestMenu_Exp_TickCapital>
+  <KN_TestMenu_Exp_TickNoCapital>Run expansion tick now (without new capital)</KN_TestMenu_Exp_TickNoCapital>
+  <KN_TestMenu_Exp_TickDone>Expansion tick executed</KN_TestMenu_Exp_TickDone>
+  <KN_TestMenu_Exp_TimersDue>Reset all expansion timers to due now</KN_TestMenu_Exp_TimersDue>
+  <KN_TestMenu_Exp_TimersDone>All expansion timers are due</KN_TestMenu_Exp_TimersDone>
+  <KN_TestMenu_Exp_PopulateRooms>Populate Rooms layer (1 capital + 2–4 cities)</KN_TestMenu_Exp_PopulateRooms>
+  <KN_TestMenu_Exp_RoomsPopulated>Rooms layer populated</KN_TestMenu_Exp_RoomsPopulated>
+
+  <!-- pawns / vehicles tab -->
+  <KN_TestMenu_Pawns_Header>Spawn Kenoses pawn kinds and vehicles</KN_TestMenu_Pawns_Header>
+  <KN_TestMenu_Pawns_Hint>Spawns one pawn of every KN_* kind of the Kenoses faction near the centre of the current map.</KN_TestMenu_Pawns_Hint>
+  <KN_TestMenu_CurrentMap>Current map: {0}</KN_TestMenu_CurrentMap>
+  <KN_TestMenu_Pawns_SpawnAll>Spawn one of each KN_* kind (13)</KN_TestMenu_Pawns_SpawnAll>
+  <KN_TestMenu_Pawns_SpawnedAll>Spawned: {0}, failed: {1}</KN_TestMenu_Pawns_SpawnedAll>
+  <KN_TestMenu_Pawns_VehicleLight>Spawn light VVE / Heavy Truck vehicle</KN_TestMenu_Pawns_VehicleLight>
+  <KN_TestMenu_Pawns_VehicleHeavy>Spawn heavy VVE vehicle group (2)</KN_TestMenu_Pawns_VehicleHeavy>
+  <KN_TestMenu_Pawns_VehicleOk>Spawned vehicles: {0}</KN_TestMenu_Pawns_VehicleOk>
+  <KN_TestMenu_Pawns_VehicleFail>Vehicle spawn failed: {0}</KN_TestMenu_Pawns_VehicleFail>
+
+  <!-- world / integrations tab -->
+  <KN_TestMenu_World_Header>World, settlements and mod integrations</KN_TestMenu_World_Header>
+  <KN_TestMenu_World_Relation>Relation to player: {0}</KN_TestMenu_World_Relation>
+  <KN_TestMenu_World_MakeHostile>Make Kenoses hostile to the player</KN_TestMenu_World_MakeHostile>
+  <KN_TestMenu_World_MadeHostile>Kenoses are now hostile</KN_TestMenu_World_MadeHostile>
+  <KN_TestMenu_World_Counts>Surface: capitals {0}, cities {1}, provinces {2}, outposts {3} | Rooms: capitals {4}, cities {5} | ruins: {6}</KN_TestMenu_World_Counts>
+  <KN_TestMenu_World_Integrations>Integration status (detected):</KN_TestMenu_World_Integrations>
+  <KN_TestMenu_World_RuinsHeader>Spawn ancient urban ruins near a settlement:</KN_TestMenu_World_RuinsHeader>
+  <KN_TestMenu_World_RuinBtn>Spawn ruin</KN_TestMenu_World_RuinBtn>
+  <KN_TestMenu_World_RuinOk>Ruin spawned near {0}</KN_TestMenu_World_RuinOk>
+  <KN_TestMenu_World_RuinFail>Ruin spawn failed: {0}</KN_TestMenu_World_RuinFail>
+  <KN_TestMenu_World_RepopulateSurface>Re-populate initial settlements on Surface (adds 1 capital)</KN_TestMenu_World_RepopulateSurface>
+  <KN_TestMenu_World_RepopulateRooms>Re-populate initial settlements in Rooms (adds 1 capital)</KN_TestMenu_World_RepopulateRooms>
+  <KN_TestMenu_World_Repopulated>Initial settlements added on {0}</KN_TestMenu_World_Repopulated>
+  <KN_TestMenu_World_ConfirmAgain>Click again to confirm: {0}</KN_TestMenu_World_ConfirmAgain>
+
+  <!-- state / debug tab -->
+  <KN_TestMenu_Status_Header>State and debug</KN_TestMenu_Status_Header>
+  <KN_TestMenu_Status_Time>Hour on {2}: {0} | night: {1}</KN_TestMenu_Status_Time>
+  <KN_TestMenu_Status_Comp>Next capital: {0} | next expansion tick: {1} | silo flag: {2} | HasMissileSilo: {3}</KN_TestMenu_Status_Comp>
+  <KN_TestMenu_Status_Pending>Pending raids: {0} | pending strikes: {1} | strike cooldown on current map: {2} h</KN_TestMenu_Status_Pending>
+  <KN_TestMenu_Status_SiloBtn>NotifySiloEstablished()</KN_TestMenu_Status_SiloBtn>
+  <KN_TestMenu_Status_SiloSet>siloEstablished = true</KN_TestMenu_Status_SiloSet>
+  <KN_TestMenu_Status_ResetCd>Reset strike cooldown on current map</KN_TestMenu_Status_ResetCd>
+  <KN_TestMenu_Status_ResetAllCd>Reset all strike cooldowns</KN_TestMenu_Status_ResetAllCd>
+  <KN_TestMenu_Status_CdReset>Strike cooldown(s) reset</KN_TestMenu_Status_CdReset>
+  <KN_TestMenu_Status_ClearStrikes>Clear pending strikes</KN_TestMenu_Status_ClearStrikes>
+  <KN_TestMenu_Status_Cleared>Pending strikes cleared</KN_TestMenu_Status_Cleared>
+  <KN_TestMenu_Status_Irbm>Launch IRBM strike at current map</KN_TestMenu_Status_Irbm>
+  <KN_TestMenu_Status_IrbmOk>IRBM strike launched/scheduled</KN_TestMenu_Status_IrbmOk>
+  <KN_TestMenu_Status_IrbmFail>IRBM strike failed (mod missing or no launch capability?)</KN_TestMenu_Status_IrbmFail>
+  <KN_TestMenu_Status_Barrage>Schedule artillery barrage (9 shells) on current map</KN_TestMenu_Status_Barrage>
+  <KN_TestMenu_Status_BarrageOk>Artillery barrage scheduled</KN_TestMenu_Status_BarrageOk>
+  <KN_TestMenu_Status_Log>Action log:</KN_TestMenu_Status_Log>
+
+</LanguageData>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Шаг генерации мира (550 — сразу после Factions (500) и до Roads (600)):
+    заменяет ванильные поселения Кенозисов на 1 столицу и 3–5 городов вокруг неё.
+    Дальнейшая экспансия (новые столицы раз в 6 часов, города, провинции, аванпосты) идёт через KenosesWorldComp.
+  -->
+  <WorldGenStepDef>
+    <defName>Kenoses_ExpansionSeed</defName>
+    <order>550</order>
+    <worldGenStep Class="Kenoses.WorldGenStep_Kenoses" />
+  </WorldGenStepDef>
+
+</Defs>

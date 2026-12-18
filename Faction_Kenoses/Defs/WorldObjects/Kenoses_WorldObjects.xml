@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Поселения Кенозисов (см. DESIGN.md, раздел 3.18).
+    Столица, город и провинция — это стандартные Settlement-объекты с нашими тирами.
+    Карта для столицы/города — Custom Base Framework (CBF_Base_Faction, планы Kenoses_Plan_Capital / Kenoses_Plan_City),
+    для провинции — Vanilla Base Generation Expanded (KCSG_Base_Faction + KCSG.CustomGenOption фракции).
+    Маршрутизация выполняется финализатором Patch_KenosesSettlementMapGenerator.
+    Аванпост — собственный WorldObject_KenosesOutpost (низший класс, ванильная база Base_Faction).
+  -->
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesCapital</defName>
+    <label>kenoses capital</label>
+    <description>Столица кенозисов: укреплённый город-монастырь с ракетными шахтами, фортификациями и гарнизоном.</description>
+    <worldObjectClass>Settlement</worldObjectClass>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconPriority>12</expandingIconPriority>
+    <canBePlayerHome>true</canBePlayerHome>
+    <comps>
+      <li Class="CustomBaseFramework.WorldObjectCompProperties_Plan" />
+      <li Class="Kenoses.WorldObjectCompProperties_Tier">
+        <tier>Capital</tier>
+      </li>
+      <li Class="WorldObjectCompProperties_Abandon" />
+      <li Class="WorldObjectCompProperties_TradeRequest" />
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+      <li Class="WorldObjectCompProperties_EnterCooldown" />
+    </comps>
+  </WorldObjectDef>
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesCity</defName>
+    <label>kenoses city</label>
+    <description>Город кенозисов: промышленный и военный центр поменьше столицы.</description>
+    <worldObjectClass>Settlement</worldObjectClass>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconPriority>10</expandingIconPriority>
+    <canBePlayerHome>true</canBePlayerHome>
+    <comps>
+      <li Class="CustomBaseFramework.WorldObjectCompProperties_Plan" />
+      <li Class="Kenoses.WorldObjectCompProperties_Tier">
+        <tier>City</tier>
+      </li>
+      <li Class="WorldObjectCompProperties_Abandon" />
+      <li Class="WorldObjectCompProperties_TradeRequest" />
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+      <li Class="WorldObjectCompProperties_EnterCooldown" />
+    </comps>
+  </WorldObjectDef>
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesProvince</defName>
+    <label>kenoses province</label>
+    <description>Провинция кенозисов: небольшое поселение, закреплённое за столицей, а не за городом.</description>
+    <worldObjectClass>Settlement</worldObjectClass>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconPriority>8</expandingIconPriority>
+    <canBePlayerHome>true</canBePlayerHome>
+    <comps>
+      <li Class="CustomBaseFramework.WorldObjectCompProperties_Plan" />
+      <li Class="Kenoses.WorldObjectCompProperties_Tier">
+        <tier>Province</tier>
+      </li>
+      <li Class="WorldObjectCompProperties_Abandon" />
+      <li Class="WorldObjectCompProperties_TradeRequest" />
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+      <li Class="WorldObjectCompProperties_EnterCooldown" />
+    </comps>
+  </WorldObjectDef>
+
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>KenosesOutpost</defName>
+    <label>kenoses outpost</label>
+    <description>Аванпост кенозисов: низший класс поселений, привязанный к городу.</description>
+    <worldObjectClass>Kenoses.WorldObject_KenosesOutpost</worldObjectClass>
+    <mapGenerator>Base_Faction</mapGenerator>
+    <fullyExpandedInSpace>true</fullyExpandedInSpace>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconPriority>6</expandingIconPriority>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+
+</Defs>

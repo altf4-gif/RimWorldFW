@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!--
+    Ванильный ручной пулемёт (Gun_LMG) имеет только тег IndustrialGunAdvanced.
+    Добавляем тег KEN_LMG для снаряжения пулемётчиков Кенозисов.
+    Условная операция не создаёт дубликат weaponTags, если его добавил другой мод.
+  -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="Gun_LMG"]/weaponTags</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Gun_LMG"]/weaponTags</xpath>
+      <value>
+        <li>KEN_LMG</li>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Gun_LMG"]</xpath>
+      <value>
+        <weaponTags>
+          <li>KEN_LMG</li>
+        </weaponTags>
+      </value>
+    </nomatch>
+  </Operation>
+</Patch>

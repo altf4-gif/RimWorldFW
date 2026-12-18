@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Кенозисы — милитаристское движение, которое силой сливает человечество
+    в единое эго (DESIGN.md, раздел 3.18).
+    База — ванильная абстрактная фракция аутлендеров, техуровень Industrial:
+    торгуют, ходят в рейды, умеют осаждать и устраивать согласованные атаки.
+
+    С игроком стартуют в нейтралитете (naturalEnemy=false), иначе караваны
+    и торговцы не смогут приходить (IncidentWorker_NeutralGroup отсекает
+    враждебные фракции). Вражду со всеми, кроме Китая и Патрикратии,
+    выставляет матрица 0_Core/Data/RelationsMatrix.xml (C#, этап 3).
+  -->
+  <FactionDef ParentName="OutlanderFactionBase">
+    <defName>Faction_Kenoses</defName>
+    <label>Kenoses</label>
+    <description>To the Kenoses, humanity is a single shattered self. Every person is only a shard of one great consciousness, and until the shards are gathered there can be no peace — only the long noise of separate wills. Their answer is kenosis: the emptying of the private self so that the one ego may speak through every throat.\n\nThey are monastics with rifles and industrialists with a creed. Their soldiers drill in silent unison, their forges never cool, and their officers wear the same beige as the lowliest conscript. They trade weapons and medicine with outsiders when it suits the single will, but they do not believe in borders, or in the right of anyone to remain apart. The Voice has already decided that all will be one.</description>
+    <pawnSingular>kenosis</pawnSingular>
+    <pawnsPlural>kenoses</pawnsPlural>
+    <leaderTitle>the Voice</leaderTitle>
+
+    <techLevel>Industrial</techLevel>
+    <listOrderPriority>78</listOrderPriority>
+    <factionIconPath>World/WorldObjects/Expanding/Town</factionIconPath>
+    <factionNameMaker>NamerFactionKenoses</factionNameMaker>
+    <settlementNameMaker>NamerSettlementKenoses</settlementNameMaker>
+
+    <colorSpectrum Inherit="False">
+      <li>(0.73, 0.67, 0.57)</li>
+      <li>(0.82, 0.76, 0.66)</li>
+    </colorSpectrum>
+
+    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
+    <configurationListOrderPriority>78</configurationListOrderPriority>
+
+    <canSiege>true</canSiege>
+    <canStageAttacks>true</canStageAttacks>
+    <naturalEnemy>false</naturalEnemy>
+    <permanentEnemy>false</permanentEnemy>
+
+    <!-- Surface is always allowed. The Rooms (Yellow Rooms) layer is optional:
+         if the Rooms mod is installed, KenosesBootstrap adds YellowRooms to these whitelists at startup. -->
+    <layerWhitelist>
+      <li>Surface</li>
+    </layerWhitelist>
+    <arrivalLayerWhitelist>
+      <li>Surface</li>
+    </arrivalLayerWhitelist>
+    <raidArrivalLayerWhitelist>
+      <li>Surface</li>
+    </raidArrivalLayerWhitelist>
+
+    <allowedCultures Inherit="False">
+      <li>Kenotic</li>
+    </allowedCultures>
+
+    <!--
+      Идеология: ровно 4 мема, без случайных добавок.
+      forcedMemes заменяет ванильный подбор мемов (как у HoraxCult):
+      Structure_OriginChristian (DLC Ideology, 1 бог, церковь,
+      обязательный рождественский ритуал с ёлкой) + Gestalt + HardcoreIndustrialism
+      + Monastic (Alpha Memes, аскетический мем).
+    -->
+    <forcedMemes Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">Structure_OriginChristian</li>
+      <li MayRequire="VanillaExpanded.VMemesE">VME_Gestalt</li>
+      <li MayRequire="VanillaExpanded.VMemesE">VME_HardcoreIndustrialism</li>
+      <li MayRequire="Sarg.AlphaMemes">AM_Monastic</li>
+    </forcedMemes>
+
+    <!-- Только прецепты из requireOne мемов, без случайных high/medium/low -->
+    <requiredPreceptsOnly>true</requiredPreceptsOnly>
+
+    <!--
+      Детерминированный выбор внутри requireOne:
+        VME_HardcoreIndustrialism -> оставляем VME_DumbLabor_Exalted;
+        AM_Monastic               -> оставляем DrugUse_Prohibited (запрет наркотиков из DESIGN);
+        VME_Gestalt               -> VME_Mood_Shared единственный вариант.
+      Итог идеологии: VME_Mood_Shared, VME_DumbLabor_Exalted, DrugUse_Prohibited.
+    -->
+    <disallowedPrecepts Inherit="False">
+      <li MayRequire="Ludeon.RimWorld.Ideology">MiningYield_High</li>
+      <li MayRequire="VanillaExpanded.VMemesE">VME_WoodcuttingYield_High</li>
+      <li MayRequire="VanillaExpanded.VMemesE">VME_FarmingYield_High</li>
+      <li MayRequire="VanillaExpanded.VMemesE">VME_Apostasy_Accepted</li>
+      <li MayRequire="VanillaExpanded.VMemesE">VME_SkilledLabor_Slow</li>
+      <li MayRequire="VanillaExpanded.VMemesE">VME_SkilledLabor_Relaxed</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">RoughLiving_Welcomed</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">DrugUse_MedicalOrSocial</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">DrugUse_MedicalOnly</li>
+      <li MayRequire="Sarg.AlphaMemes">AM_Barracks_Preferred</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Lovin_Prohibited</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Lovin_SpouseOnly_Strict</li>
+    </disallowedPrecepts>
+
+    <!-- Единое эго — обычные люди, без примеси ксенотипов -->
+    <xenotypeSet Inherit="False" />
+
+    <backstoryFilters Inherit="False">
+      <li>
+        <categories>
+          <li>Outlander</li>
+        </categories>
+        <commonality>0.75</commonality>
+      </li>
+      <li>
+        <categories>
+          <li>Tribal</li>
+        </categories>
+        <commonality>0.25</commonality>
+      </li>
+    </backstoryFilters>
+
+    <!-- Торговля: оружие и медикаменты; покупают еду и компоненты -->
+    <caravanTraderKinds Inherit="False">
+      <li>Caravan_Outlander_CombatSupplier</li>
+      <li>Caravan_Outlander_BulkGoods</li>
+      <li>Caravan_Outlander_Exotic</li>
+    </caravanTraderKinds>
+    <visitorTraderKinds Inherit="False">
+      <li>Visitor_Outlander_Standard</li>
+    </visitorTraderKinds>
+    <baseTraderKinds Inherit="False">
+      <li>Base_Outlander_Standard</li>
+    </baseTraderKinds>
+
+    <raidLootMaker>KenosesRaidLootMaker</raidLootMaker>
+
+    <!-- Лидер всегда «единый голос»; в рейды как рядовой не попадает -->
+    <fixedLeaderKinds Inherit="False">
+      <li>KN_Voice</li>
+    </fixedLeaderKinds>
+
+    <maxPawnCostPerTotalPointsCurve>
+      <points>
+        <li>(0,40)</li>
+        <li>(70,60)</li>
+        <li>(700,120)</li>
+        <li>(1300,180)</li>
+        <li>(100000,10000)</li>
+      </points>
+    </maxPawnCostPerTotalPointsCurve>
+
+    <pawnGroupMakers Inherit="False">
+      <!-- Основная волна: массовая пехота -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <KN_Conscript>12</KN_Conscript>
+          <KN_Legionary>10</KN_Legionary>
+          <KN_Heavy>3</KN_Heavy>
+          <KN_Marksman>2</KN_Marksman>
+          <KN_Medic>1</KN_Medic>
+          <KN_Officer>1</KN_Officer>
+        </options>
+      </li>
+      <!-- Согласованная атака: ядро из легионеров, пулемётчики, ассимиляторы и медики -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>45</commonality>
+        <options>
+          <KN_Legionary>10</KN_Legionary>
+          <KN_Heavy>4</KN_Heavy>
+          <KN_Assimilator>3</KN_Assimilator>
+          <KN_Sapper>2</KN_Sapper>
+          <KN_Medic>2</KN_Medic>
+          <KN_Officer>2</KN_Officer>
+        </options>
+      </li>
+      <!-- Штурмовая группа с гранатами, огнемётами и сапёрами -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>35</commonality>
+        <options>
+          <KN_Assimilator>6</KN_Assimilator>
+          <KN_Legionary>8</KN_Legionary>
+          <KN_Conscript>5</KN_Conscript>
+          <KN_Grenadier>3</KN_Grenadier>
+          <KN_Flamethrower>2</KN_Flamethrower>
+          <KN_Sapper>2</KN_Sapper>
+          <KN_Medic>1</KN_Medic>
+          <KN_Officer>1</KN_Officer>
+        </options>
+      </li>
+      <!-- Тяжёлая поддержка: пулемётчики, ракетчики, гранатомётчики и снайперы -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>30</commonality>
+        <options>
+          <KN_Heavy>6</KN_Heavy>
+          <KN_Rocket>3</KN_Rocket>
+          <KN_Grenadier>3</KN_Grenadier>
+          <KN_Flamethrower>2</KN_Flamethrower>
+          <KN_Marksman>3</KN_Marksman>
+          <KN_Medic>1</KN_Medic>
+          <KN_Officer>1</KN_Officer>
+        </options>
+      </li>
+      <!-- Мирные жители и визитёры -->
+      <li>
+        <kindDef>Peaceful</kindDef>
+        <options>
+          <KN_Conscript>10</KN_Conscript>
+          <KN_Legionary>5</KN_Legionary>
+          <KN_Medic>2</KN_Medic>
+          <KN_Trader>3</KN_Trader>
+          <Villager_Child MayRequire="Ludeon.RimWorld.Biotech">5</Villager_Child>
+        </options>
+      </li>
+      <!-- Торговый караван -->
+      <li>
+        <kindDef>Trader</kindDef>
+        <traders>
+          <KN_Trader>1</KN_Trader>
+        </traders>
+        <carriers>
+          <Muffalo>4</Muffalo>
+          <Horse>2</Horse>
+        </carriers>
+        <guards>
+          <KN_Legionary>6</KN_Legionary>
+          <KN_Heavy>2</KN_Heavy>
+          <KN_Medic>1</KN_Medic>
+        </guards>
+      </li>
+      <!-- Гарнизон поселения -->
+      <li>
+        <kindDef>Settlement</kindDef>
+        <options>
+          <KN_Conscript>10</KN_Conscript>
+          <KN_Legionary>8</KN_Legionary>
+          <KN_Heavy>3</KN_Heavy>
+          <KN_Marksman>3</KN_Marksman>
+          <KN_Grenadier>2</KN_Grenadier>
+          <KN_Flamethrower>1</KN_Flamethrower>
+          <KN_Rocket>1</KN_Rocket>
+          <KN_Sapper>1</KN_Sapper>
+          <KN_Medic>2</KN_Medic>
+          <KN_Officer>2</KN_Officer>
+          <KN_Assimilator>2</KN_Assimilator>
+          <KN_Trader>1</KN_Trader>
+          <KN_Voice>1</KN_Voice>
+        </options>
+      </li>
+      <!-- Оборона поселения только стрелками -->
+      <li>
+        <kindDef>Settlement_RangedOnly</kindDef>
+        <options>
+          <KN_Conscript>10</KN_Conscript>
+          <KN_Legionary>8</KN_Legionary>
+          <KN_Heavy>4</KN_Heavy>
+          <KN_Marksman>3</KN_Marksman>
+          <KN_Grenadier>2</KN_Grenadier>
+          <KN_Flamethrower>1</KN_Flamethrower>
+          <KN_Rocket>1</KN_Rocket>
+          <KN_Sapper>1</KN_Sapper>
+          <KN_Officer>2</KN_Officer>
+        </options>
+      </li>
+    </pawnGroupMakers>
+
+    <settlementTexturePath>World/WorldObjects/DefaultSettlement</settlementTexturePath>
+
+    <!--
+      VBE/KCSG: провинции (и любые KCSG-поселения фракции) строятся по раскладкам Vanilla Base Generation Expanded.
+      Inherit="false", чтобы не унаследовать вариант OutlanderFactionBase с работорговлей.
+    -->
+    <modExtensions Inherit="false">
+      <li Class="KCSG.CustomGenOption">
+        <chooseFromSettlements>
+          <li>VBGE_OutlanderProduction</li>
+          <li>VBGE_OutlanderMining</li>
+          <li>VBGE_OutlanderLogging</li>
+          <li>VBGE_OutlanderDefence</li>
+          <li>VBGE_OutlanderFields</li>
+        </chooseFromSettlements>
+        <preventBridgeable>true</preventBridgeable>
+      </li>
+    </modExtensions>
+  </FactionDef>
+
+  <!-- Добыча с рейдов: припасы, медикаменты, компоненты и немного снаряжения -->
+  <ThingSetMakerDef>
+    <defName>KenosesRaidLootMaker</defName>
+    <root Class="ThingSetMaker_MarketValue">
+      <fixedParams>
+        <filter>
+          <thingDefs>
+            <li>Silver</li>
+            <li>Steel</li>
+            <li>ComponentIndustrial</li>
+            <li>MedicineIndustrial</li>
+            <li>Neutroamine</li>
+            <li>MealSurvivalPack</li>
+            <li>Chemfuel</li>
+            <li>Apparel_FlakVest</li>
+            <li>Apparel_FlakJacket</li>
+            <li>Apparel_SimpleHelmet</li>
+            <li>Gun_MachinePistol</li>
+            <li>Gun_PumpShotgun</li>
+            <li>VAE_Apparel_MilitaryUniform</li>
+            <li>VAEA_Apparel_AmmoPack</li>
+            <li>VWE_Gun_Flamethrower</li>
+            <li>VWE_Gun_GrenadeLauncher</li>
+            <li>VWE_Gun_MarksmanRifle</li>
+          </thingDefs>
+        </filter>
+      </fixedParams>
+    </root>
+  </ThingSetMakerDef>
+
+</Defs>

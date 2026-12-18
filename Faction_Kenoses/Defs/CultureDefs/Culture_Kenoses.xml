@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Собственная культура Кенозисов. Нужна ради двух вещей:
+      1) титул лидера «the Voice» / «единый голос» (LeaderTitleMaker_Kenotic) —
+         в ванили титул всегда собирается из культуры и мемов, поэтому
+         переопределить его одним FactionDef.leaderTitle нельзя;
+      2) собственные правила имён идеологии (NamerIdeoKenotic).
+    Теги внешности скопированы у Rustican, чтобы генерация внешности работала
+    без сюрпризов. Правила используют Ideology, поэтому ссылки на них помечены
+    MayRequire, а сам CultureDef грузится всегда (нужен и без Ideology).
+  -->
+  <CultureDef>
+    <defName>Kenotic</defName>
+    <label>kenotic</label>
+    <description>A martial, monastic culture of the Kenoses, who hold that humanity is one shattered self that must be made whole.</description>
+    <ideoNameMaker MayRequire="Ludeon.RimWorld.Ideology">NamerIdeoKenotic</ideoNameMaker>
+    <leaderTitleMaker MayRequire="Ludeon.RimWorld.Ideology">LeaderTitleMaker_Kenotic</leaderTitleMaker>
+    <allowedPlaceTags>
+      <li>OriginSpacer</li>
+    </allowedPlaceTags>
+    <iconPath>World/WorldObjects/Expanding/Town</iconPath>
+    <styleItemTags>
+      <li>
+        <tag>Rural</tag>
+        <baseWeight>1</baseWeight>
+        <weightFactor>1</weightFactor>
+      </li>
+      <li>
+        <tag>NoBeard</tag>
+        <baseWeight>10</baseWeight>
+        <weightFactor>1</weightFactor>
+      </li>
+      <li>
+        <tag>BeardRural</tag>
+        <baseWeight>0.25</baseWeight>
+        <weightFactor>1</weightFactor>
+      </li>
+      <li>
+        <tag>NoTattoo</tag>
+        <baseWeight>1</baseWeight>
+        <weightFactor>1</weightFactor>
+      </li>
+    </styleItemTags>
+  </CultureDef>
+
+</Defs>

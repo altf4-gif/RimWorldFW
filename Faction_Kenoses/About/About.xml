@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <packageId>vlad.factionsofideologies.kenoses</packageId>
+  <name>Factions of Ideologies: Кенозисы</name>
+  <author>Влад</author>
+  <description>Милитаристское движение, которое силой сливает всё человечество в единое эго — единую волю и единое сознание. Торгует оружием и медикаментами, но хочет завоевать всех, кто не разделяет его волю. Фракция для RimWorld 1.6: своя идеология, подразделения, рейды «база + модификаторы», трёхуровневая система поселений (столицы и города, провинции, аванпосты), экспансия в реальном времени, ракетные шахты, техника, фортификации и поселения в бекрумсе. Требует все перечисленные моды, кроме Rooms (бекрумс): он опционален — если установлен, Кенозисы дополнительно основывают колонии в его слое.</description>
+  <supportedVersions>
+    <li>1.6</li>
+  </supportedVersions>
+  <modVersion>0.2.0</modVersion>
+  <modDependencies>
+    <li>
+      <packageId>vlad.factionsofideologies.core</packageId>
+      <displayName>Factions of Ideologies: Core</displayName>
+    </li>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+    </li>
+    <li>
+      <packageId>OskarPotocki.VanillaFactionsExpanded.Core</packageId>
+      <displayName>Vanilla Expanded Framework</displayName>
+    </li>
+    <li>
+      <packageId>Ludeon.RimWorld.Ideology</packageId>
+      <displayName>RimWorld - Ideology</displayName>
+    </li>
+    <li>
+      <packageId>Ludeon.RimWorld.Anomaly</packageId>
+      <displayName>RimWorld - Anomaly</displayName>
+    </li>
+    <li>
+      <packageId>VanillaExpanded.VMemesE</packageId>
+      <displayName>Vanilla Ideology Expanded - Memes and Structures</displayName>
+    </li>
+    <li>
+      <packageId>Sarg.AlphaMemes</packageId>
+      <displayName>Alpha Memes</displayName>
+    </li>
+    <li>
+      <packageId>VanillaExpanded.VWE</packageId>
+      <displayName>Vanilla Weapons Expanded</displayName>
+    </li>
+    <li>
+      <packageId>VanillaExpanded.VWEHW</packageId>
+      <displayName>Vanilla Weapons Expanded - Heavy Weapons</displayName>
+    </li>
+    <li>
+      <packageId>VanillaExpanded.VWEG</packageId>
+      <displayName>Vanilla Weapons Expanded - Grenades</displayName>
+    </li>
+    <li>
+      <packageId>VanillaExpanded.VWEBF</packageId>
+      <displayName>Vanilla Weapons Expanded - Bioferrite</displayName>
+    </li>
+    <li>
+      <packageId>VanillaExpanded.VAPPE</packageId>
+      <displayName>Vanilla Apparel Expanded</displayName>
+    </li>
+    <li>
+      <packageId>VanillaExpanded.VAEAccessories</packageId>
+      <displayName>Vanilla Apparel Expanded - Accessories</displayName>
+    </li>
+    <li>
+      <packageId>EvilEyeGuy.CustomBaseFramework</packageId>
+      <displayName>Custom Base Framework</displayName>
+    </li>
+    <li>
+      <packageId>XMB.AncientUrbanrUins.MO</packageId>
+      <displayName>Ancient urban ruins</displayName>
+    </li>
+    <li>
+      <packageId>VanillaExpanded.BaseGeneration</packageId>
+      <displayName>Vanilla Base Generation Expanded</displayName>
+    </li>
+    <li>
+      <packageId>vanillaexpanded.outposts</packageId>
+      <displayName>Vanilla Outposts Expanded</displayName>
+    </li>
+    <li>
+      <packageId>MrHydralisk.VOEAdditionalOutposts</packageId>
+      <displayName>Vanilla Outposts Expanded - Additional Outposts</displayName>
+    </li>
+    <li>
+      <packageId>Scorpio.VOEFactory</packageId>
+      <displayName>Vanilla Outposts Expanded - Factory Add-On</displayName>
+    </li>
+    <li>
+      <packageId>SmashPhil.VehicleFramework</packageId>
+      <displayName>Vehicle Framework</displayName>
+    </li>
+    <li>
+      <packageId>OskarPotocki.VanillaVehiclesExpanded</packageId>
+      <displayName>Vanilla Vehicles Expanded</displayName>
+    </li>
+    <li>
+      <packageId>OskarPotocki.VanillaVehiclesExpandedUpgrades</packageId>
+      <displayName>Vanilla Vehicles Expanded - Upgrades</displayName>
+    </li>
+    <li>
+      <packageId>OskarPotocki.VanillaVehiclesExpandedTier3</packageId>
+      <displayName>Vanilla Vehicles Expanded - Tier 3</displayName>
+    </li>
+    <li>
+      <packageId>RimThunder.Core</packageId>
+      <displayName>RimThunder Core</displayName>
+    </li>
+    <li>
+      <packageId>RimThunderTeams.RimThunder.LibertyOfDelivery</packageId>
+      <displayName>RimThunder - Liberty of Delivery</displayName>
+    </li>
+    <li>
+      <packageId>HT.LUNARTIKA</packageId>
+      <displayName>Heavy Truck</displayName>
+    </li>
+    <li>
+      <packageId>gabrieel1482.raidvehicleframework</packageId>
+      <displayName>Vehicle Raid Framework</displayName>
+    </li>
+    <li>
+      <packageId>kazepsi.irbm</packageId>
+      <displayName>InterRim Ballistic Missile</displayName>
+    </li>
+    <li>
+      <packageId>Aoba.Fortress.Industrial</packageId>
+      <displayName>Fortifications - Industrial</displayName>
+    </li>
+    <li>
+      <packageId>Aoba.Fortress.Industrial.Citadel</packageId>
+      <displayName>Fortification Industrial - Citadel</displayName>
+    </li>
+    <li>
+      <packageId>Aoba.Fortress.Industrial.NuclearDawn</packageId>
+      <displayName>Fortification Industrial - Nuclear Dawn</displayName>
+    </li>
+    <li>
+      <packageId>Aoba.Fortress.Frontier</packageId>
+      <displayName>Fortification Industrial - Frontier</displayName>
+    </li>
+    <li>
+      <packageId>AOBA.Framework</packageId>
+      <displayName>Fortified Features Framework</displayName>
+    </li>
+    <li>
+      <packageId>VanillaExpanded.VFESecurity</packageId>
+      <displayName>Vanilla Furniture Expanded - Security</displayName>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>vlad.factionsofideologies.core</li>
+    <li>brrainz.harmony</li>
+    <li>Ludeon.RimWorld.Royalty</li>
+    <li>Ludeon.RimWorld.Ideology</li>
+    <li>Ludeon.RimWorld.Biotech</li>
+    <li>Ludeon.RimWorld.Anomaly</li>
+    <li>Ludeon.RimWorld.Odyssey</li>
+    <li>OskarPotocki.VanillaFactionsExpanded.Core</li>
+    <li>Sarg.AlphaMemes</li>
+    <li>VanillaExpanded.VMemesE</li>
+    <li>VanillaExpanded.VWE</li>
+    <li>VanillaExpanded.VWEHW</li>
+    <li>VanillaExpanded.VWEG</li>
+    <li>VanillaExpanded.VWEBF</li>
+    <li>VanillaExpanded.VAPPE</li>
+    <li>VanillaExpanded.VAEAccessories</li>
+    <li>EvilEyeGuy.CustomBaseFramework</li>
+    <li>XMB.AncientUrbanrUins.MO</li>
+    <li>VanillaExpanded.BaseGeneration</li>
+    <li>vanillaexpanded.outposts</li>
+    <li>MrHydralisk.VOEAdditionalOutposts</li>
+    <li>Scorpio.VOEFactory</li>
+    <li>arsiy.rooms</li>
+    <li>SmashPhil.VehicleFramework</li>
+    <li>OskarPotocki.VanillaVehiclesExpanded</li>
+    <li>OskarPotocki.VanillaVehiclesExpandedUpgrades</li>
+    <li>OskarPotocki.VanillaVehiclesExpandedTier3</li>
+    <li>RimThunder.Core</li>
+    <li>RimThunderTeams.RimThunder.LibertyOfDelivery</li>
+    <li>HT.LUNARTIKA</li>
+    <li>gabrieel1482.raidvehicleframework</li>
+    <li>kazepsi.irbm</li>
+    <li>Aoba.Fortress.Industrial</li>
+    <li>Aoba.Fortress.Industrial.Citadel</li>
+    <li>Aoba.Fortress.Industrial.NuclearDawn</li>
+    <li>Aoba.Fortress.Frontier</li>
+    <li>AOBA.Framework</li>
+    <li>VanillaExpanded.VFESecurity</li>
+  </loadAfter>
+</ModMetaData>

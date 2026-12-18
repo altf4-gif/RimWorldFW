@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <KenosesCapital.label>столица кенозисов</KenosesCapital.label>
+  <KenosesCapital.description>Столица кенозисов: укреплённый город-монастырь с ракетными шахтами, фортификациями и гарнизоном.</KenosesCapital.description>
+
+  <KenosesCity.label>город кенозисов</KenosesCity.label>
+  <KenosesCity.description>Город кенозисов: промышленный и военный центр поменьше столицы.</KenosesCity.description>
+
+  <KenosesProvince.label>провинция кенозисов</KenosesProvince.label>
+  <KenosesProvince.description>Провинция кенозисов: небольшое поселение, закреплённое за столицей, а не за городом.</KenosesProvince.description>
+
+  <KenosesOutpost.label>аванпост кенозисов</KenosesOutpost.label>
+  <KenosesOutpost.description>Аванпост кенозисов: низший класс поселений, привязанный к городу.</KenosesOutpost.description>
+
+</LanguageData>

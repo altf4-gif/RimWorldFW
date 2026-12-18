@@ -1,0 +1,684 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Типы пешек Кенозисов (DESIGN.md, раздел 3.18).
+    Одежда: ванильная база + Vanilla Apparel Expanded + Accessories.
+    Оружие: ванильная база + Vanilla Weapons Expanded (база/Heavy Weapons/
+    Grenades/Bioferrite). Теги KEN_* добавляются патчами в Patches/.
+
+    Слои одежды не конфликтуют:
+      OnSkin  — MilitaryUniform (всё тело) ИЛИ рубашка+штаны;
+      Middle  — бронежилет, обувь (Feet), перчатки (Hands);
+      Shell   — плащ ИЛИ бронекуртка/военная куртка (только один);
+      Belt    — подсумок/медсумка/пояс со взрывчаткой (только один);
+      Overhead— шлем ИЛИ берет/фуражка (только один).
+    Цвет формы — бежевый RGB (185, 170, 145) = (0.73, 0.67, 0.57);
+    у офицеров и лидера — близкие светлые оттенки бежевого.
+  -->
+  <PawnKindDef Name="KN_Base" Abstract="True">
+    <race>Human</race>
+    <defaultFactionDef>Faction_Kenoses</defaultFactionDef>
+    <itemQuality>Normal</itemQuality>
+    <invNutrition>2.55</invNutrition>
+    <maxGenerationAge>55</maxGenerationAge>
+    <chemicalAddictionChance>0.02</chemicalAddictionChance>
+    <combatEnhancingDrugsChance>0.05</combatEnhancingDrugsChance>
+    <backstoryCryptosleepCommonality>0.08</backstoryCryptosleepCommonality>
+    <ignoreIdeoApparelColors>true</ignoreIdeoApparelColors>
+  </PawnKindDef>
+
+  <!-- Призывник: военная форма, ботинки, бронежилет; короткоствол или нож -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Conscript</defName>
+    <label>kenosis conscript</label>
+    <labelPlural>kenosis conscripts</labelPlural>
+    <combatPower>35</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.5~1.6</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>Apparel_FlakVest</li>
+    </apparelRequired>
+    <apparelMoney>500~900</apparelMoney>
+    <apparelColor>(0.73, 0.67, 0.57)</apparelColor>
+    <weaponTags>
+      <li>ShortShots</li>
+      <li>MedievalMeleeBasic</li>
+    </weaponTags>
+    <weaponMoney>150~350</weaponMoney>
+    <techHediffsChance>0.02</techHediffsChance>
+    <techHediffsMoney>80~200</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>4~10</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>3~8</range>
+      </li>
+    </skills>
+    <initialWillRange>2~4</initialWillRange>
+    <initialResistanceRange>10~18</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Легионер: форма, ботинки, перчатки, плащ, бронежилет, простой шлем -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Legionary</defName>
+    <label>kenosis legionary</label>
+    <labelPlural>kenosis legionaries</labelPlural>
+    <combatPower>55</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.6~1.9</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_SimpleHelmet</li>
+    </apparelRequired>
+    <apparelMoney>900~1500</apparelMoney>
+    <apparelColor>(0.73, 0.67, 0.57)</apparelColor>
+    <weaponTags>
+      <li>AssaultRifle</li>
+      <li>ShortShots</li>
+    </weaponTags>
+    <weaponMoney>400~800</weaponMoney>
+    <techHediffsChance>0.06</techHediffsChance>
+    <techHediffsMoney>100~350</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>6~13</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>5~11</range>
+      </li>
+      <li>
+        <skill>Construction</skill>
+        <range>3~8</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>14~22</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Пулемётчик: форма, бронекуртка, бронежилет, флак-шлем, подсумок; ручной пулемёт (KEN_LMG) -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Heavy</defName>
+    <label>kenosis heavy gunner</label>
+    <labelPlural>kenosis heavy gunners</labelPlural>
+    <combatPower>80</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.8~2.2</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_FlakJacket</li>
+      <li>Apparel_AdvancedHelmet</li>
+      <li>VAEA_Apparel_AmmoPack</li>
+    </apparelRequired>
+    <apparelMoney>1400~2200</apparelMoney>
+    <apparelColor>(0.73, 0.67, 0.57)</apparelColor>
+    <weaponTags>
+      <li>KEN_LMG</li>
+    </weaponTags>
+    <weaponMoney>1000~1600</weaponMoney>
+    <techHediffsChance>0.10</techHediffsChance>
+    <techHediffsMoney>150~450</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>8~15</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>4~9</range>
+      </li>
+      <li>
+        <skill>Construction</skill>
+        <range>5~10</range>
+      </li>
+    </skills>
+    <initialWillRange>3~7</initialWillRange>
+    <initialResistanceRange>16~26</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Огнемётчик: тяжёлая броня и подсумок; огнемёт (VWE) или зажигательный гранатомёт -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Flamethrower</defName>
+    <label>kenosis flamethrower</label>
+    <labelPlural>kenosis flamethrowers</labelPlural>
+    <combatPower>75</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.8~2.1</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_FlakJacket</li>
+      <li>Apparel_AdvancedHelmet</li>
+      <li>VAEA_Apparel_AmmoPack</li>
+    </apparelRequired>
+    <apparelMoney>1400~2200</apparelMoney>
+    <apparelColor>(0.71, 0.65, 0.55)</apparelColor>
+    <weaponTags>
+      <li>KEN_Flamethrower</li>
+    </weaponTags>
+    <weaponMoney>420~700</weaponMoney>
+    <techHediffsChance>0.10</techHediffsChance>
+    <techHediffsMoney>150~450</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>6~13</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>4~9</range>
+      </li>
+      <li>
+        <skill>Construction</skill>
+        <range>3~8</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>15~24</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Ракетчик: тяжёлая броня и подсумок; РПГ/ПТРК и реактивные системы (VWE) -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Rocket</defName>
+    <label>kenosis rocketeer</label>
+    <labelPlural>kenosis rocketeers</labelPlural>
+    <combatPower>85</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.8~2.2</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_FlakJacket</li>
+      <li>Apparel_AdvancedHelmet</li>
+      <li>VAEA_Apparel_AmmoPack</li>
+    </apparelRequired>
+    <apparelMoney>1400~2200</apparelMoney>
+    <apparelColor>(0.70, 0.64, 0.54)</apparelColor>
+    <weaponTags>
+      <li>KEN_Rocket</li>
+    </weaponTags>
+    <weaponMoney>400~1200</weaponMoney>
+    <techHediffsChance>0.10</techHediffsChance>
+    <techHediffsMoney>150~450</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>6~13</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>3~8</range>
+      </li>
+      <li>
+        <skill>Construction</skill>
+        <range>3~8</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>16~25</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Гранатомётчик: бронежилет, плащ, каска, подсумок; гранатомёт (VWE) и гранаты -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Grenadier</defName>
+    <label>kenosis grenadier</label>
+    <labelPlural>kenosis grenadiers</labelPlural>
+    <combatPower>65</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.7~2.0</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_SimpleHelmet</li>
+      <li>VAEA_Apparel_AmmoPack</li>
+    </apparelRequired>
+    <apparelMoney>1300~2000</apparelMoney>
+    <apparelColor>(0.72, 0.66, 0.56)</apparelColor>
+    <weaponTags>
+      <li>KEN_GrenadeLauncher</li>
+      <li>GrenadeDestructive</li>
+    </weaponTags>
+    <weaponMoney>400~900</weaponMoney>
+    <techHediffsChance>0.08</techHediffsChance>
+    <techHediffsMoney>120~380</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>5~12</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>4~9</range>
+      </li>
+      <li>
+        <skill>Construction</skill>
+        <range>4~9</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>14~22</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Снайпер: форма, берет, плащ, бронежилет; снайперская/антиматериальная винтовка -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Marksman</defName>
+    <label>kenosis marksman</label>
+    <labelPlural>kenosis marksmen</labelPlural>
+    <combatPower>70</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.7~2.0</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_Duster</li>
+      <li>VAE_Headgear_Beret</li>
+    </apparelRequired>
+    <apparelMoney>900~1500</apparelMoney>
+    <apparelColor>(0.74, 0.68, 0.58)</apparelColor>
+    <weaponTags>
+      <li>KEN_Sniper</li>
+    </weaponTags>
+    <weaponMoney>520~950</weaponMoney>
+    <techHediffsChance>0.10</techHediffsChance>
+    <techHediffsMoney>150~450</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>9~16</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>3~8</range>
+      </li>
+      <li>
+        <skill>Construction</skill>
+        <range>2~7</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>15~24</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Сапёр: бронекуртка, каска, пояс со взрывчаткой; гранаты и гранатомёт -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Sapper</defName>
+    <label>kenosis sapper</label>
+    <labelPlural>kenosis sappers</labelPlural>
+    <combatPower>55</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.7~2.0</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_FlakJacket</li>
+      <li>Apparel_SimpleHelmet</li>
+      <li>VAEA_Apparel_ExplosiveBelt</li>
+    </apparelRequired>
+    <apparelMoney>1500~2300</apparelMoney>
+    <apparelColor>(0.69, 0.63, 0.53)</apparelColor>
+    <weaponTags>
+      <li>KEN_Explosive</li>
+    </weaponTags>
+    <weaponMoney>300~500</weaponMoney>
+    <techHediffsChance>0.06</techHediffsChance>
+    <techHediffsMoney>100~300</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>5~11</range>
+      </li>
+      <li>
+        <skill>Construction</skill>
+        <range>7~14</range>
+      </li>
+      <li>
+        <skill>Mining</skill>
+        <range>5~11</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>4~9</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>14~22</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Медик: форма, плащ, берет, медсумка; короткоствол и медикаменты в инвентаре -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Medic</defName>
+    <label>kenosis medic</label>
+    <labelPlural>kenosis medics</labelPlural>
+    <combatPower>40</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.6~1.9</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_Duster</li>
+      <li>VAE_Headgear_Beret</li>
+      <li>VAEA_Apparel_MedicBag</li>
+    </apparelRequired>
+    <apparelMoney>1400~2100</apparelMoney>
+    <apparelColor>(0.76, 0.70, 0.60)</apparelColor>
+    <weaponTags>
+      <li>ShortShots</li>
+    </weaponTags>
+    <weaponMoney>150~300</weaponMoney>
+    <inventoryOptions>
+      <skipChance>0.0</skipChance>
+      <subOptionsTakeAll>
+        <li>
+          <thingDef>MedicineIndustrial</thingDef>
+          <countRange>6~14</countRange>
+        </li>
+        <li>
+          <thingDef>Neutroamine</thingDef>
+          <countRange>5~10</countRange>
+        </li>
+      </subOptionsTakeAll>
+    </inventoryOptions>
+    <techHediffsChance>0.08</techHediffsChance>
+    <techHediffsMoney>120~350</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>4~9</range>
+      </li>
+      <li>
+        <skill>Medical</skill>
+        <range>9~16</range>
+      </li>
+      <li>
+        <skill>Intellectual</skill>
+        <range>6~12</range>
+      </li>
+      <li>
+        <skill>Social</skill>
+        <range>5~10</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>12~20</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Офицер (элита): плащ, бронежилет, фуражка власти, ботинки и перчатки; спейсерское или биоферритное оружие -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Officer</defName>
+    <label>kenosis officer</label>
+    <labelPlural>kenosis officers</labelPlural>
+    <combatPower>95</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>1.0~2.6</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_CollarShirt</li>
+      <li>Apparel_Pants</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_FlakVest</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Apparel_AuthorityCap</li>
+    </apparelRequired>
+    <apparelMoney>1600~2400</apparelMoney>
+    <apparelColor>(0.76, 0.70, 0.60)</apparelColor>
+    <weaponTags>
+      <li>SpacerGun</li>
+      <li>KEN_Bioferrite</li>
+    </weaponTags>
+    <weaponMoney>2200~3600</weaponMoney>
+    <techHediffsChance>0.25</techHediffsChance>
+    <techHediffsMoney>400~900</techHediffsMoney>
+    <techHediffsTags>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>10~17</range>
+      </li>
+      <li>
+        <skill>Social</skill>
+        <range>8~15</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>5~10</range>
+      </li>
+      <li>
+        <skill>Intellectual</skill>
+        <range>5~12</range>
+      </li>
+    </skills>
+    <initialWillRange>4~8</initialWillRange>
+    <initialResistanceRange>18~28</initialResistanceRange>
+  </PawnKindDef>
+
+  <!--
+    Ассимилятор: обращает пленных в «единое эго». Плащ без шлема,
+    гранаты, короткоствол или нож; высокий Social и Intellectual.
+  -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Assimilator</defName>
+    <label>kenosis assimilator</label>
+    <labelPlural>kenosis assimilators</labelPlural>
+    <combatPower>45</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.5~1.7</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_CollarShirt</li>
+      <li>Apparel_Pants</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_FlakVest</li>
+    </apparelRequired>
+    <apparelMoney>700~1200</apparelMoney>
+    <apparelColor>(0.73, 0.67, 0.57)</apparelColor>
+    <weaponTags>
+      <li>GrenadeDestructive</li>
+      <li>ShortShots</li>
+      <li>MedievalMeleeBasic</li>
+    </weaponTags>
+    <weaponMoney>250~500</weaponMoney>
+    <techHediffsChance>0.05</techHediffsChance>
+    <techHediffsMoney>100~300</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>5~11</range>
+      </li>
+      <li>
+        <skill>Social</skill>
+        <range>8~15</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>5~10</range>
+      </li>
+      <li>
+        <skill>Intellectual</skill>
+        <range>6~13</range>
+      </li>
+    </skills>
+    <initialWillRange>4~8</initialWillRange>
+    <initialResistanceRange>16~24</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- Торговец: караванщик в плаще, припасы в инвентаре -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Trader</defName>
+    <label>kenosis trader</label>
+    <labelPlural>kenosis traders</labelPlural>
+    <combatPower>20</combatPower>
+    <isFighter>false</isFighter>
+    <trader>true</trader>
+    <gearHealthRange>0.5~1.8</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_CollarShirt</li>
+      <li>Apparel_Pants</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>Apparel_Duster</li>
+    </apparelRequired>
+    <apparelMoney>700~1200</apparelMoney>
+    <apparelColor>(0.73, 0.67, 0.57)</apparelColor>
+    <weaponTags>
+      <li>ShortShots</li>
+      <li>MedievalMeleeBasic</li>
+    </weaponTags>
+    <weaponMoney>150~300</weaponMoney>
+    <inventoryOptions>
+      <skipChance>0.4</skipChance>
+      <subOptionsTakeAll>
+        <li>
+          <thingDef>Silver</thingDef>
+          <countRange>30~80</countRange>
+        </li>
+        <li>
+          <thingDef>MedicineIndustrial</thingDef>
+          <countRange>8~20</countRange>
+        </li>
+        <li>
+          <thingDef>ComponentIndustrial</thingDef>
+          <countRange>5~12</countRange>
+        </li>
+        <li>
+          <thingDef>MealSurvivalPack</thingDef>
+          <countRange>5~15</countRange>
+        </li>
+        <li>
+          <thingDef>Chemfuel</thingDef>
+          <countRange>10~25</countRange>
+        </li>
+      </subOptionsTakeAll>
+    </inventoryOptions>
+    <skills>
+      <li>
+        <skill>Social</skill>
+        <range>10~18</range>
+      </li>
+      <li>
+        <skill>Intellectual</skill>
+        <range>5~12</range>
+      </li>
+      <li>
+        <skill>Shooting</skill>
+        <range>4~9</range>
+      </li>
+    </skills>
+    <initialWillRange>2~5</initialWillRange>
+    <initialResistanceRange>12~20</initialResistanceRange>
+  </PawnKindDef>
+
+  <!--
+    Единый голос: лидер фракции (factionLeader=true + FactionDef.fixedLeaderKinds).
+    Титул «the Voice» / «единый голос» берётся из идеологии (культура Kenotic).
+    Фуражка власти, плащ, бронежилет; спейсерское или биоферритное оружие.
+  -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_Voice</defName>
+    <label>Voice of the Kenoses</label>
+    <labelPlural>Voices of the Kenoses</labelPlural>
+    <combatPower>130</combatPower>
+    <isFighter>true</isFighter>
+    <factionLeader>true</factionLeader>
+    <gearHealthRange>1.0~3.0</gearHealthRange>
+    <apparelRequired>
+      <li>Apparel_CollarShirt</li>
+      <li>Apparel_Pants</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_Duster</li>
+      <li>Apparel_FlakVest</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Apparel_AuthorityCap</li>
+    </apparelRequired>
+    <apparelMoney>2000~3000</apparelMoney>
+    <apparelColor>(0.78, 0.72, 0.62)</apparelColor>
+    <weaponTags>
+      <li>SpacerGun</li>
+      <li>KEN_Bioferrite</li>
+    </weaponTags>
+    <weaponMoney>2400~4000</weaponMoney>
+    <techHediffsChance>0.35</techHediffsChance>
+    <techHediffsMoney>500~1200</techHediffsMoney>
+    <techHediffsTags>
+      <li>Advanced</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>12~18</range>
+      </li>
+      <li>
+        <skill>Social</skill>
+        <range>12~18</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>6~12</range>
+      </li>
+      <li>
+        <skill>Intellectual</skill>
+        <range>8~15</range>
+      </li>
+    </skills>
+    <initialWillRange>6~10</initialWillRange>
+    <initialResistanceRange>22~32</initialResistanceRange>
+  </PawnKindDef>
+
+</Defs>
