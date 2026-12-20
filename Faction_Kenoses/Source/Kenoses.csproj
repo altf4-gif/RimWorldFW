@@ -37,5 +37,9 @@
       <HintPath>$(RimWorldDir)\Mods\Harmony\1.6\Assemblies\0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="FoICore">
+      <HintPath>..\..\0_Core\Assemblies\FoICore.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 </Project>

@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!--
+    Химик #27: противогаз и токс-пакет из Biotech (если DLC установлен).
+    Меняем конфликтующие слоты (шлем -> противогаз, подсумок -> токс-пакет),
+    чтобы required apparel не выдавал Config error при загрузке.
+  -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="Apparel_GasMask"]</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>Defs/PawnKindDef[defName="KN_ChemTrooper"]/apparelRequired/li[.="Apparel_AdvancedHelmet"]</xpath>
+      <value><li>Apparel_GasMask</li></value>
+    </match>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="Apparel_PackTox"]</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>Defs/PawnKindDef[defName="KN_ChemTrooper"]/apparelRequired/li[.="VAEA_Apparel_AmmoPack"]</xpath>
+      <value><li>Apparel_PackTox</li></value>
+    </match>
+  </Operation>
+</Patch>

@@ -34,6 +34,14 @@ namespace Kenoses
                 {
                     plan = KenosesRaids.Create(parms, map, parms.faction, comp);
                     KenosesRaids.Plans.Add(parms, plan);
+                    try
+                    {
+                        KenosesShamanEvents.TryTriggerRandom(plan, map, comp);
+                    }
+                    catch (System.Exception ex)
+                    {
+                        Log.WarningOnce("[Kenoses] Random shaman event failed: " + ex.Message, 0x4B534852);
+                    }
                     // Base raid kind adjusts the points budget.
                     parms.points = Mathf.Max(1f, parms.points * plan.pointsFactor);
                     // Kenoses never retreat and do not shy away from a fight.
@@ -42,6 +50,11 @@ namespace Kenoses
                     RaidStrategyDef presetStrategy = parms.raidStrategy;
                     plan.strategy = presetStrategy != null ? presetStrategy : KenosesRaids.PickStrategy(plan, parms, groupKind);
                     parms.raidStrategy = plan.strategy;
+                    KenosesRaidGoals.RaidState goalState = KenosesRaidGoals.RegisterRaid(plan, map, parms.faction);
+                    if (goalState != null)
+                    {
+                        KenosesRaidGoals.ApplyParms(goalState.kind, parms);
+                    }
                     if (plan.wantsNight && !KenosesRaids.IsNight(map) && comp != null)
                     {
                         plan.deferredToNight = true;
@@ -72,6 +85,11 @@ namespace Kenoses
                         plan.strategy = KenosesRaids.PickStrategy(plan, parms, groupKind);
                     }
                     parms.raidStrategy = plan.strategy;
+                    KenosesRaidGoals.RaidState goalState = KenosesRaidGoals.RegisterRaid(plan, map, parms.faction);
+                    if (goalState != null)
+                    {
+                        KenosesRaidGoals.ApplyParms(goalState.kind, parms);
+                    }
                     if (!plan.deferredToNight)
                     {
                         TryDeferForBarrage(parms, plan, map, comp);
@@ -111,11 +129,8 @@ namespace Kenoses
             int delay = KenosesRaidExecutor.StartBarragePhase(map, parms.faction, comp, plan);
             plan.barragePhasePending = true;
             plan.deferredToNight = false;
-            if (parms.raidArrivalMode != null)
-            {
-                plan.deferredArrivalMode = parms.raidArrivalMode;
-                parms.raidArrivalMode = null;
-            }
+            plan.deferredArrivalMode = PawnsArrivalModeDefOf.EdgeWalkIn;
+            parms.raidArrivalMode = null;
             comp.EnqueueBarrageRaid(parms, plan, GenTicks.TicksAbs + delay);
             Log.Message("[Kenoses] Barrage phase started for " + plan + "; ground assault in " + delay + " ticks");
         }
@@ -130,10 +145,23 @@ namespace Kenoses
     {
         private static bool Prefix(IncidentParms parms, ref bool __result)
         {
-            KenosesRaidPlan plan;
-            if (parms != null && KenosesRaids.TryGetPlan(parms, out plan) && (plan.deferredToNight || plan.barragePhasePending))
+            if (parms == null)
             {
-                __result = false;
+                return true;
+            }
+            KenosesRaidPlan plan;
+            if (KenosesRaids.TryGetPlan(parms, out plan))
+            {
+                if (plan.deferredToNight || plan.barragePhasePending)
+                {
+                    __result = false;
+                    return false;
+                }
+                // Kenoses raids always walk in on foot from a random map edge: never center drop,
+                // edge drop, emerge from water or any other arrival mode rolled by vanilla.
+                plan.deferredArrivalMode = null;
+                parms.raidArrivalMode = PawnsArrivalModeDefOf.EdgeWalkIn;
+                __result = true;
                 return false;
             }
             return true;
@@ -205,8 +233,11 @@ namespace Kenoses
             plan.strikeDone = true;
             int now = GenTicks.TicksAbs;
             int latestEnd = now;
+            bool oil = KenosesMultipliers.IsOilSpill(plan);
             const int MaxTotalShells = 140;
-            int budget = MaxTotalShells;
+            int budget = oil ? 100000 : MaxTotalShells;
+            int initial = Rand.RangeInclusive(45, 60);
+            int salvoInterval = Rand.RangeInclusive(5, 8);
 
             // #15 missile-artillery strike: IRBM when available, otherwise a heavy scripted barrage.
             if (plan.Has(KenosesConstants.ModMissileStrike))
@@ -221,7 +252,7 @@ namespace Kenoses
                 {
                     int repeats = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.SalvoRepeats), 1, 8);
                     int perSalvo = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketsPerSalvo) * (plan.mergedStrike ? 2 : 1), 4, 30);
-                    int end = ScheduleSalvos(comp, map, repeats, perSalvo, plan.mergedStrike ? 4.8f : 4.2f, plan.mergedStrike ? 85 : 75, now + 180, 55, ref budget);
+                    int end = ScheduleSalvos(comp, map, repeats, perSalvo, plan.mergedStrike ? 4.8f : 4.2f, plan.mergedStrike ? 85 : 75, initial, salvoInterval, ref budget);
                     latestEnd = Mathf.Max(latestEnd, end);
                 }
             }
@@ -236,38 +267,56 @@ namespace Kenoses
                 int perSalvo = 0;
                 int damage = 65;
                 float radius = 3.6f;
-                if (rszo)
+                if (oil)
                 {
-                    int launchers = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketArtillery), 1, 24);
-                    int rounds = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketsPerSalvo), 1, 16);
-                    perSalvo += launchers * rounds;
-                    repeats = Mathf.Max(repeats, Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.SalvoRepeats), 1, 8));
-                    damage = 80;
-                    radius = 4.2f;
+                    // "We found oil!" grade: 100-250 rockets in total, fired in fast salvos of ~12.
+                    int total = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketsPerSalvo), 100, 250);
+                    int chunks = Mathf.CeilToInt(total / 12f);
+                    perSalvo = Mathf.CeilToInt(total / (float)chunks);
+                    repeats = chunks;
+                    damage = Mathf.Max(damage, 70);
+                    radius = Mathf.Max(radius, 4.0f);
+                    budget = 100000;
                 }
-                if (rocket)
+                else
                 {
-                    int rounds = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketsPerSalvo), 1, 16);
-                    perSalvo += Mathf.Max(4, rounds);
-                    repeats = Mathf.Max(repeats, Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.SalvoRepeats), 1, 8));
-                    damage = Mathf.Max(damage, 65);
-                    radius = Mathf.Max(radius, 3.8f);
+                    if (rszo)
+                    {
+                        int launchers = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketArtillery), 1, 24);
+                        int rounds = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketsPerSalvo), 1, 16);
+                        perSalvo += launchers * rounds;
+                        repeats = Mathf.Max(repeats, Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.SalvoRepeats), 1, 8));
+                        damage = 80;
+                        radius = 4.2f;
+                    }
+                    if (rocket)
+                    {
+                        int rounds = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketsPerSalvo), 1, 16);
+                        perSalvo += Mathf.Max(4, rounds);
+                        repeats = Mathf.Max(repeats, Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.SalvoRepeats), 1, 8));
+                        damage = Mathf.Max(damage, 65);
+                        radius = Mathf.Max(radius, 3.8f);
+                    }
+                    if (artillery)
+                    {
+                        int guns = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Artillery), 1, 15);
+                        perSalvo += Mathf.Max(3, guns * 2);
+                        damage = Mathf.Max(damage, 60);
+                        radius = Mathf.Max(radius, 3.4f);
+                    }
+                    perSalvo = Mathf.Clamp(perSalvo, 1, 36);
                 }
-                if (artillery)
-                {
-                    int guns = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Artillery), 1, 15);
-                    perSalvo += Mathf.Max(3, guns * 2);
-                    damage = Mathf.Max(damage, 60);
-                    radius = Mathf.Max(radius, 3.4f);
-                }
-                perSalvo = Mathf.Clamp(perSalvo, 1, 36);
-                int end = ScheduleSalvos(comp, map, repeats, perSalvo, radius, damage, now + 140, 55, ref budget);
+                int end = ScheduleSalvos(comp, map, repeats, perSalvo, radius, damage, initial, salvoInterval, ref budget);
                 latestEnd = Mathf.Max(latestEnd, end);
             }
 
             SendBarrageWarning(map);
-            int pause = Rand.RangeInclusive(375, 750); // 15-30 seconds
-            return Mathf.Max(1, latestEnd - now) + pause;
+            int pause = Rand.RangeInclusive(60, 120); // 2.4-4.8 seconds after the last shell
+            int totalWait = Mathf.Max(1, latestEnd - now) + pause;
+            // Safety cap: the ground assault never waits longer than 15 seconds for ordinary raids
+            // (20-25 s for the "We found oil!" salvo).
+            int cap = oil ? 625 : 375;
+            return Mathf.Clamp(totalWait, 60, cap);
         }
 
         private static int ScheduleSalvos(KenosesWorldComp comp, Map map, int repeats, int shellsPerSalvo, float radius, int damage, int initialDelay, int interval, ref int budget)
@@ -284,7 +333,7 @@ namespace Kenoses
                 int endTick = comp.ScheduleBarrageTimed(map, shells, radius, damage, cursor, interval);
                 budget -= shells;
                 end = Mathf.Max(end, endTick);
-                cursor = Mathf.Max(1, endTick - GenTicks.TicksAbs) + 120;
+                cursor = Mathf.Max(1, endTick - GenTicks.TicksAbs) + Mathf.Max(15, interval * 3);
                 if (s + 1 < repeats)
                 {
                     cursor += 0;
@@ -320,6 +369,11 @@ namespace Kenoses
                 return;
             }
             Faction faction = parms.faction;
+            KenosesRaidGoals.RaidState goalState = KenosesRaidGoals.RegisterRaid(plan, map, faction);
+            if (goalState != null)
+            {
+                KenosesRaidGoals.ApplyParms(goalState.kind, parms);
+            }
 
             // Anchor: first spawned member of the main raid group, otherwise the raid spawn center.
             IntVec3 anchor = IntVec3.Invalid;
@@ -332,10 +386,20 @@ namespace Kenoses
                     break;
                 }
             }
+            if (!anchor.IsValid && parms.spawnCenter.IsValid)
+            {
+                anchor = parms.spawnCenter;
+            }
             if (!anchor.IsValid)
             {
-                anchor = parms.spawnCenter.IsValid ? parms.spawnCenter : map.Center;
+                KenosesStrikeTargets.TryFindAnchorCell(map, out anchor);
             }
+            if (!anchor.IsValid)
+            {
+                anchor = map.Center;
+            }
+            parms.spawnCenter = anchor;
+            parms.spawnRotation = KenosesStrikeTargets.FacingToColony(map, anchor);
 
             // 1) Infantry multiplier: bring the regular infantry up to the rolled pawn count.
             int targetInfantry = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Infantry), 1, 240);
@@ -378,46 +442,68 @@ namespace Kenoses
             {
                 string[] tankExtras = plan.Has(KenosesConstants.ModFlamethrower) ? new[] { "VVE_Bunsen" } : null;
                 armorCount = Mathf.Clamp(armorCount, 1, 40);
-                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.Tank, armorCount, tankExtras, false);
+                SpawnVehiclePool(plan, KenosesMultipliers.Armor, faction, map, anchor, allVehicles, KenosesVehiclePool.Tank, armorCount, tankExtras, false);
             }
             if (plan.Has(KenosesConstants.ModMotorized))
             {
                 int moto = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Moto), 1, 30);
-                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.Moto, moto, null, false);
+                SpawnVehiclePool(plan, KenosesMultipliers.Moto, faction, map, anchor, allVehicles, KenosesVehiclePool.Moto, moto, null, false);
             }
             if (plan.HasBase(KenosesConstants.BaseHelicopters))
             {
                 int heli = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Helicopters), 1, 20);
-                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.Helicopter, heli, null, false);
+                try
+                {
+                    KenosesAirSupport.LaunchHelicopters(plan, faction, map, anchor, heli);
+                }
+                catch (System.Exception ex)
+                {
+                    Log.WarningOnce("[Kenoses] Helicopter launch failed: " + ex.Message, 0x4B48454C);
+                }
             }
             if (plan.HasBase(KenosesConstants.BaseTyapLyap))
             {
                 int tyap = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.TyapLyap), 1, 40);
-                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.TyapLyap, tyap, null, false);
+                SpawnVehiclePool(plan, KenosesMultipliers.TyapLyap, faction, map, anchor, allVehicles, KenosesVehiclePool.TyapLyap, tyap, null, false);
             }
             if (plan.HasBase(KenosesConstants.BaseArtillery))
             {
                 int guns = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Artillery), 1, 20);
-                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.Artillery, guns, null, false);
+                SpawnVehiclePool(plan, KenosesMultipliers.Artillery, faction, map, anchor, allVehicles, KenosesVehiclePool.Artillery, guns, null, false);
                 TryPlaceArtilleryFortifications(map, anchor);
             }
             if (plan.Has(KenosesConstants.ModWater))
             {
                 int boats = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Boats), 1, 20);
-                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.Boat, boats, null, true);
+                try
+                {
+                    KenosesBoats.Launch(plan, faction, map, anchor, boats);
+                }
+                catch (System.Exception ex)
+                {
+                    Log.WarningOnce("[Kenoses] Boat launch failed: " + ex.Message, 0x4B424F41);
+                }
             }
             if (plan.Has(KenosesConstants.ModDesant))
             {
                 int aircraft = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Desant), 1, 24);
-                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.Desant, aircraft, null, false);
+                try
+                {
+                    KenosesAirSupport.LaunchPlanes(plan, faction, map, aircraft);
+                }
+                catch (System.Exception ex)
+                {
+                    Log.WarningOnce("[Kenoses] Plane launch failed: " + ex.Message, 0x4B504C4E);
+                }
             }
             if (plan.Has(KenosesConstants.ModRocketSalvo))
             {
                 int launchers = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RocketArtillery), 1, 20);
-                SpawnVehiclePool(faction, map, anchor, allVehicles, KenosesVehiclePool.RocketSalvo, launchers, null, false);
+                SpawnVehiclePool(plan, KenosesMultipliers.RocketArtillery, faction, map, anchor, allVehicles, KenosesVehiclePool.RocketSalvo, launchers, null, false);
             }
             if (allVehicles.Count > 0)
             {
+                KenosesVehiclePainter.PaintAll(allVehicles);
                 plan.vehicleRaidTriggered = true;
                 if (!KenosesReflection.TryCreateVrfLord(faction, map, allVehicles, 30000))
                 {
@@ -436,6 +522,7 @@ namespace Kenoses
                         }
                     }
                 }
+                KenosesVehiclePainter.PaintAll(allVehicles);
             }
 
             // 3) Specialised infantry squads (base kinds + multiplier-driven specialists).
@@ -452,6 +539,86 @@ namespace Kenoses
                     continue;
                 }
                 spawnedExtras += SpawnInfantry(pawns, parms, map, anchor, kind.defName, count, 10f, false);
+            }
+
+            // 3b) New raid specials: flamethrower arson (#5), chem (#27), EMP (#28), foothold base (#20), beasts (#29).
+            try
+            {
+                if (plan.Has(KenosesConstants.ModFlamethrower))
+                {
+                    KenosesArson.Enable(map, 5 * 60000);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] Arson enable failed: " + ex.Message, 0x4B415253);
+            }
+            KenosesWorldComp hazardComp = Find.World != null ? Find.World.GetComponent<KenosesWorldComp>() : null;
+            try
+            {
+                if (plan.Has(KenosesConstants.ModChem))
+                {
+                    KenosesHazards.ApplyChem(map, hazardComp);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] Chem special failed: " + ex.Message, 0x4B434853);
+            }
+            try
+            {
+                if (plan.Has(KenosesConstants.ModEMP))
+                {
+                    KenosesHazards.ApplyEmp(map, hazardComp);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] EMP special failed: " + ex.Message, 0x4B454D53);
+            }
+            try
+            {
+                if (plan.HasBase(KenosesConstants.BaseFoothold))
+                {
+                    KenosesFoothold.TryEstablish(plan, faction, map, anchor);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] Foothold special failed: " + ex.Message, 0x4B464853);
+            }
+            try
+            {
+                if (plan.Has(KenosesConstants.ModBeasts))
+                {
+                    KenosesBeasts.Spawn(plan, faction, map, anchor);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] Beasts special failed: " + ex.Message, 0x4B425353);
+            }
+            try
+            {
+                if (plan.HasBase(KenosesConstants.BaseHobo))
+                {
+                    KenosesHobo.Spawn(plan, faction, map, anchor, pawns, parms);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] Hobo raid failed: " + ex.Message, 0x4B484F42);
+            }
+            try
+            {
+                if (plan.Has(KenosesConstants.ModMarksman))
+                {
+                    KenosesMarksmanDrop.Drop(plan, faction, map, anchor);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] Sniper drop failed: " + ex.Message, 0x4B534E49);
             }
 
             // 4) Rocket barrage (#6) / missile-artillery strike (#15): only when the barrage-first phase
@@ -485,17 +652,142 @@ namespace Kenoses
                 }
             }
 
+            // 4b) Chemical protection (#27): gas masks and tox packs for every Kenoses pawn except hobos.
+            if (plan.Has(KenosesConstants.ModChem))
+            {
+                KenosesGear.MarkChemMap(map, true);
+                KenosesGear.ApplyToMap(map, faction);
+                try
+                {
+                    KenosesHazards.ApplyChemTrails(pawns);
+                }
+                catch (System.Exception ex)
+                {
+                    Log.WarningOnce("[Kenoses] Chem trail assignment failed: " + ex.Message, 0x4B435452);
+                }
+            }
+            // 4c) Massive raids (#10) and hobo raids (#21): raiders never flee individually;
+            // the hobo crowd (and its raid) attacks the colony relentlessly — no time-out, no
+            // kidnapping/stealing detours, no give-up retreat.
+            if (KenosesDestruction.IsMassiveRaid(plan) || plan.Has(KenosesConstants.BaseHobo))
+            {
+                parms.raidNeverFleeIndividual = true;
+            }
+            if (plan.Has(KenosesConstants.BaseHobo))
+            {
+                parms.canTimeoutOrFlee = false;
+                parms.canKidnap = false;
+                parms.canSteal = false;
+            }
+
+            // 5) Air coordinator: hold the ground troops briefly while helicopters/planes arrive and
+            // repaint late-spawned vehicles for a few seconds.
+            try
+            {
+                SpawnAirCoordinator(plan, parms, map, anchor, pawns, allVehicles.Count > 0);
+            }
+            catch (System.Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] Air coordinator failed: " + ex.Message, 0x4B414952);
+            }
+
             Log.Message("[Kenoses] Raid extras: vehicles=" + plan.vehicleRaidTriggered + " (" + allVehicles.Count + "), extraPawns=" + spawnedExtras
                 + ", strikeDone=" + plan.strikeDone + " for " + plan);
         }
 
-        private static void SpawnVehiclePool(Faction faction, Map map, IntVec3 anchor, List<Pawn> allVehicles, KenosesVehiclePool pool, int count, string[] extraDefs, bool preferWater)
+        private static void SpawnAirCoordinator(KenosesRaidPlan plan, IncidentParms parms, Map map, IntVec3 anchor, List<Pawn> pawns, bool hasVehicles)
+        {
+            if (plan == null || parms == null || map == null)
+            {
+                return;
+            }
+            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail("KenosesAirMarker");
+            if (def == null)
+            {
+                return;
+            }
+            bool air = plan.HasBase(KenosesConstants.BaseHelicopters) || plan.Has(KenosesConstants.ModDesant);
+            int hold = air ? Rand.RangeInclusive(150, 210) : 0;
+            int repaint = (air || hasVehicles) ? 200 : 0;
+            if (hold <= 0 && repaint <= 0)
+            {
+                return;
+            }
+            IntVec3 cell = anchor.IsValid ? anchor : map.Center;
+            if (!cell.InBounds(map))
+            {
+                cell = map.Center;
+            }
+            Thing t = GenSpawn.Spawn(def, cell, map, WipeMode.Vanish);
+            KenosesAirCoordinator c = t as KenosesAirCoordinator;
+            if (c != null)
+            {
+                c.Configure(parms.faction, hold, repaint, pawns);
+            }
+        }
+
+        /// <summary>
+        /// Emergency ground-phase spawn used when a deferred raid cannot be re-executed through the
+        /// vanilla IncidentWorker (for example after a save/load with a changed arrival mode).
+        /// </summary>
+        public static void SpawnFallback(KenosesRaidPlan plan, IncidentParms parms, Map map)
+        {
+            if (plan == null || parms == null || map == null)
+            {
+                return;
+            }
+            plan.assaultPhase = true;
+            plan.barragePhasePending = false;
+            plan.deferredToNight = false;
+            if (parms.faction == null)
+            {
+                parms.faction = KenosesWorldUtility.KenosesFaction;
+            }
+            Faction faction = parms.faction;
+            if (faction == null)
+            {
+                return;
+            }
+            IntVec3 anchor;
+            if (!KenosesStrikeTargets.TryFindAnchorCell(map, out anchor))
+            {
+                anchor = map.Center;
+            }
+            parms.spawnCenter = anchor;
+            parms.raidArrivalMode = PawnsArrivalModeDefOf.EdgeWalkIn;
+            List<Pawn> fallbackPawns = new List<Pawn>();
+            int count = Mathf.Clamp(KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Infantry), 2, 60);
+            SpawnInfantry(fallbackPawns, parms, map, anchor, "KN_Legionary", count, 16f, true);
+            if (fallbackPawns.Count > 0)
+            {
+                try
+                {
+                    LordJob_AssaultColony job = KenosesRaidGoals.CreateAssaultJob(faction, map);
+                    LordMaker.MakeNewLord(faction, job, map, fallbackPawns);
+                }
+                catch
+                {
+                }
+            }
+            if (!plan.extrasApplied)
+            {
+                plan.extrasApplied = true;
+                ApplyExtras(plan, parms, fallbackPawns, map);
+            }
+            Log.Message("[Kenoses] Fallback ground phase spawned " + fallbackPawns.Count + " pawns for " + plan);
+        }
+
+        private static void SpawnVehiclePool(KenosesRaidPlan plan, int cat, Faction faction, Map map, IntVec3 anchor, List<Pawn> allVehicles, KenosesVehiclePool pool, int count, string[] extraDefs, bool preferWater)
         {
             if (count <= 0)
             {
                 return;
             }
-            List<string> picked = KenosesVehiclePools.Pick(pool, count, extraDefs);
+            List<string> picked = KenosesVehiclePools.PickForPlan(map, plan, pool, count, cat, extraDefs);
+            if (picked == null || picked.Count == 0)
+            {
+                picked = KenosesVehiclePools.Pick(pool, count, extraDefs);
+            }
             if (picked.Count == 0)
             {
                 return;
@@ -508,6 +800,7 @@ namespace Kenoses
                 {
                     if (vehicles[i] != null)
                     {
+                        KenosesVehiclePainter.Paint(vehicles[i]);
                         allVehicles.Add(vehicles[i]);
                     }
                 }
@@ -544,8 +837,16 @@ namespace Kenoses
                     {
                         continue;
                     }
-                    IntVec3 cell = CellFinder.RandomClosewalkCellNear(anchor, map, Mathf.Max(4, (int)radius), c => c.Walkable(map));
-                    GenSpawn.Spawn(pawn, cell, map, parms.spawnRotation);
+                    IntVec3 cell;
+                    if (!CellFinder.TryRandomClosewalkCellNear(anchor, map, Mathf.Max(4, (int)radius), out cell, c => c.InBounds(map) && c.Walkable(map)))
+                    {
+                        cell = anchor.IsValid && anchor.InBounds(map) ? anchor : map.Center;
+                    }
+                    if (GenSpawn.Spawn(pawn, cell, map, parms.spawnRotation) != pawn)
+                    {
+                        pawn.Destroy(DestroyMode.Vanish);
+                        continue;
+                    }
                     pawns.Add(pawn);
                     if (parms.pawnGroups != null)
                     {
@@ -582,7 +883,8 @@ namespace Kenoses
                     {
                         continue;
                     }
-                    Thing t = GenSpawn.Spawn(barricade, cell, map);
+                    ThingDef stuff = barricade.MadeFromStuff ? GenStuff.DefaultStuffFor(barricade) : null;
+                    Thing t = GenSpawn.Spawn(ThingMaker.MakeThing(barricade, stuff), cell, map);
                     if (t != null)
                     {
                         placed++;

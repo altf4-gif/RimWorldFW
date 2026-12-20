@@ -54,6 +54,7 @@
   <KN_TestMenu_TeleportPawnsOk>Moved {0} pawn(s) to {1}</KN_TestMenu_TeleportPawnsOk>
 
   <!-- raids tab -->
+  <KN_TestMenu_Raids_Step1Hq>Step 1 — HQ of bases (raids 1–4, 10) (Shift+click to combine):</KN_TestMenu_Raids_Step1Hq>
   <KN_TestMenu_Raids_Step1>Step 1 — base raid type (Shift+click to combine):</KN_TestMenu_Raids_Step1>
   <KN_TestMenu_Raids_Step2>Step 2 — modifiers (click = single, Shift+click = toggle multiple):</KN_TestMenu_Raids_Step2>
   <KN_TestMenu_Raids_Step3>Step 3 — target map and points:</KN_TestMenu_Raids_Step3>
@@ -93,6 +94,7 @@
   <KN_TestMenu_Raids_RandomLaunched>Random raid ({0} pts) launched</KN_TestMenu_Raids_RandomLaunched>
   <KN_TestMenu_Raids_Err_IneligibleArmored>Reinforced armor raid (#14) requires at least 800 points (enable forcing to bypass)</KN_TestMenu_Raids_Err_IneligibleArmored>
   <KN_TestMenu_Raids_Err_IneligibleStrike>Missile strike (#15) needs a missile silo on a Kenoses capital/city and no active cooldown on the target (enable forcing to bypass)</KN_TestMenu_Raids_Err_IneligibleStrike>
+  <KN_TestMenu_Raids_Err_NO_ROBOTS>EMP raid (#28) requires player mechanoids/robots on the map</KN_TestMenu_Raids_Err_NO_ROBOTS>
   <KN_TestMenu_PendingRaids>Pending night raids: {0}</KN_TestMenu_PendingRaids>
   <KN_TestMenu_NoPendingRaids>  none</KN_TestMenu_NoPendingRaids>
   <KN_TestMenu_PendingNow>Run now</KN_TestMenu_PendingNow>
@@ -194,9 +196,13 @@
   <KN_TestMenu_Raids_Base_17>17. Helicopters</KN_TestMenu_Raids_Base_17>
   <KN_TestMenu_Raids_Base_18>18. Tanks</KN_TestMenu_Raids_Base_18>
   <KN_TestMenu_Raids_Base_19>19. Tyap-lyap</KN_TestMenu_Raids_Base_19>
+  <KN_TestMenu_Raids_Base_20>20. Fortified foothold</KN_TestMenu_Raids_Base_20>
   <KN_TestMenu_Raids_Mod_24>24. Airborne assault</KN_TestMenu_Raids_Mod_24>
   <KN_TestMenu_Raids_Mod_25>25. Water raid</KN_TestMenu_Raids_Mod_25>
   <KN_TestMenu_Raids_Mod_26>26. RSZO rocket salvo</KN_TestMenu_Raids_Mod_26>
+  <KN_TestMenu_Raids_Mod_27>27. Chem troopers</KN_TestMenu_Raids_Mod_27>
+  <KN_TestMenu_Raids_Mod_28>28. EMP troopers</KN_TestMenu_Raids_Mod_28>
+  <KN_TestMenu_Raids_Mod_29>29. Beasts</KN_TestMenu_Raids_Mod_29>
   <KN_TestMenu_Raids_BasesHint>Click = one base kind, Shift+click = combine several base kinds.</KN_TestMenu_Raids_BasesHint>
   <KN_TestMenu_Raids_WeightTip>Natural selection weight: {0}</KN_TestMenu_Raids_WeightTip>
   <KN_TestMenu_Raids_BaseTip_1>Reconnaissance in force: a probing attack with a reduced points budget (x0.65) and a smart approach.</KN_TestMenu_Raids_BaseTip_1>
@@ -208,6 +214,7 @@
   <KN_TestMenu_Raids_BaseTip_17>Helicopters: a helicopter group (Cherokee/Mosquito/Louie) lands troops and attacks from the air.</KN_TestMenu_Raids_BaseTip_17>
   <KN_TestMenu_Raids_BaseTip_18>Tanks: a tank group (Roadkill/Bulldog/Marshal/Badger/Paladin); requires 800+ points (+12%).</KN_TestMenu_Raids_BaseTip_18>
   <KN_TestMenu_Raids_BaseTip_19>Tyap-lyap: a motley convoy of light vehicles (Hermano/Springbok/BangBus/Dirtbike/Prowler/Traveller/Mule/Wagon/BigRig/Nomad) with infantry support (-18% points).</KN_TestMenu_Raids_BaseTip_19>
+  <KN_TestMenu_Raids_BaseTip_20>Fortified foothold: a strongpoint is set up 25-40 cells from the colony edge (not in the centre). Sappers dig trenches, lay razor wire and sandbags, and set up turrets (vanilla fallback if mods are missing); the garrison holds the strongpoint while a separate group storms the colony.</KN_TestMenu_Raids_BaseTip_20>
   <KN_TestMenu_Raids_ModTip_5>Flamethrower sweep: flamethrower squads; adds the VVE Bunsen tank when tanks are present.</KN_TestMenu_Raids_ModTip_5>
   <KN_TestMenu_Raids_ModTip_6>Rocket salvo: bombards the colony first, then the ground assault follows; rocketmen, rockets per salvo and salvo repeats are scaled by the multipliers.</KN_TestMenu_Raids_ModTip_6>
   <KN_TestMenu_Raids_ModTip_7>Grenade launcher raid: grenadier squads.</KN_TestMenu_Raids_ModTip_7>
@@ -218,9 +225,12 @@
   <KN_TestMenu_Raids_ModTip_13>Motorized rifle raid: VVE motorized group (Snatcher/Tango/Roadrunner/Charley/Wisent/Highwayman/Prowler/Dirtbike/BangBus); excluded with #14.</KN_TestMenu_Raids_ModTip_13>
   <KN_TestMenu_Raids_ModTip_14>Reinforced armored raid: VVE tank group (Roadkill/Bulldog/Badger/Paladin/Marshal/Highwayman); needs 800+ points; with #13 keeps only #14 as reinforced armor.</KN_TestMenu_Raids_ModTip_14>
   <KN_TestMenu_Raids_ModTip_15>Rocket-artillery strike: an IRBM / missile-artillery strike first (24 h cooldown), then the ground assault.</KN_TestMenu_Raids_ModTip_15>
-  <KN_TestMenu_Raids_ModTip_24>Airborne assault: air transports (Warbird/Smuggler/Frog/Toad) land 3-5 troops each.</KN_TestMenu_Raids_ModTip_24>
+  <KN_TestMenu_Raids_ModTip_24>Airborne assault: 1-3 plane flights cross the map from left to right and drop paratroopers (Handley Page drops 50 with Many+), then leave past the right edge; helicopters land infantry at the colony and stay as beige vehicles.</KN_TestMenu_Raids_ModTip_24>
   <KN_TestMenu_Raids_ModTip_25>Water raid: boats (Trawler/Dinghy) deliver landing parties.</KN_TestMenu_Raids_ModTip_25>
-  <KN_TestMenu_Raids_ModTip_26>RSZO salvo: rocket-launcher vehicles (Scytheman/Burya/Udar/Goliath/Toad) fire rocket salvos first, then the ground assault follows.</KN_TestMenu_Raids_ModTip_26>
+  <KN_TestMenu_Raids_ModTip_26>RSZO salvo: rocket-launcher vehicles (Scytheman/Burya/Udar/Goliath) fire rocket salvos first, then the ground assault follows.</KN_TestMenu_Raids_ModTip_26>
+  <KN_TestMenu_Raids_ModTip_27>Chem troopers: KN_ChemTrooper squads in gas masks with tox grenade launchers/grenades, toxic shell salvos on the outskirts, and NoxiousHaze for 6-12 hours (no tox rain); about 20% of the raid's fighters leave a trail of tox gas while advancing.</KN_TestMenu_Raids_ModTip_27>
+  <KN_TestMenu_Raids_ModTip_28>EMP troopers: KN_EMP squads with EMP launchers/grenades and EMP shell salvos. Only available when you have mechanoids/robots on the map.</KN_TestMenu_Raids_ModTip_28>
+  <KN_TestMenu_Raids_ModTip_29>Beasts: 1-2 manhunter species per raid from Warg, Boomalope, Wolf_Great, Toxalope, Gorilla, Mastodon, Tiger, Alligator (plus a rare Thrumbo pack), released at the map edge.</KN_TestMenu_Raids_ModTip_29>
   <KN_TestMenu_Raids_Multipliers>Step 2b — multipliers (left click = next grade, right click = previous, Auto = weighted roll):</KN_TestMenu_Raids_Multipliers>
   <KN_TestMenu_Raids_MultipliersReset>Reset all multipliers to Auto</KN_TestMenu_Raids_MultipliersReset>
   <KN_TestMenu_Raids_MultiplierHint>Multipliers scale specific parts of the raid: infantry, vehicles, salvos, specialists, artillery and mega soldiers.</KN_TestMenu_Raids_MultiplierHint>
@@ -243,6 +253,9 @@
   <KN_Mult_Cat_Artillery>Artillery</KN_Mult_Cat_Artillery>
   <KN_Mult_Cat_Melee>Melee fighters</KN_Mult_Cat_Melee>
   <KN_Mult_Cat_MegaSoldiers>Mega soldiers</KN_Mult_Cat_MegaSoldiers>
+  <KN_Mult_Cat_Chemists>Chem troopers</KN_Mult_Cat_Chemists>
+  <KN_Mult_Cat_EMP>EMP troopers</KN_Mult_Cat_EMP>
+  <KN_Mult_Cat_Beasts>Beasts</KN_Mult_Cat_Beasts>
   <KN_MultGrade_Normal>Normal</KN_MultGrade_Normal>
   <KN_MultGrade_VerySmall>Very small</KN_MultGrade_VerySmall>
   <KN_MultGrade_Small>Small</KN_MultGrade_Small>
@@ -254,4 +267,34 @@
   <KN_BarrageWarningLabel>Artillery barrage incoming!</KN_BarrageWarningLabel>
   <KN_BarrageWarningText>Kenoses spotters have marked your colony. Shells are already inbound — the ground assault will begin after the last salvo lands. Brace for impact!</KN_BarrageWarningText>
   <KN_TestMenu_Raids_LaunchHint>The launch buttons are pinned at the top of this tab; target map and points are selected below.</KN_TestMenu_Raids_LaunchHint>
+  <KN_Mult_Cat_Hobo>Hobos</KN_Mult_Cat_Hobo>
+  <KN_Mult_Cat_Construction>Foothold construction</KN_Mult_Cat_Construction>
+  <KN_Mult_Cat_RPG>RPG troopers</KN_Mult_Cat_RPG>
+  <KN_MultGrade_Oil>We found oil!</KN_MultGrade_Oil>
+  <KN_MultGrade_Zoo>Zoo</KN_MultGrade_Zoo>
+  <KN_TestMenu_Raids_Base_21>21. Hobo raid</KN_TestMenu_Raids_Base_21>
+  <KN_TestMenu_Raids_BaseTip_21>Hobo raid: 10-30 / 40-75 / 100-125 / 125-250 / 250-500 unarmed humanlikes of random races in orange prison jumpsuits, no weapons; they just rush the colony.</KN_TestMenu_Raids_BaseTip_21>
+  <KN_TestMenu_Raids_Mod_30>30. RPG troopers</KN_TestMenu_Raids_Mod_30>
+  <KN_TestMenu_Raids_ModTip_30>RPG troopers: 2-4 / 4-8 / 8-14 / 14-22 / 22-35 fighters with RPG launchers (VWE). They target only player buildings and walls, not colonists.</KN_TestMenu_Raids_ModTip_30>
+  <KN_Shaman_LetterTitle>Shamanic omen</KN_Shaman_LetterTitle>
+  <KN_Shaman_LetterText>The Kenoses shamans perform a ritual. Phenomena: {0}.
+
+The effects will last 3 days before the raid and 2 days after it. Prepare!</KN_Shaman_LetterText>
+  <KN_Shaman_RaidLetterTitle>The ritual raid has come</KN_Shaman_RaidLetterTitle>
+  <KN_Shaman_RaidLetterText>Under cover of the shamanic phenomena the Kenoses strike force is approaching the colony.</KN_Shaman_RaidLetterText>
+  <KN_Shaman_Evt_Cold>Shamanic cold (-30°C)</KN_Shaman_Evt_Cold>
+  <KN_Shaman_Evt_SolarFlare>Solar flare</KN_Shaman_Evt_SolarFlare>
+  <KN_Shaman_Evt_HeatWave>Shamanic heat (+27°C)</KN_Shaman_Evt_HeatWave>
+  <KN_Shaman_Evt_ToxicFallout>Toxic fallout</KN_Shaman_Evt_ToxicFallout>
+  <KN_Shaman_Evt_DryThunderstorm>Dry thunderstorm</KN_Shaman_Evt_DryThunderstorm>
+  <KN_Shaman_Evt_MechCluster>Mech cluster</KN_Shaman_Evt_MechCluster>
+  <KN_Shaman_Evt_Infestation>Infestation</KN_Shaman_Evt_Infestation>
+  <KN_Shaman_Evt_PsychicRage>Psychic animal rage</KN_Shaman_Evt_PsychicRage>
+  <KN_Shaman_Evt_Zombies>Zombies (shamblers)</KN_Shaman_Evt_Zombies>
+  <KN_TestMenu_Shaman_Header>Shaman events (3 days before the raid + 2 days after):</KN_TestMenu_Shaman_Header>
+  <KN_TestMenu_Shaman_Start>Start shaman event + scheduled raid (3 days)</KN_TestMenu_Shaman_Start>
+  <KN_TestMenu_Shaman_EffectsOnly>Effects only (2 days, no raid)</KN_TestMenu_Shaman_EffectsOnly>
+  <KN_TestMenu_Shaman_Stop>Stop shaman events</KN_TestMenu_Shaman_Stop>
+  <KN_TestMenu_Shaman_Started>Shaman events started.</KN_TestMenu_Shaman_Started>
+  <KN_TestMenu_Shaman_Stopped>Shaman events stopped.</KN_TestMenu_Shaman_Stopped>
 </LanguageData>

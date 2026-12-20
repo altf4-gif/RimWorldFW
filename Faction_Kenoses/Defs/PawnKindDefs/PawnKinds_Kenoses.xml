@@ -251,6 +251,50 @@
     <initialResistanceRange>16~25</initialResistanceRange>
   </PawnKindDef>
 
+  <!-- РПГ-боец #30: броня, подсумок; РПГ/реактивный гранатомёт (VWE), бьёт только по постройкам игрока -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_RPG</defName>
+    <label>kenosis RPG trooper</label>
+    <labelPlural>kenosis RPG troopers</labelPlural>
+    <combatPower>110</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.8~2.2</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_FlakJacket</li>
+      <li>Apparel_AdvancedHelmet</li>
+      <li>VAEA_Apparel_AmmoPack</li>
+    </apparelRequired>
+    <apparelMoney>1500~2400</apparelMoney>
+    <apparelColor>(0.66, 0.60, 0.50)</apparelColor>
+    <weaponTags>
+      <li>KEN_RPG</li>
+    </weaponTags>
+    <weaponMoney>900~2000</weaponMoney>
+    <techHediffsChance>0.10</techHediffsChance>
+    <techHediffsMoney>150~450</techHediffsMoney>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>7~15</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>2~7</range>
+      </li>
+      <li>
+        <skill>Construction</skill>
+        <range>3~9</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>16~25</initialResistanceRange>
+  </PawnKindDef>
+
+
   <!-- Гранатомётчик: бронежилет, плащ, каска, подсумок; гранатомёт (VWE) и гранаты -->
   <PawnKindDef ParentName="KN_Base">
     <defName>KN_Grenadier</defName>
@@ -756,4 +800,97 @@
     <initialResistanceRange>30~45</initialResistanceRange>
   </PawnKindDef>
 
+
+  <!-- Химик (#27): противогаз (Biotech, условный патч), тяжёлая броня, подсумок;
+       токсичный гранатомёт или токсичные гранаты, тег KEN_Tox -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_ChemTrooper</defName>
+    <label>kenosis chem trooper</label>
+    <labelPlural>kenosis chem troopers</labelPlural>
+    <combatPower>70</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.8~2.1</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_FlakJacket</li>
+      <li>Apparel_AdvancedHelmet</li>
+      <li>VAEA_Apparel_AmmoPack</li>
+    </apparelRequired>
+    <apparelMoney>1400~2200</apparelMoney>
+    <apparelColor>(0.70, 0.68, 0.56)</apparelColor>
+    <weaponTags>
+      <li>KEN_Tox</li>
+    </weaponTags>
+    <weaponMoney>450~900</weaponMoney>
+    <techHediffsChance>0.10</techHediffsChance>
+    <techHediffsMoney>150~450</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>6~13</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>3~8</range>
+      </li>
+      <li>
+        <skill>Construction</skill>
+        <range>3~8</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>15~24</initialResistanceRange>
+  </PawnKindDef>
+
+  <!-- ЭМИ-боец (#28): тяжёлая броня и подсумок; ЭМИ-гранатомёт или ЭМИ-гранаты, тег KEN_EMP -->
+  <PawnKindDef ParentName="KN_Base">
+    <defName>KN_EMP</defName>
+    <label>kenosis EMP trooper</label>
+    <labelPlural>kenosis EMP troopers</labelPlural>
+    <combatPower>68</combatPower>
+    <isFighter>true</isFighter>
+    <gearHealthRange>0.8~2.1</gearHealthRange>
+    <apparelRequired>
+      <li>VAE_Apparel_MilitaryUniform</li>
+      <li>VAE_Footwear_Boots</li>
+      <li>VAE_Handwear_Gloves</li>
+      <li>Apparel_FlakVest</li>
+      <li>Apparel_FlakJacket</li>
+      <li>Apparel_AdvancedHelmet</li>
+      <li>VAEA_Apparel_AmmoPack</li>
+    </apparelRequired>
+    <apparelMoney>1400~2200</apparelMoney>
+    <apparelColor>(0.70, 0.66, 0.57)</apparelColor>
+    <weaponTags>
+      <li>KEN_EMP</li>
+    </weaponTags>
+    <weaponMoney>450~900</weaponMoney>
+    <techHediffsChance>0.10</techHediffsChance>
+    <techHediffsMoney>150~450</techHediffsMoney>
+    <techHediffsTags>
+      <li>Simple</li>
+    </techHediffsTags>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>6~13</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>3~8</range>
+      </li>
+      <li>
+        <skill>Construction</skill>
+        <range>3~8</range>
+      </li>
+    </skills>
+    <initialWillRange>3~6</initialWillRange>
+    <initialResistanceRange>15~24</initialResistanceRange>
+  </PawnKindDef>
 </Defs>

@@ -54,6 +54,7 @@
   <KN_TestMenu_TeleportPawnsOk>Перенесено пешек: {0} → {1}</KN_TestMenu_TeleportPawnsOk>
 
   <!-- вкладка «Рейды» -->
+  <KN_TestMenu_Raids_Step1Hq>Шаг 1 — база баз (рейды 1–4, 10; Shift+клик — комбинировать):</KN_TestMenu_Raids_Step1Hq>
   <KN_TestMenu_Raids_Step1>Шаг 1 — базовый тип рейда (Shift+клик — комбинировать):</KN_TestMenu_Raids_Step1>
   <KN_TestMenu_Raids_Step2>Шаг 2 — модификаторы (клик = один, Shift+клик = несколько):</KN_TestMenu_Raids_Step2>
   <KN_TestMenu_Raids_Step3>Шаг 3 — карта-цель и очки:</KN_TestMenu_Raids_Step3>
@@ -93,6 +94,7 @@
   <KN_TestMenu_Raids_RandomLaunched>Случайный рейд ({0} очк.) запущен</KN_TestMenu_Raids_RandomLaunched>
   <KN_TestMenu_Raids_Err_IneligibleArmored>Для бронерейда (#14) нужно не менее 800 очков (включите форсирование, чтобы обойти)</KN_TestMenu_Raids_Err_IneligibleArmored>
   <KN_TestMenu_Raids_Err_IneligibleStrike>Для ракетного удара (#15) нужна ракетная шахта в столице/городе кенозисов и отсутствие кулдауна на цели (включите форсирование, чтобы обойти)</KN_TestMenu_Raids_Err_IneligibleStrike>
+  <KN_TestMenu_Raids_Err_NO_ROBOTS>Рейд ЭМИ-бойцов (#28) требует мехов/роботов игрока на карте</KN_TestMenu_Raids_Err_NO_ROBOTS>
   <KN_TestMenu_PendingRaids>Отложенные ночные рейды: {0}</KN_TestMenu_PendingRaids>
   <KN_TestMenu_NoPendingRaids>  нет</KN_TestMenu_NoPendingRaids>
   <KN_TestMenu_PendingNow>Выполнить сейчас</KN_TestMenu_PendingNow>
@@ -194,9 +196,13 @@
   <KN_TestMenu_Raids_Base_17>17. Вертолёты</KN_TestMenu_Raids_Base_17>
   <KN_TestMenu_Raids_Base_18>18. Танки</KN_TestMenu_Raids_Base_18>
   <KN_TestMenu_Raids_Base_19>19. «Тяп-ляп»</KN_TestMenu_Raids_Base_19>
+  <KN_TestMenu_Raids_Base_20>20. Укреплённый плацдарм</KN_TestMenu_Raids_Base_20>
   <KN_TestMenu_Raids_Mod_24>24. Десант</KN_TestMenu_Raids_Mod_24>
   <KN_TestMenu_Raids_Mod_25>25. Водный рейд</KN_TestMenu_Raids_Mod_25>
   <KN_TestMenu_Raids_Mod_26>26. Ракетный залп РСЗО</KN_TestMenu_Raids_Mod_26>
+  <KN_TestMenu_Raids_Mod_27>27. Химики</KN_TestMenu_Raids_Mod_27>
+  <KN_TestMenu_Raids_Mod_28>28. ЭМИ-бойцы</KN_TestMenu_Raids_Mod_28>
+  <KN_TestMenu_Raids_Mod_29>29. Звери</KN_TestMenu_Raids_Mod_29>
   <KN_TestMenu_Raids_BasesHint>Клик = один базовый тип, Shift+клик = комбинировать несколько базовых типов.</KN_TestMenu_Raids_BasesHint>
   <KN_TestMenu_Raids_WeightTip>Вес при случайном выборе: {0}</KN_TestMenu_Raids_WeightTip>
   <KN_TestMenu_Raids_BaseTip_1>Разведка боем: пробная атака с урезанным бюджетом очков (x0.65) и умным подходом.</KN_TestMenu_Raids_BaseTip_1>
@@ -208,6 +214,7 @@
   <KN_TestMenu_Raids_BaseTip_17>Вертолёты: группа вертолётов (Cherokee/Mosquito/Louie) высаживает войска и атакует с воздуха.</KN_TestMenu_Raids_BaseTip_17>
   <KN_TestMenu_Raids_BaseTip_18>Танки: группа танков (Roadkill/Bulldog/Marshal/Badger/Paladin); нужно 800+ очков (+12%).</KN_TestMenu_Raids_BaseTip_18>
   <KN_TestMenu_Raids_BaseTip_19>«Тяп-ляп»: пёстрый конвой лёгкой техники (Hermano/Springbok/BangBus/Dirtbike/Prowler/Traveller/Mule/Wagon/BigRig/Nomad) с пехотной поддержкой (-18% очков).</KN_TestMenu_Raids_BaseTip_19>
+  <KN_TestMenu_Raids_BaseTip_20>Укреплённый плацдарм: укрепрайон в 25–40 клетках от контура колонии (не в центре). Сапёры роют окопы, ставят колючую проволоку, мешки с песком и турели (фолбэк на ваниль, если модов нет); гарнизон обороняет плацдарм, а отдельная группа штурмует колонию.</KN_TestMenu_Raids_BaseTip_20>
   <KN_TestMenu_Raids_ModTip_5>Огнемётная зачистка: отряды огнемётчиков; при наличии танков добавляется танк VVE Bunsen.</KN_TestMenu_Raids_ModTip_5>
   <KN_TestMenu_Raids_ModTip_6>Ракетный залп: сначала обстрел колонии, затем наземное наступление; ракетчики, ракеты в залпе и повторы залпа задаются мультипликаторами.</KN_TestMenu_Raids_ModTip_6>
   <KN_TestMenu_Raids_ModTip_7>Гранатомётный налёт: отряды гранатомётчиков.</KN_TestMenu_Raids_ModTip_7>
@@ -218,9 +225,12 @@
   <KN_TestMenu_Raids_ModTip_13>Мотострелковый рейд: моторизованная группа VVE (Snatcher/Tango/Roadrunner/Charley/Wisent/Highwayman/Prowler/Dirtbike/BangBus); не сочетается с #14.</KN_TestMenu_Raids_ModTip_13>
   <KN_TestMenu_Raids_ModTip_14>Бронерейд: группа танков VVE (Roadkill/Bulldog/Badger/Paladin/Marshal/Highwayman); нужно 800+ очков; с #13 остаётся только #14 как усиленная броня.</KN_TestMenu_Raids_ModTip_14>
   <KN_TestMenu_Raids_ModTip_15>Ракетно-артиллерийский удар: сначала удар IRBM / ракетной артиллерии (кулдаун 24 ч), затем наземное наступление.</KN_TestMenu_Raids_ModTip_15>
-  <KN_TestMenu_Raids_ModTip_24>Десант: транспортные самолёты (Warbird/Smuggler/Frog/Toad) высаживают по 3–5 солдат.</KN_TestMenu_Raids_ModTip_24>
+  <KN_TestMenu_Raids_ModTip_24>Десант: 1–3 вылета самолётов проходят карту слева направо и сбрасывают парашютистов (Handley Page при «Много»+ — 50 солдат), затем уходят за правый край; вертолёты высаживают пехоту у колонии и остаются бежевой техникой.</KN_TestMenu_Raids_ModTip_24>
   <KN_TestMenu_Raids_ModTip_25>Водный рейд: катера и лодки (Trawler/Dinghy) доставляют десантные группы.</KN_TestMenu_Raids_ModTip_25>
-  <KN_TestMenu_Raids_ModTip_26>Ракетный залп РСЗО: пусковые машины (Scytheman/Burya/Udar/Goliath/Toad) дают ракетные залпы, затем идёт наземное наступление.</KN_TestMenu_Raids_ModTip_26>
+  <KN_TestMenu_Raids_ModTip_26>Ракетный залп РСЗО: пусковые машины (Scytheman/Burya/Udar/Goliath) дают ракетные залпы, затем идёт наземное наступление.</KN_TestMenu_Raids_ModTip_26>
+  <KN_TestMenu_Raids_ModTip_27>Химики: отряды KN_ChemTrooper в противогазах с токсичными гранатомётами/гранатами, токсичные обстрелы окраин, а также «Ядовитая дымка» на 6–12 часов (без кислотного дождя); около 20% бойцов рейда распыляют токс-газ за собой при движении.</KN_TestMenu_Raids_ModTip_27>
+  <KN_TestMenu_Raids_ModTip_28>ЭМИ-бойцы: отряды KN_EMP с ЭМИ-гранатомётами/гранатами и залпы ЭМИ-снарядов. Доступны только если на карте у игрока есть мехи/роботы.</KN_TestMenu_Raids_ModTip_28>
+  <KN_TestMenu_Raids_ModTip_29>Звери: 1–2 вида озверевших животных за рейд из пула Warg, Boomalope, Wolf_Great, Toxalope, Gorilla, Mastodon, Tiger, Alligator (плюс редкая стая Thrumbo), выпускаются у края карты.</KN_TestMenu_Raids_ModTip_29>
   <KN_TestMenu_Raids_Multipliers>Шаг 2б — мультипликаторы (ЛКМ = следующая градация, ПКМ = предыдущая, Авто = взвешенный случай):</KN_TestMenu_Raids_Multipliers>
   <KN_TestMenu_Raids_MultipliersReset>Сбросить все мультипликаторы в Авто</KN_TestMenu_Raids_MultipliersReset>
   <KN_TestMenu_Raids_MultiplierHint>Мультипликаторы задают масштаб отдельных частей рейда: пехоты, техники, залпов, специалистов, артиллерии и мега-солдат.</KN_TestMenu_Raids_MultiplierHint>
@@ -243,6 +253,9 @@
   <KN_Mult_Cat_Artillery>Артиллерия</KN_Mult_Cat_Artillery>
   <KN_Mult_Cat_Melee>Ближний бой</KN_Mult_Cat_Melee>
   <KN_Mult_Cat_MegaSoldiers>Мега-солдаты</KN_Mult_Cat_MegaSoldiers>
+  <KN_Mult_Cat_Chemists>Химики</KN_Mult_Cat_Chemists>
+  <KN_Mult_Cat_EMP>ЭМИ-бойцы</KN_Mult_Cat_EMP>
+  <KN_Mult_Cat_Beasts>Звери</KN_Mult_Cat_Beasts>
   <KN_MultGrade_Normal>Обычно</KN_MultGrade_Normal>
   <KN_MultGrade_VerySmall>Очень мало</KN_MultGrade_VerySmall>
   <KN_MultGrade_Small>Мало</KN_MultGrade_Small>
@@ -254,4 +267,34 @@
   <KN_BarrageWarningLabel>Приближается артиллерийский обстрел!</KN_BarrageWarningLabel>
   <KN_BarrageWarningText>Кенозисы засекли колонию. Снаряды уже в пути — наземное наступление начнётся после последнего залпа. Приготовьтесь к удару!</KN_BarrageWarningText>
   <KN_TestMenu_Raids_LaunchHint>Кнопки запуска закреплены вверху вкладки; карта-цель и очки выбираются ниже.</KN_TestMenu_Raids_LaunchHint>
+  <KN_Mult_Cat_Hobo>Бомжи</KN_Mult_Cat_Hobo>
+  <KN_Mult_Cat_Construction>Стройка плацдарма</KN_Mult_Cat_Construction>
+  <KN_Mult_Cat_RPG>РПГ-бойцы</KN_Mult_Cat_RPG>
+  <KN_MultGrade_Oil>Мы нашли нефть!</KN_MultGrade_Oil>
+  <KN_MultGrade_Zoo>Зоопарк</KN_MultGrade_Zoo>
+  <KN_TestMenu_Raids_Base_21>21. Рейд бомжей</KN_TestMenu_Raids_Base_21>
+  <KN_TestMenu_Raids_BaseTip_21>Рейд бомжей: 10–30 / 40–75 / 100–125 / 125–250 / 250–500 безоружных гуманоидов случайных рас в оранжевых пижамах, без оружия; просто бегут на колонию.</KN_TestMenu_Raids_BaseTip_21>
+  <KN_TestMenu_Raids_Mod_30>30. РПГ-бойцы</KN_TestMenu_Raids_Mod_30>
+  <KN_TestMenu_Raids_ModTip_30>РПГ-бойцы: 2–4 / 4–8 / 8–14 / 14–22 / 22–35 бойцов с РПГ (VWE). Стреляют только по постройкам и стенам игрока, не по колонистам.</KN_TestMenu_Raids_ModTip_30>
+  <KN_Shaman_LetterTitle>Шаманское знамение</KN_Shaman_LetterTitle>
+  <KN_Shaman_LetterText>Шаманы Кенозисов проводят обряд. Явления: {0}.
+
+Эффекты продержатся 3 дня до рейда и 2 дня после него. Готовьтесь!</KN_Shaman_LetterText>
+  <KN_Shaman_RaidLetterTitle>Обрядовый рейд начался</KN_Shaman_RaidLetterTitle>
+  <KN_Shaman_RaidLetterText>Под прикрытием шаманских явлений к колонии приближается ударный отряд Кенозисов.</KN_Shaman_RaidLetterText>
+  <KN_Shaman_Evt_Cold>Шаманский холод (−30 °C)</KN_Shaman_Evt_Cold>
+  <KN_Shaman_Evt_SolarFlare>Солнечная вспышка</KN_Shaman_Evt_SolarFlare>
+  <KN_Shaman_Evt_HeatWave>Шаманская жара (+27 °C)</KN_Shaman_Evt_HeatWave>
+  <KN_Shaman_Evt_ToxicFallout>Токсичные осадки</KN_Shaman_Evt_ToxicFallout>
+  <KN_Shaman_Evt_DryThunderstorm>Сухая гроза</KN_Shaman_Evt_DryThunderstorm>
+  <KN_Shaman_Evt_MechCluster>Кластер механоидов</KN_Shaman_Evt_MechCluster>
+  <KN_Shaman_Evt_Infestation>Инфестация</KN_Shaman_Evt_Infestation>
+  <KN_Shaman_Evt_PsychicRage>Пси-ярость животных</KN_Shaman_Evt_PsychicRage>
+  <KN_Shaman_Evt_Zombies>Зомби (шамблеры)</KN_Shaman_Evt_Zombies>
+  <KN_TestMenu_Shaman_Header>Шаманские события (3 дня до рейда + 2 дня после):</KN_TestMenu_Shaman_Header>
+  <KN_TestMenu_Shaman_Start>Запустить шаманское событие + рейд через 3 дня</KN_TestMenu_Shaman_Start>
+  <KN_TestMenu_Shaman_EffectsOnly>Только эффекты (2 дня, без рейда)</KN_TestMenu_Shaman_EffectsOnly>
+  <KN_TestMenu_Shaman_Stop>Остановить шаманские события</KN_TestMenu_Shaman_Stop>
+  <KN_TestMenu_Shaman_Started>Шаманские события запущены.</KN_TestMenu_Shaman_Started>
+  <KN_TestMenu_Shaman_Stopped>Шаманские события остановлены.</KN_TestMenu_Shaman_Stopped>
 </LanguageData>

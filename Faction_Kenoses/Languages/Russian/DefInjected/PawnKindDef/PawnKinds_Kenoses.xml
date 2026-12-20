@@ -44,4 +44,12 @@
 
   <KN_MegaSoldier.label>мега-солдат кенозисов</KN_MegaSoldier.label>
   <KN_MegaSoldier.labelPlural>мега-солдаты кенозисов</KN_MegaSoldier.labelPlural>
+
+  <KN_ChemTrooper.label>Химик Кенозисов</KN_ChemTrooper.label>
+  <KN_ChemTrooper.labelPlural>Химики Кенозисов</KN_ChemTrooper.labelPlural>
+
+  <KN_EMP.label>ЭМИ-боец Кенозисов</KN_EMP.label>
+  <KN_EMP.labelPlural>ЭМИ-бойцы Кенозисов</KN_EMP.labelPlural>
+  <KN_RPG.label>кенозис-гранатомётчик РПГ</KN_RPG.label>
+  <KN_RPG.labelPlural>кенозис-гранатомётчики РПГ</KN_RPG.labelPlural>
 </LanguageData>

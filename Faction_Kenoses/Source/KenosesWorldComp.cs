@@ -134,8 +134,25 @@ namespace Kenoses
         private Dictionary<int, int> strikeReadyTick = new Dictionary<int, int>();
         private List<KenosesPendingRaid> pendingRaids = new List<KenosesPendingRaid>();
         private List<KenosesPendingRuin> pendingRuins = new List<KenosesPendingRuin>();
+        // Map uniqueID -> absolute tick until which ToxRain is kept active (#27 chem raid weather).
+        private Dictionary<int, int> toxWeatherUntil = new Dictionary<int, int>();
+        // Map uniqueID -> absolute tick until which flamethrowers of modifier #5 torch vegetation.
+        private Dictionary<int, int> arsonUntil = new Dictionary<int, int>();
+
+        private sealed class PendingHazard
+        {
+            public Map map;
+            public string projectileDef;
+            public int shellsLeft;
+            public int nextTick;
+            public int intervalTicks;
+            public bool tox;
+        }
 
         private readonly List<PendingStrike> pendingStrikes = new List<PendingStrike>();
+        private readonly List<PendingHazard> pendingHazards = new List<PendingHazard>();
+        public List<KenosesShamanState> ShamanStates = new List<KenosesShamanState>();
+        public int NextShamanAutoTick = 0;
         private readonly List<Settlement> capitalsBuf = new List<Settlement>();
         private readonly List<Settlement> citiesBuf = new List<Settlement>();
         private readonly Dictionary<int, int> cityCountBuf = new Dictionary<int, int>();
@@ -165,6 +182,16 @@ namespace Kenoses
             {
                 pendingRuins = new List<KenosesPendingRuin>();
             }
+            Scribe_Collections.Look(ref toxWeatherUntil, "knToxWeatherUntil", LookMode.Value, LookMode.Value);
+            if (toxWeatherUntil == null)
+            {
+                toxWeatherUntil = new Dictionary<int, int>();
+            }
+            Scribe_Collections.Look(ref arsonUntil, "knArsonUntil", LookMode.Value, LookMode.Value);
+            if (arsonUntil == null)
+            {
+                arsonUntil = new Dictionary<int, int>();
+            }
             if (nextCityTick == null)
             {
                 nextCityTick = new Dictionary<int, int>();
@@ -185,7 +212,14 @@ namespace Kenoses
             {
                 pendingRaids = new List<KenosesPendingRaid>();
             }
-        }
+        
+            Scribe_Collections.Look(ref ShamanStates, "knShamanStates", LookMode.Deep);
+            if (ShamanStates == null)
+            {
+                ShamanStates = new List<KenosesShamanState>();
+            }
+            Scribe_Values.Look(ref NextShamanAutoTick, "knNextShamanAutoTick", 0);
+}
 
         public override void FinalizeInit(bool fromLoad)
         {
@@ -194,6 +228,7 @@ namespace Kenoses
             // world generation when GenTicks.TicksAbs is still 0 (the tick manager starts only with the map).
             // They are armed from the real game clock on the first WorldComponentTick instead.
             pendingStrikes.Clear();
+            pendingHazards.Clear();
         }
 
         private static int RandomExpansionDelayTicks()
@@ -330,6 +365,18 @@ namespace Kenoses
                 {
                     ProcessStrikes(now);
                 }
+                if (pendingHazards.Count > 0)
+                {
+                    ProcessHazards(now);
+                }
+                if (toxWeatherUntil.Count > 0)
+                {
+                    ProcessToxWeather(now);
+                }
+                if (ShamanStates != null && ShamanStates.Count > 0)
+                {
+                    KenosesShamanEvents.TickShaman(this, now);
+                }
                 if (now < nextExpansionTick)
                 {
                     return;
@@ -448,25 +495,41 @@ namespace Kenoses
                     // The bombardment is over: launch the ground assault phase (no second barrage).
                     plan.assaultPhase = true;
                     plan.strikeDone = true;
+                    plan.barrageStarted = true;
                 }
-                // Restore a preset arrival mode (quest/incident) stashed when the raid was deferred.
-                if (parms.raidArrivalMode == null && plan.deferredArrivalMode != null)
-                {
-                    parms.raidArrivalMode = plan.deferredArrivalMode;
-                }
+                // Clear the deferral flags, otherwise ResolveRaidArriveMode aborts again and the
+                // ground phase never spawns.
+                plan.barragePhasePending = false;
+                plan.deferredToNight = false;
+                plan.deferredArrivalMode = null;
+                parms.raidArrivalMode = PawnsArrivalModeDefOf.EdgeWalkIn;
+                parms.spawnCenter = IntVec3.Invalid;
                 KenosesRaids.Plans.Remove(parms);
                 KenosesRaids.Plans.Add(parms, plan);
+                bool executed = false;
                 try
                 {
                     IncidentDef raidEnemy = IncidentDefOf.RaidEnemy;
                     if (raidEnemy != null && raidEnemy.Worker != null)
                     {
-                        raidEnemy.Worker.TryExecute(parms);
+                        executed = raidEnemy.Worker.TryExecute(parms);
                     }
                 }
                 catch (Exception ex)
                 {
                     Log.Error("[Kenoses] Deferred raid execution failed: " + ex);
+                }
+                if (!executed)
+                {
+                    Log.Warning("[Kenoses] Deferred raid TryExecute returned false (mode=" + pending.mode + "), using direct fallback spawn.");
+                    try
+                    {
+                        KenosesRaidExecutor.SpawnFallback(plan, parms, map);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("[Kenoses] Deferred raid fallback spawn failed: " + ex);
+                    }
                 }
             }
         }
@@ -501,6 +564,241 @@ namespace Kenoses
             return now + delay + (shells - 1) * intervalTicks;
         }
 
+        // ------------------------------------------------------------------ chem / EMP hazard salvos and tox weather
+
+        /// <summary>Schedules delayed tox (#27) or EMP (#28) shell impacts. Runtime-only, like pendingStrikes.</summary>
+        public void ScheduleHazardBarrage(Map map, string projectileDef, int shells, int initialDelayTicks, int intervalTicks)
+        {
+            if (map == null || shells <= 0 || string.IsNullOrEmpty(projectileDef))
+            {
+                return;
+            }
+            PendingHazard h = new PendingHazard();
+            h.map = map;
+            h.projectileDef = projectileDef;
+            h.tox = projectileDef.IndexOf("Tox", StringComparison.OrdinalIgnoreCase) >= 0;
+            h.shellsLeft = shells;
+            h.intervalTicks = Mathf.Max(20, intervalTicks);
+            h.nextTick = GenTicks.TicksAbs + Mathf.Max(1, initialDelayTicks);
+            pendingHazards.Add(h);
+        }
+
+        /// <summary>Starts only the NoxiousHaze condition (no ToxRain weather) for durationTicks (6-12 h).</summary>
+        public void StartToxEvent(Map map, int durationTicks)
+        {
+            if (map == null)
+            {
+                return;
+            }
+            try
+            {
+                GameConditionDef haze = DefDatabase<GameConditionDef>.GetNamedSilentFail("NoxiousHaze");
+                if (haze != null && map.GameConditionManager != null)
+                {
+                    GameCondition existing = null;
+                    List<GameCondition> active = map.GameConditionManager.ActiveConditions;
+                    if (active != null)
+                    {
+                        for (int i = 0; i < active.Count; i++)
+                        {
+                            if (active[i] != null && active[i].def == haze)
+                            {
+                                existing = active[i];
+                                break;
+                            }
+                        }
+                    }
+                    if (existing != null)
+                    {
+                        existing.Duration = Mathf.Max(existing.Duration, durationTicks);
+                    }
+                    else
+                    {
+                        map.GameConditionManager.RegisterCondition(GameConditionMaker.MakeCondition(haze, durationTicks));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] Could not start NoxiousHaze: " + ex.Message, 0x4B4E485A);
+            }
+        }
+
+        private void ProcessToxWeather(int now)
+        {
+            // ToxRain weather was removed from chem raids (only NoxiousHaze is used now).
+            // Keep this method as a harmless cleanup of the legacy saved timer dictionary.
+            if (now % 250 != 0)
+            {
+                return;
+            }
+            List<int> expired = null;
+            if (toxWeatherUntil != null)
+            {
+                foreach (KeyValuePair<int, int> kv in toxWeatherUntil)
+                {
+                    if (now >= kv.Value)
+                    {
+                        if (expired == null)
+                        {
+                            expired = new List<int>();
+                        }
+                        expired.Add(kv.Key);
+                    }
+                }
+            }
+            if (expired != null && toxWeatherUntil != null)
+            {
+                for (int i = 0; i < expired.Count; i++)
+                {
+                    toxWeatherUntil.Remove(expired[i]);
+                }
+            }
+        }
+
+        private static Map FindMapByUniqueId(int uniqueId)
+        {
+            if (Find.Maps == null)
+            {
+                return null;
+            }
+            for (int i = 0; i < Find.Maps.Count; i++)
+            {
+                Map m = Find.Maps[i];
+                if (m != null && m.uniqueID == uniqueId)
+                {
+                    return m;
+                }
+            }
+            return null;
+        }
+
+        public void EnableArson(Map map, int durationTicks)
+        {
+            if (map == null)
+            {
+                return;
+            }
+            if (arsonUntil == null)
+            {
+                arsonUntil = new Dictionary<int, int>();
+            }
+            arsonUntil[map.uniqueID] = GenTicks.TicksAbs + Mathf.Max(1, durationTicks);
+        }
+
+        public bool IsArsonActive(Map map)
+        {
+            if (map == null || arsonUntil == null)
+            {
+                return false;
+            }
+            int until;
+            if (!arsonUntil.TryGetValue(map.uniqueID, out until))
+            {
+                return false;
+            }
+            return GenTicks.TicksAbs < until;
+        }
+
+        private void ProcessHazards(int now)
+        {
+            for (int i = pendingHazards.Count - 1; i >= 0; i--)
+            {
+                PendingHazard h = pendingHazards[i];
+                if (h == null || h.shellsLeft <= 0)
+                {
+                    pendingHazards.RemoveAt(i);
+                    continue;
+                }
+                Map map = h.map;
+                if (map == null || Find.Maps == null || !Find.Maps.Contains(map))
+                {
+                    pendingHazards.RemoveAt(i);
+                    continue;
+                }
+                if (now < h.nextTick)
+                {
+                    continue;
+                }
+                h.shellsLeft--;
+                h.nextTick = now + h.intervalTicks;
+                IntVec3 cell;
+                if (!h.tox)
+                {
+                    if (!KenosesRobots.TryFindEmpTargetCell(map, out cell))
+                    {
+                        KenosesStrikeTargets.TryFindStrikeCell(map, out cell);
+                    }
+                }
+                else if (!KenosesStrikeTargets.TryFindStrikeCell(map, out cell))
+                {
+                    cell = IntVec3.Invalid;
+                }
+                if (cell.IsValid)
+                {
+                    FireHazardProjectile(map, h.projectileDef, cell, h.tox);
+                }
+                if (h.shellsLeft <= 0)
+                {
+                    pendingHazards.RemoveAt(i);
+                }
+            }
+        }
+
+        /// <summary>Launches the tox/EMP artillery projectile from a map edge; falls back to a direct explosion.</summary>
+        public static void FireHazardProjectile(Map map, string projectileDefName, IntVec3 targetCell, bool tox)
+        {
+            if (map == null || !targetCell.IsValid)
+            {
+                return;
+            }
+            try
+            {
+                ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(projectileDefName);
+                if (def != null && def.thingClass != null && typeof(Projectile).IsAssignableFrom(def.thingClass))
+                {
+                    IntVec3 origin = FindProjectileOrigin(map, targetCell);
+                    Projectile proj = (Projectile)ThingMaker.MakeThing(def, null);
+                    GenSpawn.Spawn(proj, origin, map);
+                    proj.Launch(null, origin.ToVector3Shifted(), targetCell, targetCell, ProjectileHitFlags.All);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.WarningOnce("[Kenoses] Hazard projectile launch failed (" + projectileDefName + "): " + ex.Message, 0x4B4E4850);
+            }
+            try
+            {
+                if (tox)
+                {
+                    GenExplosion.DoExplosion(targetCell, map, 3.5f, DamageDefOf.ToxGas, null, 8, 0.5f, doVisualEffects: true, postExplosionGasType: GasType.ToxGas);
+                }
+                else
+                {
+                    GenExplosion.DoExplosion(targetCell, map, 4.0f, DamageDefOf.EMP, null, 4, 0.5f);
+                }
+            }
+            catch (Exception ex2)
+            {
+                Log.WarningOnce("[Kenoses] Hazard explosion fallback failed: " + ex2.Message, 0x4B4E4851);
+            }
+        }
+
+        private static IntVec3 FindProjectileOrigin(Map map, IntVec3 target)
+        {
+            // Spawn the shell at the map edge roughly opposite the target so it flies overhead.
+            IntVec3 c = target;
+            float angle = new Vector3(map.Size.x * 0.5f - target.x, 0f, map.Size.z * 0.5f - target.z).sqrMagnitude > 1f
+                ? new Vector3(map.Size.x * 0.5f - target.x, 0f, map.Size.z * 0.5f - target.z).AngleFlat()
+                : Rand.Range(0f, 360f);
+            float rad = angle * Mathf.Deg2Rad;
+            Vector3 dir = new Vector3(Mathf.Sin(rad), 0f, Mathf.Cos(rad));
+            Vector3 edge = target.ToVector3Shifted() - dir * Mathf.Max(map.Size.x, map.Size.z);
+            c = new IntVec3(Mathf.Clamp(Mathf.RoundToInt(edge.x), 2, map.Size.x - 3), 0, Mathf.Clamp(Mathf.RoundToInt(edge.z), 2, map.Size.z - 3));
+            return c;
+        }
+
         private void ProcessStrikes(int now)
         {
             for (int i = pendingStrikes.Count - 1; i >= 0; i--)
@@ -516,9 +814,12 @@ namespace Kenoses
                     continue;
                 }
                 IntVec3 cell;
-                if (!CellFinder.TryFindRandomCellNear(s.map.Center, s.map, 28, c => c.InBounds(s.map) && !c.Fogged(s.map), out cell))
+                if (!KenosesStrikeTargets.TryFindStrikeCell(s.map, out cell))
                 {
-                    cell = s.map.Center;
+                    if (!CellFinder.TryFindRandomCellNear(s.map.Center, s.map, 28, c => c.InBounds(s.map) && !c.Fogged(s.map), out cell))
+                    {
+                        cell = s.map.Center;
+                    }
                 }
                 GenExplosion.DoExplosion(cell, s.map, s.radius, DamageDefOf.Bomb, null, s.damage, 0.5f, doVisualEffects: true);
                 s.shellsLeft--;

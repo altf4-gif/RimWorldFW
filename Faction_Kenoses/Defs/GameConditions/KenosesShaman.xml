@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Defs>
+  <GameConditionDef>
+    <defName>KN_ShamanColdSnap</defName>
+    <conditionClass>GameCondition_TemperatureOffset</conditionClass>
+    <label>shamanic cold snap</label>
+    <description>A freezing ritual wind drops the temperature by 30 degrees, even in summer.</description>
+    <endMessage>The shamanic cold snap is ending.</endMessage>
+    <letterText>A shamanic cold snap has begun. The temperature plummets by 30 degrees.</letterText>
+    <letterDef>NegativeEvent</letterDef>
+    <temperatureOffset>-30</temperatureOffset>
+    <canBePermanent>false</canBePermanent>
+    <allowUnderground>true</allowUnderground>
+  </GameConditionDef>
+  <GameConditionDef>
+    <defName>KN_ShamanHeatWave</defName>
+    <conditionClass>GameCondition_TemperatureOffset</conditionClass>
+    <label>shamanic heat wave</label>
+    <description>A scorching ritual wind raises the temperature by 27 degrees.</description>
+    <endMessage>The shamanic heat wave is ending.</endMessage>
+    <letterText>A shamanic heat wave has begun. The temperature soars by 27 degrees.</letterText>
+    <letterDef>NegativeEvent</letterDef>
+    <temperatureOffset>27</temperatureOffset>
+    <canBePermanent>false</canBePermanent>
+    <allowUnderground>true</allowUnderground>
+  </GameConditionDef>
+</Defs>

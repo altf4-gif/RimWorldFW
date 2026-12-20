@@ -13,11 +13,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Влад\\Documents\\RimWorldFW\\Faction_Kenoses\\Source\\Kenoses.csproj",
+      "projectUniqueName": "C:\\Users\\Влад\\Documents\\Проект по умолчанию\\Faction_Kenoses\\Source\\Kenoses.csproj",
       "projectName": "Kenoses",
-      "projectPath": "C:\\Users\\Влад\\Documents\\RimWorldFW\\Faction_Kenoses\\Source\\Kenoses.csproj",
+      "projectPath": "C:\\Users\\Влад\\Documents\\Проект по умолчанию\\Faction_Kenoses\\Source\\Kenoses.csproj",
       "packagesPath": "C:\\Users\\Влад\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Влад\\Documents\\RimWorldFW\\Faction_Kenoses\\Source\\obj\\",
+      "outputPath": "C:\\Users\\Влад\\Documents\\Проект по умолчанию\\Faction_Kenoses\\Source\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Влад\\AppData\\Roaming\\NuGet\\NuGet.Config",

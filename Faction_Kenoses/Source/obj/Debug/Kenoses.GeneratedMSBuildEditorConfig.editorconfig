@@ -1,6 +1,6 @@
 is_global = true
 build_property.RootNamespace = Kenoses
-build_property.ProjectDir = C:\Users\Влад\Documents\RimWorldFW\Faction_Kenoses\Source\
+build_property.ProjectDir = C:\Users\Влад\Documents\Проект по умолчанию\Faction_Kenoses\Source\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.CsWinRTUseWindowsUIXamlProjections = false

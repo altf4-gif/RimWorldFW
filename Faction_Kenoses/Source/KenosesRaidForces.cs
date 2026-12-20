@@ -38,6 +38,12 @@ namespace Kenoses
         public const int Artillery = 14;
         public const int Melee = 15;
         public const int Mega = 16;
+        public const int Chemists = 17;
+        public const int EMP = 18;
+        public const int Beasts = 19;
+        public const int Hobo = 20;
+        public const int Construction = 21;
+        public const int RPG = 22;
 
         private static readonly int[][] Ranges7 = new int[][]
         {
@@ -47,6 +53,27 @@ namespace Kenoses
         private static readonly int[][] RocketRanges = new int[][]
         {
             new[] { 1, 1 }, new[] { 2, 3 }, new[] { 4, 6 }, new[] { 7, 10 }, new[] { 10, 15 }, new[] { 16, 25 }
+        };
+
+        // "We found oil!" (7th grade of RocketsPerSalvo): 100-250 rockets in total.
+        private static readonly int[][] RocketSalvoRanges = new int[][]
+        {
+            new[] { 1, 1 }, new[] { 2, 3 }, new[] { 4, 6 }, new[] { 7, 10 }, new[] { 10, 15 }, new[] { 16, 25 }, new[] { 100, 250 }
+        };
+
+        private static readonly int[][] HoboRanges = new int[][]
+        {
+            new[] { 10, 30 }, new[] { 40, 75 }, new[] { 100, 125 }, new[] { 125, 250 }, new[] { 250, 500 }
+        };
+
+        private static readonly int[][] ConstructionRanges = new int[][]
+        {
+            new[] { 2, 3 }, new[] { 4, 6 }, new[] { 7, 10 }, new[] { 11, 16 }, new[] { 17, 25 }
+        };
+
+        private static readonly int[][] RpgRanges = new int[][]
+        {
+            new[] { 2, 4 }, new[] { 4, 8 }, new[] { 8, 14 }, new[] { 14, 22 }, new[] { 22, 35 }
         };
 
         private static readonly int[][] StandardRanges = new int[][]
@@ -74,16 +101,41 @@ namespace Kenoses
             new[] { 1, 1 }, new[] { 2, 2 }, new[] { 5, 5 }, new[] { 7, 7 }, new[] { 10, 10 }, new[] { 15, 15 }
         };
 
+        private static readonly int[][] ChemistRanges = new int[][]
+        {
+            new[] { 2, 2 }, new[] { 2, 3 }, new[] { 3, 4 }, new[] { 4, 5 }, new[] { 5, 6 }, new[] { 6, 8 }
+        };
+
+        private static readonly int[][] EmpRanges = new int[][]
+        {
+            new[] { 2, 2 }, new[] { 2, 3 }, new[] { 2, 4 }, new[] { 3, 5 }, new[] { 4, 5 }, new[] { 5, 6 }
+        };
+
+        private static readonly int[][] BeastRanges = new int[][]
+        {
+            new[] { 6, 8 }, new[] { 8, 10 }, new[] { 10, 12 }, new[] { 12, 15 }, new[] { 14, 18 }, new[] { 16, 20 }, new[] { 100, 250 }
+        };
+
         private static readonly string[] Grades7A = { "VerySmall", "Small", "Medium", "Many", "VeryMany", "SpecOps", "Warhammer" };
         private static readonly string[] Grades7B = { "Small", "Small", "Medium", "Many", "VeryMany", "SpecOps", "Warhammer" };
         private static readonly string[] Grades6Rocket = { "Normal", "Medium", "Many", "VeryMany", "SpecOps", "Warhammer" };
+        private static readonly string[] Grades7Rocket = { "Normal", "Medium", "Many", "VeryMany", "SpecOps", "Warhammer", "Oil" };
         private static readonly string[] Grades6Standard = { "Normal", "Medium", "Many", "VeryMany", "SpecOps", "Warhammer" };
+        private static readonly string[] Grades7Zoo = { "Normal", "Medium", "Many", "VeryMany", "SpecOps", "Warhammer", "Zoo" };
+        private static readonly string[] Grades5Hobo = { "Small", "Medium", "Many", "SpecOps", "Warhammer" };
+        private static readonly string[] Grades5Construction = { "Normal", "Medium", "Many", "SpecOps", "Warhammer" };
+        private static readonly string[] Grades5Rpg = { "Normal", "Medium", "Many", "SpecOps", "Warhammer" };
         private static readonly int[] Weights7A = { 38, 26, 16, 10, 6, 3, 1 };
         private static readonly int[] Weights7B = { 35, 25, 17, 11, 7, 4, 1 };
         private static readonly int[] Weights7Tyap = { 34, 25, 17, 11, 7, 4, 2 };
         private static readonly int[] Weights6Rocket = { 36, 25, 17, 11, 7, 4 };
+        private static readonly int[] Weights7Rocket = { 36, 25, 17, 11, 7, 4, 1 };
         private static readonly int[] Weights6Standard = { 36, 25, 17, 11, 7, 4 };
+        private static readonly int[] Weights7Beast = { 36, 25, 17, 11, 7, 4, 1 };
         private static readonly int[] Weights6Mega = { 55, 22, 12, 6, 3, 2 };
+        private static readonly int[] Weights5Hobo = { 34, 26, 18, 14, 8 };
+        private static readonly int[] Weights5Construction = { 38, 26, 16, 12, 8 };
+        private static readonly int[] Weights5Rpg = { 38, 26, 16, 12, 8 };
 
         public static readonly KenosesMultiplierDef[] All =
         {
@@ -99,11 +151,17 @@ namespace Kenoses
             new KenosesMultiplierDef { key = "Boats", gradeKeys = Grades6Standard, ranges = StandardRanges, autoWeights = Weights6Standard },
             new KenosesMultiplierDef { key = "Desant", gradeKeys = Grades6Standard, ranges = StandardRanges, autoWeights = Weights6Standard },
             new KenosesMultiplierDef { key = "Rocketmen", gradeKeys = Grades6Standard, ranges = RocketmenRanges, autoWeights = Weights6Standard },
-            new KenosesMultiplierDef { key = "RocketsPerSalvo", gradeKeys = Grades6Rocket, ranges = RocketRanges, autoWeights = Weights6Rocket },
+            new KenosesMultiplierDef { key = "RocketsPerSalvo", gradeKeys = Grades7Rocket, ranges = RocketSalvoRanges, autoWeights = Weights7Rocket },
             new KenosesMultiplierDef { key = "Helicopters", gradeKeys = Grades6Standard, ranges = RocketmenRanges, autoWeights = Weights6Standard },
             new KenosesMultiplierDef { key = "Artillery", gradeKeys = Grades6Standard, ranges = ArtilleryRanges, autoWeights = Weights6Standard },
             new KenosesMultiplierDef { key = "Melee", gradeKeys = Grades7A, ranges = Ranges7, autoWeights = Weights7A },
-            new KenosesMultiplierDef { key = "MegaSoldiers", gradeKeys = Grades6Standard, ranges = RocketmenRanges, autoWeights = Weights6Mega }
+            new KenosesMultiplierDef { key = "MegaSoldiers", gradeKeys = Grades6Standard, ranges = RocketmenRanges, autoWeights = Weights6Mega },
+            new KenosesMultiplierDef { key = "Chemists", gradeKeys = Grades6Standard, ranges = ChemistRanges, autoWeights = Weights6Standard },
+            new KenosesMultiplierDef { key = "EMP", gradeKeys = Grades6Standard, ranges = EmpRanges, autoWeights = Weights6Standard },
+            new KenosesMultiplierDef { key = "Beasts", gradeKeys = Grades7Zoo, ranges = BeastRanges, autoWeights = Weights7Beast },
+            new KenosesMultiplierDef { key = "Hobo", gradeKeys = Grades5Hobo, ranges = HoboRanges, autoWeights = Weights5Hobo },
+            new KenosesMultiplierDef { key = "Construction", gradeKeys = Grades5Construction, ranges = ConstructionRanges, autoWeights = Weights5Construction },
+            new KenosesMultiplierDef { key = "RPG", gradeKeys = Grades5Rpg, ranges = RpgRanges, autoWeights = Weights5Rpg }
         };
 
         public static int Count
@@ -234,6 +292,28 @@ namespace Kenoses
             return count;
         }
 
+        public static bool IsOilSpill(KenosesRaidPlan plan)
+        {
+            if (plan == null)
+            {
+                return false;
+            }
+            KenosesMultiplierDef def = All[RocketsPerSalvo];
+            int grade = plan.GetMultiplierGrade(RocketsPerSalvo);
+            return grade >= 0 && grade < def.gradeKeys.Length && def.gradeKeys[grade] == "Oil";
+        }
+
+        public static bool IsZoo(KenosesRaidPlan plan)
+        {
+            if (plan == null)
+            {
+                return false;
+            }
+            KenosesMultiplierDef def = All[Beasts];
+            int grade = plan.GetMultiplierGrade(Beasts);
+            return grade >= 0 && grade < def.gradeKeys.Length && def.gradeKeys[grade] == "Zoo";
+        }
+
         public static int RollCount(int cat, int grade)
         {
             KenosesMultiplierDef def = All[cat];
@@ -255,12 +335,14 @@ namespace Kenoses
     }
 
     /// <summary>
-    /// VVE/VVE Tier 3 vehicle pools for the Kenoses raids. Vehicles are picked with weights that
-    /// gently prefer cheaper tiers (Tier 1 x1.4, Tier 2 x1.15, Tier 3 x1.0) so weak hardware shows
-    /// up more often than the coolest one, without a huge gap.
+    /// Vehicle pools for the Kenoses raids (VVE + optional third-party vehicle mods, filtered by presence).
+    /// Vehicles are picked with weights that gently prefer cheaper VVE tiers (Tier 1 x1.4, Tier 2 x1.15, Tier 3 x1.0)
+    /// with a small per-vehicle cost variation (+-20%).
     /// </summary>
     public static class KenosesVehiclePools
     {
+        private const string SnowCrawlerDef = "SCWintermute";
+
         private static readonly HashSet<string> Tier1 = new HashSet<string>
         {
             "VVE_BangBus", "VVE_Bunsen", "VVE_Dinghy", "VVE_Dirtbike", "VVE_Frog", "VVE_Highwayman",
@@ -273,17 +355,74 @@ namespace Kenoses
             "VVE_Tango", "VVE_Trawler", "VVE_Wagon", "VVE_Warbird", "VVE_Wisent"
         };
 
-        private static readonly Dictionary<KenosesVehiclePool, string[]> Pools = new Dictionary<KenosesVehiclePool, string[]>
+        // Titan Vehicles Continued machines: only show up at "Many" multiplier grade or higher.
+        private static readonly HashSet<string> TitanOnly = new HashSet<string>
         {
-            { KenosesVehiclePool.Tank, new[] { "VVE_Roadkill", "VVE_Bulldog", "VVE_Badger", "VVE_Paladin", "VVE_Marshal", "VVE_Highwayman" } },
-            { KenosesVehiclePool.Moto, new[] { "VVE_Snatcher", "VVE_Tango", "VVE_Roadrunner", "VVE_Charley", "VVE_Wisent", "VVE_Highwayman", "VVE_Prowler", "VVE_Dirtbike", "VVE_BangBus" } },
-            { KenosesVehiclePool.Helicopter, new[] { "VVE_Mosquito", "VVE_Louie", "VVE_Cherokee" } },
-            { KenosesVehiclePool.Boat, new[] { "VVE_Trawler", "VVE_Dinghy" } },
-            { KenosesVehiclePool.Artillery, new[] { "VVE_Udar", "VVE_Burya", "VVE_Scytheman", "VVE_Toad" } },
-            { KenosesVehiclePool.TyapLyap, new[] { "VVE_Hermano", "VVE_Springbok", "VVE_BangBus", "VVE_Dirtbike", "VVE_Prowler", "VVE_Traveller", "VVE_Mule", "VVE_Wagon", "VVE_BigRig", "VVE_Nomad", "VVE_Lightning" } },
-            { KenosesVehiclePool.Desant, new[] { "VVE_Warbird", "VVE_Smuggler", "VVE_Frog", "VVE_Toad" } },
-            { KenosesVehiclePool.RocketSalvo, new[] { "VVE_Scytheman", "VVE_Burya", "VVE_Udar", "VVE_Goliath", "VVE_Toad" } }
+            "JASV_Warchief", "JASV_Superchief", "JAHV_Avenger", "JAHV_Conquistador"
         };
+
+        // Armed vehicles that are NOT replaced by the Snow Crawler in winter (only non-combat cars/trucks are).
+        private static readonly HashSet<string> CombatVehicles = new HashSet<string>
+        {
+            "VVE_Snatcher", "VVE_Tango", "VVE_Roadrunner", "VVE_Charley", "HID_Navistar_M2HB",
+            "HID_98ForesterArmed", "JASV_Warchief", "JASV_Superchief"
+        };
+
+        private static readonly HashSet<string> AlwaysBeige = new HashSet<string>
+        {
+            "VVE_Bunsen", "JAHV_Avenger", "JAHV_Conquistador",
+            "AV_AlbatrossBII", "AV_Avro50Plane", "AV_BleriotXI", "AV_DelaCierva",
+            "AV_FokkerTriplane", "AV_HandleyPage", "AV_SopwithCamel", "AV_WrightFlyer"
+        };
+
+        private static readonly string[] EarlyCars =
+        {
+            "AV_BenzPatentMotorwagen", "AV_FordModelA", "AV_FordModelAAmbulance", "AV_FordModelAFireTruck",
+            "AV_FordModelT", "AV_FordModelTVan", "AV_OldsmobileLightTonneau", "AV_OldsmobileModelRCurvedDash",
+            "AV_RenaultTypeK", "AV_RollsRoyceSilverGhost"
+        };
+
+        private static readonly string[] EarlyFlight =
+        {
+            "AV_AlbatrossBII", "AV_Avro50Plane", "AV_BleriotXI", "AV_DelaCierva",
+            "AV_FokkerTriplane", "AV_HandleyPage", "AV_SopwithCamel", "AV_WrightFlyer"
+        };
+
+        private static readonly Dictionary<KenosesVehiclePool, string[]> Pools = BuildPools();
+
+        private static Dictionary<KenosesVehiclePool, string[]> BuildPools()
+        {
+            Dictionary<KenosesVehiclePool, string[]> pools = new Dictionary<KenosesVehiclePool, string[]>();
+            pools[KenosesVehiclePool.Tank] = new[]
+            {
+                "VVE_Roadkill", "VVE_Bulldog", "VVE_Badger", "VVE_Paladin", "VVE_Marshal", "VVE_Highwayman",
+                "SV_CVNinety", "HID_Navistar_M2HB", "JASV_Warchief", "JASV_Superchief"
+            };
+            string[] moto = new List<string>
+            {
+                "VVE_Snatcher", "VVE_Tango", "VVE_Roadrunner", "VVE_Charley", "VVE_Wisent", "VVE_Highwayman",
+                "VVE_Prowler", "VVE_Dirtbike", "VVE_BangBus",
+                "HMV_A", "HID_Navistar_M2HB", "UV_A", "HID_98Forester", "HID_21F150Lariat"
+            }.ToArray();
+            pools[KenosesVehiclePool.Moto] = moto;
+            pools[KenosesVehiclePool.Helicopter] = new[] { "VVE_Mosquito", "VVE_Louie", "VVE_Cherokee", "JAHV_Avenger" };
+            pools[KenosesVehiclePool.Boat] = new[] { "VVE_Trawler", "VVE_Dinghy", "JAHV_Conquistador" };
+            pools[KenosesVehiclePool.Artillery] = new[] { "VVE_Udar", "VVE_Burya", "VVE_Scytheman" };
+            List<string> tyap = new List<string>
+            {
+                "VVE_Hermano", "VVE_Springbok", "VVE_BangBus", "VVE_Dirtbike", "VVE_Prowler", "VVE_Traveller",
+                "VVE_Mule", "VVE_Wagon", "VVE_BigRig", "VVE_Nomad", "VVE_Lightning"
+            };
+            tyap.AddRange(EarlyCars);
+            tyap.AddRange(new[] { "UV_A", "HID_98Forester", "HID_21F150Lariat" });
+            pools[KenosesVehiclePool.TyapLyap] = tyap.ToArray();
+            List<string> desant = new List<string> { "VVE_Warbird", "VVE_Smuggler", "VVE_Frog", "VVE_Toad" };
+            desant.AddRange(EarlyFlight);
+            pools[KenosesVehiclePool.Desant] = desant.ToArray();
+            // VVE_Toad is a plane and is no longer part of the ground artillery pools.
+            pools[KenosesVehiclePool.RocketSalvo] = new[] { "VVE_Scytheman", "VVE_Burya", "VVE_Udar", "VVE_Goliath" };
+            return pools;
+        }
 
         private static float TierWeight(string defName)
         {
@@ -300,7 +439,6 @@ namespace Kenoses
 
         private static float WeightOf(string defName)
         {
-            // Tier weight with a small per-vehicle cost variation (within +-20%).
             int hash = 17;
             for (int i = 0; i < defName.Length; i++)
             {
@@ -313,6 +451,121 @@ namespace Kenoses
         private static bool VehicleAvailable(string defName)
         {
             return DefDatabase<ThingDef>.GetNamedSilentFail(defName) != null;
+        }
+
+        /// <summary>True for aircraft, helicopters, boats and the Bunsen flamethrower tank (always beige).</summary>
+        public static bool IsAlwaysBeigeDef(string defName)
+        {
+            return !string.IsNullOrEmpty(defName) && AlwaysBeige.Contains(defName);
+        }
+
+        /// <summary>Winter/snow biomes: tundra, taiga/boreal forest, ice sheets and anything at or below 0 C.</summary>
+        public static bool IsWinterMap(Map map)
+        {
+            if (map == null)
+            {
+                return false;
+            }
+            try
+            {
+                float temp = map.TileInfo != null ? map.TileInfo.temperature : 20f;
+                if (temp <= 0f)
+                {
+                    return true;
+                }
+                BiomeDef biome = map.Biome;
+                if (biome != null)
+                {
+                    string bn = biome.defName ?? "";
+                    if (bn.IndexOf("tundra", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        || bn.IndexOf("boreal", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        || bn.IndexOf("taiga", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        || bn.IndexOf("ice", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        || bn.IndexOf("cold", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        || bn.IndexOf("snow", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        || bn.IndexOf("glacier", System.StringComparison.OrdinalIgnoreCase) >= 0
+                        || bn.IndexOf("frost", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return false;
+        }
+
+        /// <summary>True when the plan's multiplier for cat is at grade "Many" or higher.</summary>
+        public static bool IsManyOrHigher(KenosesRaidPlan plan, int cat)
+        {
+            if (plan == null || cat < 0 || cat >= KenosesMultipliers.All.Length)
+            {
+                return false;
+            }
+            KenosesMultiplierDef def = KenosesMultipliers.All[cat];
+            if (def.gradeKeys == null)
+            {
+                return false;
+            }
+            int manyIndex = -1;
+            for (int i = 0; i < def.gradeKeys.Length; i++)
+            {
+                if (def.gradeKeys[i] == "Many")
+                {
+                    manyIndex = i;
+                    break;
+                }
+            }
+            if (manyIndex < 0)
+            {
+                return false;
+            }
+            return plan.GetMultiplierGrade(cat) >= manyIndex;
+        }
+
+        /// <summary>Handley Page drops 50 troopers per pass at "Many" grade or higher; other planes use normalDrop.</summary>
+        public static int DropCountForPlane(string defName, KenosesRaidPlan plan, int normalDrop)
+        {
+            if (defName == "AV_HandleyPage" && plan != null && IsManyOrHigher(plan, KenosesMultipliers.Desant))
+            {
+                return 50;
+            }
+            return normalDrop;
+        }
+
+        private static bool AllowedForPlan(string defName, KenosesRaidPlan plan, int cat)
+        {
+            if (defName == SnowCrawlerDef)
+            {
+                return false; // Snow Crawler only appears through the winter replacement below.
+            }
+            if (TitanOnly.Contains(defName))
+            {
+                return plan != null && IsManyOrHigher(plan, cat);
+            }
+            return true;
+        }
+
+        private static string WeightedPick(List<string> candidates)
+        {
+            float total = 0f;
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                total += WeightOf(candidates[i]);
+            }
+            float roll = Rand.Value * total;
+            string chosen = candidates[candidates.Count - 1];
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                roll -= WeightOf(candidates[i]);
+                if (roll <= 0f)
+                {
+                    chosen = candidates[i];
+                    break;
+                }
+            }
+            return chosen;
         }
 
         /// <summary>Picks count weighted vehicle defNames from the pool (repeats allowed).</summary>
@@ -345,21 +598,58 @@ namespace Kenoses
             }
             for (int n = 0; n < count; n++)
             {
-                float total = 0f;
-                for (int i = 0; i < candidates.Count; i++)
+                result.Add(WeightedPick(candidates));
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Picks count vehicles for a raid plan: Titan vehicles only at "Many"+ grade for the given
+        /// multiplier category, and in winter biomes 65% of non-combat Moto/TyapLyap vehicles become Snow Crawlers.
+        /// </summary>
+        public static List<string> PickForPlan(Map map, KenosesRaidPlan plan, KenosesVehiclePool pool, int count, int multiplierCat, string[] extraDefs = null)
+        {
+            List<string> result = new List<string>();
+            if (count <= 0)
+            {
+                return result;
+            }
+            List<string> candidates = new List<string>();
+            string[] defs;
+            if (Pools.TryGetValue(pool, out defs))
+            {
+                for (int i = 0; i < defs.Length; i++)
                 {
-                    total += WeightOf(candidates[i]);
-                }
-                float roll = Rand.Value * total;
-                string chosen = candidates[candidates.Count - 1];
-                for (int i = 0; i < candidates.Count; i++)
-                {
-                    roll -= WeightOf(candidates[i]);
-                    if (roll <= 0f)
+                    string dn = defs[i];
+                    if (VehicleAvailable(dn) && AllowedForPlan(dn, plan, multiplierCat) && !candidates.Contains(dn))
                     {
-                        chosen = candidates[i];
-                        break;
+                        candidates.Add(dn);
                     }
+                }
+            }
+            if (extraDefs != null)
+            {
+                for (int i = 0; i < extraDefs.Length; i++)
+                {
+                    string dn = extraDefs[i];
+                    if (VehicleAvailable(dn) && AllowedForPlan(dn, plan, multiplierCat) && !candidates.Contains(dn))
+                    {
+                        candidates.Add(dn);
+                    }
+                }
+            }
+            if (candidates.Count == 0)
+            {
+                return result;
+            }
+            bool winterReplace = (pool == KenosesVehiclePool.Moto || pool == KenosesVehiclePool.TyapLyap)
+                && IsWinterMap(map) && VehicleAvailable(SnowCrawlerDef);
+            for (int n = 0; n < count; n++)
+            {
+                string chosen = WeightedPick(candidates);
+                if (winterReplace && !CombatVehicles.Contains(chosen) && Rand.Chance(0.65f))
+                {
+                    chosen = SnowCrawlerDef;
                 }
                 result.Add(chosen);
             }
@@ -376,12 +666,14 @@ namespace Kenoses
             for (int i = 0; i < defs.Length; i++)
             {
                 string dn = defs[i];
-                if (VehicleAvailable(dn) && !candidates.Contains(dn))
+                if (VehicleAvailable(dn) && !TitanOnly.Contains(dn) && dn != SnowCrawlerDef && !candidates.Contains(dn))
                 {
                     candidates.Add(dn);
                 }
             }
         }
+
+        private static readonly string[] VehiclePrefixes = { "VVE_", "AV_", "JAHV_", "JASV_", "HID_", "UV_", "HMV_", "SV_" };
 
         public static bool IsVehiclePawn(Pawn pawn)
         {
@@ -393,7 +685,23 @@ namespace Kenoses
             {
                 return true;
             }
-            return pawn.def.defName != null && pawn.def.defName.StartsWith("VVE_");
+            string dn = pawn.def.defName;
+            if (string.IsNullOrEmpty(dn))
+            {
+                return false;
+            }
+            if (dn == SnowCrawlerDef)
+            {
+                return true;
+            }
+            for (int i = 0; i < VehiclePrefixes.Length; i++)
+            {
+                if (dn.StartsWith(VehiclePrefixes[i]))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 

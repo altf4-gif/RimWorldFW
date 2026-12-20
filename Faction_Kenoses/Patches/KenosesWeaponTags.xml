@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Patch>
   <!--
     Теги подразделений Кенозисов (DESIGN.md, раздел 3.18).
@@ -182,6 +182,81 @@
     <nomatch Class="PatchOperationAdd">
       <xpath>Defs/ThingDef[defName="VWEB_Gun_CycloneMinigun"]</xpath>
       <value><weaponTags><li>KEN_Bioferrite</li></weaponTags></value>
+    </nomatch>
+  </Operation>
+
+  <!-- Химики (#27): токсичный гранатомёт и токсичные гранаты (Biotech, если установлен).
+       Без Biotech химик получает запасной тег ShortShots. -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="Gun_ToxbombLauncher"]/weaponTags</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Gun_ToxbombLauncher"]/weaponTags</xpath>
+      <value><li>KEN_Tox</li></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/PawnKindDef[defName="KN_ChemTrooper"]/weaponTags</xpath>
+      <value><li>ShortShots</li></value>
+    </nomatch>
+  </Operation>
+
+  <!-- KEN_Tox: Weapon_GrenadeTox (Biotech only; silently skipped if missing) -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="Weapon_GrenadeTox"]/weaponTags</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Weapon_GrenadeTox"]/weaponTags</xpath>
+      <value><li>KEN_Tox</li></value>
+    </match>
+  </Operation>
+
+  <!-- ЭМИ-бойцы (#28): ЭМИ-гранатомёт и ЭМИ-гранаты (ядро). -->
+
+  <!-- KEN_EMP: Gun_EmpLauncher -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="Gun_EmpLauncher"]/weaponTags</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Gun_EmpLauncher"]/weaponTags</xpath>
+      <value><li>KEN_EMP</li></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Gun_EmpLauncher"]</xpath>
+      <value><weaponTags><li>KEN_EMP</li></weaponTags></value>
+    </nomatch>
+  </Operation>
+
+  <!-- KEN_EMP: Weapon_GrenadeEMP -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="Weapon_GrenadeEMP"]/weaponTags</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Weapon_GrenadeEMP"]/weaponTags</xpath>
+      <value><li>KEN_EMP</li></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Weapon_GrenadeEMP"]</xpath>
+      <value><weaponTags><li>KEN_EMP</li></weaponTags></value>
+    </nomatch>
+  </Operation>
+
+  <!-- РПГ-боец #30: те же РПГ и реактивные гранатомёты с отдельным тегом KEN_RPG -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="VWE_Gun_RocketLauncher"]/weaponTags</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="VWE_Gun_RocketLauncher"]/weaponTags</xpath>
+      <value><li>KEN_RPG</li></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="VWE_Gun_RocketLauncher"]</xpath>
+      <value><weaponTags><li>KEN_RPG</li></weaponTags></value>
+    </nomatch>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="Gun_TripleRocket"]/weaponTags</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Gun_TripleRocket"]/weaponTags</xpath>
+      <value><li>KEN_RPG</li></value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Gun_TripleRocket"]</xpath>
+      <value><weaponTags><li>KEN_RPG</li></weaponTags></value>
     </nomatch>
   </Operation>
 </Patch>

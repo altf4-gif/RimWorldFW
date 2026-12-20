@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Defs>
+  <!--
+    Служебный маркер пролёта авиации (DESIGN.md, раздел 3.19).
+    Не рисуется собственной графикой: KenosesFlyoverThing сам рисует текстуру
+    самолёта/вертолёта VVE или Alpha Vehicles и удаляет себя после пролёта.
+  -->
+  <!--
+    Служебный маркер-координатор реальных летающих VehiclePawn (VVE + VRF CompVehicleHover).
+    Не рисуется: только ведёт вылеты (взлёт, высадка, отлёт за край карты) и удаляет себя.
+  -->
+  <ThingDef ParentName="BaseBullet">
+    <defName>KenosesFlightCoordinator</defName>
+    <label>kenosis flight coordinator</label>
+    <description>Internal transient marker coordinating real hover aircraft sorties.</description>
+    <thingClass>Kenoses.KenosesFlightCoordinator</thingClass>
+    <category>Item</category>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <neverMultiSelect>true</neverMultiSelect>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>Things/Vehicles/Tier1/Tier1_Droppod/Tier1_Droppod</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.05,0.05)</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>0</MarketValue>
+    </statBases>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>KenosesFlyover</defName>
+    <label>kenosis aircraft flyover</label>
+    <description>Internal transient marker used to animate aircraft flyovers.</description>
+    <thingClass>Kenoses.KenosesFlyoverThing</thingClass>
+    <category>Item</category>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <neverMultiSelect>true</neverMultiSelect>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>Things/Vehicles/Tier1/Tier1_Droppod/Tier1_Droppod</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.05,0.05)</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>0</MarketValue>
+    </statBases>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>KenosesBoatMarker</defName>
+    <label>kenosis boat marker</label>
+    <description>Internal transient marker used to animate boat landings.</description>
+    <thingClass>Kenoses.KenosesBoatFlyover</thingClass>
+    <category>Item</category>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <neverMultiSelect>true</neverMultiSelect>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>Things/Vehicles/Tier1/Tier1_Droppod/Tier1_Droppod</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.05,0.05)</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>0</MarketValue>
+    </statBases>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>KenosesAirMarker</defName>
+    <label>kenosis air coordinator</label>
+    <description>Internal transient marker coordinating air raids.</description>
+    <thingClass>Kenoses.KenosesAirCoordinator</thingClass>
+    <category>Item</category>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <neverMultiSelect>true</neverMultiSelect>
+    <selectable>false</selectable>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>Things/Vehicles/Tier1/Tier1_Droppod/Tier1_Droppod</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.05,0.05)</drawSize>
+    </graphicData>
+    <statBases>
+      <MarketValue>0</MarketValue>
+    </statBases>
+  </ThingDef>
+</Defs>

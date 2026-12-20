@@ -82,12 +82,13 @@ namespace Kenoses
     {
         public static readonly ConditionalWeakTable<IncidentParms, KenosesRaidPlan> Plans = new ConditionalWeakTable<IncidentParms, KenosesRaidPlan>();
 
-        private static readonly int[] BaseIds = { 1, 2, 3, 4, 10, 16, 17, 18, 19 };
-        private static readonly float[] BaseWeights = { 18f, 22f, 20f, 13f, 12f, 8f, 7f, 7f, 14f };
+        private static readonly int[] BaseIds = { 1, 2, 3, 4, 10, 16, 17, 18, 19, 20, 21 };
+        private static readonly float[] BaseWeights = { 18f, 22f, 20f, 13f, 12f, 8f, 7f, 7f, 14f, 9f, 8f };
 
-        private static readonly int[] ModifierIds = { 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 24, 25, 26 };
+        private static readonly int[] ModifierIds = { 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 24, 25, 26, 27, 28, 29, 30 };
         // Heavy modifiers are rarer than light ones (and their weight still grows a bit with raid points).
-        private static readonly float[] ModifierWeights = { 12f, 8f, 12f, 11f, 11f, 8f, 12f, 8f, 4f, 3f, 5f, 5f, 5f };
+        // #15 (missile-artillery strike) is super rare: weight 0.2 out of ~140 total.
+        private static readonly float[] ModifierWeights = { 12f, 8f, 12f, 11f, 11f, 8f, 12f, 8f, 4f, 0.2f, 5f, 5f, 5f, 4f, 5f, 6f, 5f };
 
         private static readonly int[] ModifierCounts = { 2, 3, 4, 5 };
         private static readonly float[] ModifierCountWeights = { 35f, 30f, 20f, 15f };
@@ -170,6 +171,11 @@ namespace Kenoses
                     return points >= KenosesConstants.ArmoredRaidMinPoints;
                 case KenosesConstants.ModMissileStrike:
                     return worldComp != null && worldComp.HasMissileSilo(faction) && worldComp.CanStrike(map);
+                case KenosesConstants.ModEMP:
+                    // EMP raid only exists when the player actually has mechanoids/robots on the map.
+                    return KenosesRobots.PlayerHasRobots(map);
+                case KenosesConstants.ModRPG:
+                    return points >= 300f;
                 default:
                     return true;
             }
@@ -273,89 +279,70 @@ namespace Kenoses
                     eligible.Add(ModifierIds[i]);
                 }
             }
-            int maxSize = Mathf.Min(wantedCount, eligible.Count);
-            for (int size = maxSize; size >= 1; size--)
+            if (eligible.Count == 0 || wantedCount <= 0)
             {
-                int n = eligible.Count;
-                int combinations = 1 << n;
-                int[] masks = new int[combinations];
-                float[] weights = new float[combinations];
-                int count = 0;
+                return;
+            }
+            plan.modifiers.Clear();
+            List<int> remaining = new List<int>(eligible);
+            int heavy = 0;
+            bool hasNight = false;
+            int size = Mathf.Min(wantedCount, remaining.Count);
+            for (int pick = 0; pick < size; pick++)
+            {
                 float total = 0f;
-                for (int mask = 1; mask < combinations; mask++)
+                for (int i = 0; i < remaining.Count; i++)
                 {
-                    int bits = 0;
-                    for (int b = mask; b != 0; b &= b - 1)
-                    {
-                        bits++;
-                    }
-                    if (bits != size)
+                    int id = remaining[i];
+                    if (heavy >= 2 && IsHeavyModifier(id))
                     {
                         continue;
                     }
-                    bool hasNight = false;
-                    int heavy = 0;
-                    for (int i = 0; i < n; i++)
+                    float w = WeightOfModifier(id, hasNight, points);
+                    if (w > 0f)
                     {
-                        if ((mask & (1 << i)) == 0)
-                        {
-                            continue;
-                        }
-                        int id = eligible[i];
-                        if (id == KenosesConstants.ModNight)
-                        {
-                            hasNight = true;
-                        }
-                        if (IsHeavyModifier(id))
-                        {
-                            heavy++;
-                        }
+                        total += w;
                     }
-                    if (heavy > 2)
+                }
+                if (total <= 0f)
+                {
+                    break;
+                }
+                float roll = Rand.Value * total;
+                int chosen = -1;
+                for (int i = 0; i < remaining.Count; i++)
+                {
+                    int id = remaining[i];
+                    if (heavy >= 2 && IsHeavyModifier(id))
                     {
                         continue;
                     }
-                    float w = 1f;
-                    for (int i = 0; i < n; i++)
-                    {
-                        if ((mask & (1 << i)) != 0)
-                        {
-                            w *= WeightOfModifier(eligible[i], hasNight, points);
-                        }
-                    }
+                    float w = WeightOfModifier(id, hasNight, points);
                     if (w <= 0f)
                     {
                         continue;
                     }
-                    masks[count] = mask;
-                    weights[count] = w;
-                    total += w;
-                    count++;
-                }
-                if (count == 0 || total <= 0f)
-                {
-                    continue;
-                }
-                float roll = Rand.Value * total;
-                int chosen = masks[count - 1];
-                for (int c = 0; c < count; c++)
-                {
-                    roll -= weights[c];
+                    chosen = id;
+                    roll -= w;
                     if (roll <= 0f)
                     {
-                        chosen = masks[c];
                         break;
                     }
                 }
-                plan.modifiers.Clear();
-                for (int i = 0; i < n; i++)
+                if (chosen < 0)
                 {
-                    if ((chosen & (1 << i)) != 0)
-                    {
-                        plan.AddModifier(eligible[i]);
-                    }
+                    break;
                 }
-                return;
+                remaining.Remove(chosen);
+                plan.AddModifier(chosen);
+                if (chosen == KenosesConstants.ModNight)
+                {
+                    hasNight = true;
+                }
+                if (IsHeavyModifier(chosen))
+                {
+                    heavy++;
+                }
             }
         }
 
@@ -465,6 +452,9 @@ namespace Kenoses
                     break;
                 case KenosesConstants.BaseArtillery:
                     plan.pointsFactor = 1.05f;
+                    break;
+                case KenosesConstants.BaseHobo:
+                    plan.pointsFactor = 0.65f;
                     break;
                 default:
                     plan.pointsFactor = 1f;
@@ -606,6 +596,11 @@ namespace Kenoses
             }
             bool wantsTanks = mods.Contains(KenosesConstants.ModArmored) || (baseIds != null && baseIds.Contains(KenosesConstants.BaseTanks));
             KenosesWorldComp comp = Find.World != null ? Find.World.GetComponent<KenosesWorldComp>() : null;
+            if (mods.Contains(KenosesConstants.ModEMP) && !KenosesRobots.PlayerHasRobots(targetMap))
+            {
+                error = "NO_ROBOTS";
+                return false;
+            }
             if (!forceIneligible)
             {
                 if (wantsTanks && points < KenosesConstants.ArmoredRaidMinPoints)
@@ -767,7 +762,7 @@ namespace Kenoses
             return RaidStrategyDefOf.ImmediateAttack;
         }
 
-        private static bool StrategyUsable(RaidStrategyDef def, IncidentParms parms, PawnGroupKindDef groupKind)
+        public static bool StrategyUsable(RaidStrategyDef def, IncidentParms parms, PawnGroupKindDef groupKind)
         {
             try
             {
@@ -831,11 +826,22 @@ namespace Kenoses
                 Add(result, "KN_Legionary", Scale(2, points));
                 Add(result, "KN_Heavy", Scale(1, points));
             }
+            if (plan.HasBase(KenosesConstants.BaseFoothold))
+            {
+                // Separate assault group: the garrison of the fortified foothold defends it,
+                // while these squads (part of the main raid) storm the colony.
+                Add(result, "KN_Legionary", Scale(4, points));
+                Add(result, "KN_Heavy", Scale(2, points));
+            }
 
             // Multiplier-driven specialist squads.
             Add(result, "KN_Flamethrower", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Flamethrowers));
             Add(result, "KN_Grenadier", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Grenadiers));
-            Add(result, "KN_Marksman", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Snipers));
+            // Snipers (#9) are dropped in pods by KenosesMarksmanDrop, not spawned as a ground squad.
+            if (plan.Has(KenosesConstants.ModRPG))
+            {
+                Add(result, "KN_RPG", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.RPG));
+            }
             if (plan.Has(KenosesConstants.ModRocket) || plan.Has(KenosesConstants.ModRocketSalvo) || plan.Has(KenosesConstants.ModMissileStrike))
             {
                 Add(result, "KN_Rocket", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Rocketmen));
@@ -857,17 +863,18 @@ namespace Kenoses
                 // Ground wave supporting the rocket-artillery strike.
                 Add(result, "KN_Conscript", Scale(3, points));
             }
-            if (plan.Has(KenosesConstants.ModDesant))
-            {
-                int aircraft = KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Desant);
-                int troopsPerAircraft = Rand.RangeInclusive(3, 5);
-                Add(result, "KN_Legionary", Mathf.Clamp(aircraft * troopsPerAircraft, 3, 180));
-                Add(result, "KN_Heavy", Mathf.Clamp(aircraft, 1, 14));
-            }
             if (plan.Has(KenosesConstants.ModWater))
             {
                 Add(result, "KN_Legionary", Scale(4, points));
                 Add(result, "KN_Heavy", Scale(2, points));
+            }
+            if (plan.Has(KenosesConstants.ModChem))
+            {
+                Add(result, "KN_ChemTrooper", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.Chemists));
+            }
+            if (plan.Has(KenosesConstants.ModEMP))
+            {
+                Add(result, "KN_EMP", KenosesMultipliers.RollCountForPlan(plan, KenosesMultipliers.EMP));
             }
 
             // Vehicle modifiers: if the VRF armored division could not be spawned, fall back to extra infantry.

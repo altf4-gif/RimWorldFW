@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Chem raid (#27): hidden hediff given to ~20% of the raid's fighters. It periodically
+       releases tox gas behind the carrier as they advance. -->
+  <HediffDef>
+    <defName>KN_ChemTrail</defName>
+    <label>chemical sprayer</label>
+    <description>This fighter carries a leaking chemical disperser that leaves a trail of toxic gas while advancing.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <initialSeverity>1</initialSeverity>
+    <everCurableByItem>false</everCurableByItem>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="Kenoses.HediffCompProperties_ChemTrail">
+        <intervalTicks>30</intervalTicks>
+        <gasAmount>64</gasAmount>
+        <backAmount>48</backAmount>
+      </li>
+    </comps>
+  </HediffDef>
+</Defs>

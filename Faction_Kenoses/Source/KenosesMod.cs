@@ -63,6 +63,8 @@ namespace Kenoses
         public const int BaseHelicopters = 17;
         public const int BaseTanks = 18;
         public const int BaseTyapLyap = 19;
+        public const int BaseFoothold = 20;
+        public const int BaseHobo = 21;
 
         // Raid modifiers (light 12/12/11/11/8/12; heavy 8/8/4/3/5/5/5 -> light ones are more common).
         public const int ModFlamethrower = 5;
@@ -78,6 +80,17 @@ namespace Kenoses
         public const int ModDesant = 24;
         public const int ModWater = 25;
         public const int ModRocketSalvo = 26;
+        public const int ModChem = 27;
+        public const int ModEMP = 28;
+        public const int ModBeasts = 29;
+        public const int ModRPG = 30;
+
+        // Shaman events (#22): 3 in-game days before the raid + 2 days after (1 day = 60000 ticks).
+        public const int ShamanDaysBeforeRaid = 3;
+        public const int ShamanDaysAfterRaid = 2;
+        public const int ShamanTicksPerDay = 60000;
+        public const int ShamanBeforeTicks = ShamanDaysBeforeRaid * ShamanTicksPerDay;
+        public const int ShamanAfterTicks = ShamanDaysAfterRaid * ShamanTicksPerDay;
     }
 
     [DefOf]
@@ -103,6 +116,10 @@ namespace Kenoses
             {
                 Harmony harmony = new Harmony(KenosesConstants.HarmonyId);
                 harmony.PatchAll();
+                KenosesVrfPatches.Install(harmony);
+                KenosesRound7Patches.Install(harmony);
+                KenosesRaidGoals.Install(harmony);
+                KenosesReflection.InstallEvacPatches(harmony);
                 Log.Message("[Kenoses] Harmony patches applied.");
             }
             catch (Exception ex)

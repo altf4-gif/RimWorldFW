@@ -9,88 +9,14 @@ using Verse;
 namespace Kenoses
 {
     /// <summary>
-    /// Opens/closes the Kenoses developer test menu with G then 2 (or holding G + 2).
-    /// Only active while Prefs.DevMode is enabled and a game is running.
-    /// </summary>
-    [HarmonyPatch(typeof(UIRoot), "UIRootOnGUI")]
-    public static class Patch_KenosesTestMenuHotkey
-    {
-        private const float SequenceWindow = 1.5f;
-        private static float gPressedAt = -1f;
-
-        private static bool Prefix()
-        {
-            try
-            {
-                if (!Prefs.DevMode || Current.ProgramState != ProgramState.Playing || Find.WindowStack == null)
-                {
-                    gPressedAt = -1f;
-                    return true;
-                }
-                Event e = Event.current;
-                if (e == null || e.type != EventType.KeyDown)
-                {
-                    return true;
-                }
-                if (GUIUtility.keyboardControl != 0)
-                {
-                    gPressedAt = -1f;
-                    return true;
-                }
-                KeyCode code = e.keyCode;
-                char ch = e.character;
-                bool isG = code == KeyCode.G || ch == 'g' || ch == 'G' || ch == 'п' || ch == 'П';
-                bool isTwo = code == KeyCode.Alpha2 || code == KeyCode.Keypad2 || ch == '2';
-                if (isG)
-                {
-                    gPressedAt = Time.realtimeSinceStartup;
-                    return true;
-                }
-                if (isTwo)
-                {
-                    bool gHeld = Input.GetKey(KeyCode.G);
-                    bool gRecent = gPressedAt >= 0f && Time.realtimeSinceStartup - gPressedAt <= SequenceWindow;
-                    if (gHeld || gRecent)
-                    {
-                        gPressedAt = -1f;
-                        ToggleWindow();
-                        e.Use();
-                        return false;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.ErrorOnce("[Kenoses] Test menu hotkey error: " + ex, 0x4B4ED700);
-            }
-            return true;
-        }
-
-        private static void ToggleWindow()
-        {
-            if (!Prefs.DevMode || Find.WindowStack == null)
-            {
-                return;
-            }
-            Dialog_KenosesTestMenu open = Find.WindowStack.WindowOfType<Dialog_KenosesTestMenu>();
-            if (open != null)
-            {
-                Find.WindowStack.TryRemove(open, true);
-                return;
-            }
-            Find.WindowStack.Add(new Dialog_KenosesTestMenu());
-        }
-    }
-
-    /// <summary>
     /// Developer test menu for the Kenoses mod (teleport, raid constructor, expansion, pawns/vehicles,
     /// world/integrations and state/debug tabs). Draws only while Prefs.DevMode is enabled.
+    /// Opened from the shared FoI Core dev hub (G+2).
     /// </summary>
     public class Dialog_KenosesTestMenu : Window
     {
         private const float TabBarHeight = 42f;
         private const float FooterHeight = 28f;
-        private const float RaidBarHeight = 70f;
         private static readonly string[] TabKeys =
         {
             "KN_TestMenu_TabTeleport",
@@ -100,8 +26,10 @@ namespace Kenoses
             "KN_TestMenu_TabWorld",
             "KN_TestMenu_TabStatus"
         };
-        private static readonly int[] BaseChoiceIds = { 1, 2, 3, 4, 10, 16, 17, 18, 19 };
-        private static readonly int[] ModifierChoiceIds = { 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 24, 25, 26 };
+        // "HQ of bases" (G+2): the main base raids 1-4 and 10 are shown in their own section above the rest.
+        private static readonly int[] HqChoiceIds = { 1, 2, 3, 4, 10 };
+        private static readonly int[] BaseChoiceIds = { 16, 17, 18, 19, 20, 21 };
+        private static readonly int[] ModifierChoiceIds = { 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 24, 25, 26, 27, 28, 29, 30 };
         private static readonly float[] PointPresets = { 300f, 500f, 800f, 1200f, 2000f };
 
         private int tabIndex;
@@ -116,6 +44,7 @@ namespace Kenoses
         private readonly List<int> selectedBases = new List<int> { KenosesConstants.BaseLineAssault };
         private readonly HashSet<int> selectedMods = new HashSet<int>();
         private readonly int[] multiplierChoices = CreateAutoMultipliers();
+        private readonly bool[] shamanSelected = new bool[KenosesShamanEvents.EventCount];
         private float raidPoints = 500f;
         private bool forceIneligible;
         private bool allowNightDeferral = true;
@@ -159,12 +88,6 @@ namespace Kenoses
                 Rect contentRect = new Rect(0f, TabBarHeight + 4f, inRect.width, inRect.height - TabBarHeight - FooterHeight - 10f);
                 Widgets.DrawMenuSection(contentRect);
                 Rect inner = contentRect.ContractedBy(6f);
-                if (tabIndex == 1)
-                {
-                    Rect bar = new Rect(inner.x, inner.y, inner.width, RaidBarHeight);
-                    DrawRaidActionBar(bar);
-                    inner = new Rect(inner.x, inner.y + RaidBarHeight, inner.width, inner.height - RaidBarHeight);
-                }
                 float viewHeight = EstimateContentHeight(inner.width);
                 Rect viewRect = new Rect(0f, 0f, inner.width - 20f, Mathf.Max(inner.height - 4f, viewHeight));
                 Widgets.BeginScrollView(inner, ref scroll, viewRect);
@@ -231,20 +154,20 @@ namespace Kenoses
                     KenosesWorldComp comp = Find.World != null ? Find.World.GetComponent<KenosesWorldComp>() : null;
                     // Must cover the whole raids tab: base picker, modifiers, multiplier block,
                     // preview, target/points controls and the launch buttons at the bottom.
-                    int baseRows = (BaseChoiceIds.Length + 1) / 2;
+                    int baseRows = (BaseChoiceIds.Length + 1) / 2 + (HqChoiceIds.Length + 1) / 2;
                     int modRows = (ModifierChoiceIds.Length + 1) / 2;
-                    float height = 120f
-                        + baseRows * 32f
-                        + modRows * 32f + 36f
-                        + (KenosesMultipliers.Count + 1) * 32f + 70f
+                    float height = 90f
+                        + baseRows * 28f + 30f
+                        + modRows * 28f + 30f
+                        + (KenosesMultipliers.Count + 1) * 28f + 60f
+                        + 190f
                         + 260f
-                        + 300f
-                        + 170f;
+                        + 110f;
                     return height + (comp != null ? comp.DebugPendingRaids.Count * 30f : 0f);
                 }
                 case 2: return 560f + objects * 30f;
                 case 3: return 360f;
-                case 4: return 460f + objects * 28f;
+                case 4: return 760f + objects * 28f;
                 case 5:
                 {
                     KenosesWorldComp comp = Find.World != null ? Find.World.GetComponent<KenosesWorldComp>() : null;
@@ -290,6 +213,7 @@ namespace Kenoses
                 case "NO_INCIDENT": return "KN_TestMenu_Err_NoIncident".Translate().ToString();
                 case "INELIGIBLE_ARMORED": return "KN_TestMenu_Raids_Err_IneligibleArmored".Translate().ToString();
                 case "INELIGIBLE_STRIKE": return "KN_TestMenu_Raids_Err_IneligibleStrike".Translate().ToString();
+                case "NO_ROBOTS": return "KN_TestMenu_Raids_Err_NO_ROBOTS".Translate().ToString();
                 default: return "KN_TestMenu_Err_Generic".Translate(code).ToString();
             }
         }
@@ -642,27 +566,21 @@ namespace Kenoses
             return "map#" + map.uniqueID;
         }
 
-        private void DrawRaidsTab(Listing_Standard list)
+        private void DrawBasePickerRows(Listing_Standard list, int[] ids)
         {
-            Faction faction = KenosesDebugActions.KenosesFaction;
-            KenosesWorldComp comp = Find.World != null ? Find.World.GetComponent<KenosesWorldComp>() : null;
-            Map targetMap = ResolveRaidMap();
-
-            // Step 1: base raid kinds (click = single, Shift+click = combine several base kinds).
-            list.Label("KN_TestMenu_Raids_Step1".Translate().ToString());
-            int baseRows = (BaseChoiceIds.Length + 1) / 2;
-            for (int rowIdx = 0; rowIdx < baseRows; rowIdx++)
+            int rows = (ids.Length + 1) / 2;
+            for (int rowIdx = 0; rowIdx < rows; rowIdx++)
             {
                 Rect row = list.GetRect(28f);
                 float w = (row.width - 4f) / 2f;
                 for (int col = 0; col < 2; col++)
                 {
                     int idx = rowIdx * 2 + col;
-                    if (idx >= BaseChoiceIds.Length)
+                    if (idx >= ids.Length)
                     {
                         continue;
                     }
-                    int id = BaseChoiceIds[idx];
+                    int id = ids[idx];
                     Rect r = new Rect(row.x + col * (w + 4f), row.y, w, row.height - 2f);
                     bool active = selectedBases.Contains(id);
                     if (active)
@@ -697,6 +615,22 @@ namespace Kenoses
                     TooltipHandler.TipRegion(r, BuildBaseTooltip(id));
                 }
             }
+        }
+
+        private void DrawRaidsTab(Listing_Standard list)
+        {
+            Faction faction = KenosesDebugActions.KenosesFaction;
+            KenosesWorldComp comp = Find.World != null ? Find.World.GetComponent<KenosesWorldComp>() : null;
+            Map targetMap = ResolveRaidMap();
+
+            // Step 1 (HQ of bases, G+2): the main base raids 1-4 and 10 are listed first, in a dedicated
+            // section above all other base types.
+            list.Label("KN_TestMenu_Raids_Step1Hq".Translate().ToString());
+            DrawBasePickerRows(list, HqChoiceIds);
+            list.GetRect(4f);
+            // Step 1b: remaining base raid kinds (click = single, Shift+click = combine several base kinds).
+            list.Label("KN_TestMenu_Raids_Step1".Translate().ToString());
+            DrawBasePickerRows(list, BaseChoiceIds);
             list.Label("KN_TestMenu_Raids_BasesHint".Translate().ToString());
             list.GetRect(6f);
 
@@ -721,10 +655,23 @@ namespace Kenoses
                     {
                         Widgets.DrawHighlightSelected(r);
                     }
+                    // #28 EMP is only available when the player has mechanoids/robots on the target map.
+                    bool locked = id == KenosesConstants.ModEMP && (targetMap == null || !KenosesRobots.PlayerHasRobots(targetMap));
                     string label = ("KN_TestMenu_Raids_Mod_" + id).Translate().ToString()
                         + " [" + KenosesRaids.ModifierWeightOf(id).ToString("0") + "]";
+                    if (locked)
+                    {
+                        label += " (NO_ROBOTS)";
+                    }
                     bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-                    if (Widgets.ButtonText(r, (active ? "\u2713 " : "") + label, drawBackground: !active))
+                    Color oldColor = GUI.color;
+                    if (locked)
+                    {
+                        GUI.color = new Color(oldColor.r, oldColor.g, oldColor.b, oldColor.a * 0.45f);
+                    }
+                    bool clicked = Widgets.ButtonText(r, (active ? "\u2713 " : "") + label, drawBackground: !active);
+                    GUI.color = oldColor;
+                    if (clicked && !locked)
                     {
                         if (shift)
                         {
@@ -845,6 +792,12 @@ namespace Kenoses
                 list.Label("KN_TestMenu_Raids_WarnArmor".Translate(raidPoints.ToString("0")).ToString());
                 GUI.color = prevColor;
             }
+            if (selectedMods.Contains(KenosesConstants.ModEMP) && (targetMap == null || !KenosesRobots.PlayerHasRobots(targetMap)))
+            {
+                GUI.color = Color.yellow;
+                list.Label("KN_TestMenu_Raids_Err_NO_ROBOTS".Translate().ToString());
+                GUI.color = prevColor;
+            }
             if (selectedMods.Contains(KenosesConstants.ModMissileStrike) && !forceIneligible)
             {
                 bool silo = comp != null && faction != null && comp.HasMissileSilo(faction);
@@ -910,101 +863,55 @@ namespace Kenoses
             list.CheckboxLabeled("KN_TestMenu_Raids_NightDefer".Translate().ToString(), ref allowNightDeferral);
             list.GetRect(6f);
 
-            list.Label("KN_TestMenu_Raids_LaunchHint".Translate().ToString());
+            DrawButtonRow(list, new[]
+            {
+                "KN_TestMenu_Raids_Launch".Translate().ToString(),
+                "KN_TestMenu_Raids_Random".Translate().ToString()
+            }, i =>
+            {
+                Map map = ResolveRaidMap();
+                if (map == null)
+                {
+                    SetStatus("KN_TestMenu_NoMapOpen".Translate().ToString());
+                    return;
+                }
+                string err;
+                bool deferred;
+                if (i == 0)
+                {
+                    bool ok = KenosesRaids.TryLaunchDebugRaid(map, previewBases, selectedMods, new List<int>(multiplierChoices), raidPoints, forceIneligible, allowNightDeferral, out err, out deferred);
+                    if (!ok)
+                    {
+                        SetStatus(TranslateError(err));
+                    }
+                    else if (deferred)
+                    {
+                        SetStatus("KN_TestMenu_Raids_Deferred".Translate(preview.ToString()).ToString());
+                    }
+                    else
+                    {
+                        SetStatus("KN_TestMenu_Raids_Launched".Translate((preview + ", target=" + MapLabel(map)).ToString()).ToString());
+                    }
+                }
+                else
+                {
+                    bool ok = KenosesRaids.TryLaunchRandomRaid(map, raidPoints, out err, out deferred);
+                    if (!ok)
+                    {
+                        SetStatus("KN_TestMenu_Raids_RandomError".Translate(TranslateError(err)).ToString());
+                    }
+                    else if (deferred)
+                    {
+                        SetStatus("KN_TestMenu_Raids_RandomDeferred".Translate(raidPoints.ToString("0")).ToString());
+                    }
+                    else
+                    {
+                        SetStatus("KN_TestMenu_Raids_RandomLaunched".Translate(raidPoints.ToString("0")).ToString());
+                    }
+                }
+            }, null, 36f);
             list.GetRect(8f);
             DrawPendingRaidsSection(list, comp);
-        }
-
-        private void ExecuteRaidLaunch(int mode)
-        {
-            Map map = ResolveRaidMap();
-            if (map == null)
-            {
-                SetStatus("KN_TestMenu_NoMapOpen".Translate().ToString());
-                return;
-            }
-            string err;
-            bool deferred;
-            if (mode == 0)
-            {
-                List<int> bases = new List<int>(selectedBases);
-                bases.Sort();
-                if (bases.Count == 0)
-                {
-                    bases.Add(KenosesConstants.BaseLineAssault);
-                }
-                KenosesRaidPlan preview = KenosesRaids.BuildForcedPlan(bases, selectedMods, new List<int>(multiplierChoices), raidPoints, allowNightDeferral);
-                bool ok = KenosesRaids.TryLaunchDebugRaid(map, bases, selectedMods, new List<int>(multiplierChoices), raidPoints, forceIneligible, allowNightDeferral, out err, out deferred);
-                if (!ok)
-                {
-                    SetStatus(TranslateError(err));
-                }
-                else if (deferred)
-                {
-                    SetStatus("KN_TestMenu_Raids_Deferred".Translate(preview.ToString()).ToString());
-                }
-                else
-                {
-                    SetStatus("KN_TestMenu_Raids_Launched".Translate((preview + ", target=" + MapLabel(map)).ToString()).ToString());
-                }
-            }
-            else
-            {
-                bool ok = KenosesRaids.TryLaunchRandomRaid(map, raidPoints, out err, out deferred);
-                if (!ok)
-                {
-                    SetStatus("KN_TestMenu_Raids_RandomError".Translate(TranslateError(err)).ToString());
-                }
-                else if (deferred)
-                {
-                    SetStatus("KN_TestMenu_Raids_RandomDeferred".Translate(raidPoints.ToString("0")).ToString());
-                }
-                else
-                {
-                    SetStatus("KN_TestMenu_Raids_RandomLaunched".Translate(raidPoints.ToString("0")).ToString());
-                }
-            }
-        }
-
-        /// <summary>
-        /// Pinned bar above the scroll view: plan summary and the launch buttons are always visible
-        /// without scrolling through the base/modifier/multiplier lists.
-        /// </summary>
-        private void DrawRaidActionBar(Rect rect)
-        {
-            try
-            {
-                Widgets.DrawBoxSolid(rect, new Color(0.14f, 0.14f, 0.14f, 0.9f));
-                Listing_Standard bar = new Listing_Standard();
-                Rect content = rect.ContractedBy(4f);
-                content.width -= 20f;
-                bar.Begin(content);
-                bar.ColumnWidth = content.width;
-                List<int> bases = new List<int>(selectedBases);
-                bases.Sort();
-                KenosesRaidPlan preview = KenosesRaids.BuildForcedPlan(bases, selectedMods, new List<int>(multiplierChoices), raidPoints, allowNightDeferral);
-                string baseNames = string.Join(", ", bases.ConvertAll(b => ("KN_TestMenu_Raids_Base_" + b).Translate().ToString()).ToArray());
-                string modsList = preview.modifiers.Count > 0
-                    ? string.Join(", ", preview.modifiers.ConvertAll(m => m.ToString()).ToArray())
-                    : "-";
-                string summary = "KN_TestMenu_Raids_Preview".Translate(
-                    baseNames,
-                    preview.pointsFactor.ToString("0.00"),
-                    (preview.originalPoints * preview.pointsFactor).ToString("0"),
-                    modsList).ToString();
-                Text.Font = GameFont.Small;
-                bar.Label(summary);
-                DrawButtonRow(bar, new[]
-                {
-                    "KN_TestMenu_Raids_Launch".Translate().ToString(),
-                    "KN_TestMenu_Raids_Random".Translate().ToString()
-                }, ExecuteRaidLaunch, null, 34f);
-                bar.End();
-            }
-            catch (Exception ex)
-            {
-                Log.WarningOnce("[Kenoses] Raid action bar failed: " + ex.Message, 0x4B4E4142);
-            }
         }
 
         private void DrawPendingRaidsSection(Listing_Standard list, KenosesWorldComp comp)
@@ -1427,6 +1334,83 @@ namespace Kenoses
             DrawIntegrationLine(list, "InterRim Ballistic Missile", KenosesReflection.IrbmAvailable);
             DrawIntegrationLine(list, "Ancient urban ruins", KenosesReflection.AncientRuinsAvailable);
             DrawIntegrationLine(list, "Rooms (Yellow Rooms)", DefDatabase<PlanetLayerDef>.GetNamedSilentFail(KenosesWorldUtility.RoomsLayerDefName) != null);
+            list.GetRect(8f);
+
+            // Shaman events (#22): 9 phenomena, 3 days before the scheduled raid + 2 days after.
+            list.Label("KN_TestMenu_Shaman_Header".Translate().ToString());
+            KenosesWorldComp wcomp = Find.World != null ? Find.World.GetComponent<KenosesWorldComp>() : null;
+            Map targetMap = Find.AnyPlayerHomeMap ?? Find.CurrentMap;
+            if (targetMap == null)
+            {
+                list.Label("KN_TestMenu_Err_NoMap".Translate().ToString());
+            }
+            else
+            {
+                for (int e = 0; e < KenosesShamanEvents.EventCount; e += 3)
+                {
+                    Rect row = list.GetRect(28f);
+                    float w = row.width / 3f;
+                    for (int k = 0; k < 3 && e + k < KenosesShamanEvents.EventCount; k++)
+                    {
+                        int id = e + k;
+                        Rect cell = new Rect(row.x + k * w, row.y, w - 4f, row.height - 2f);
+                        bool cur = shamanSelected[id];
+                        if (Widgets.ButtonText(cell, (cur ? "☑ " : "☐ ") + KenosesShamanEvents.LabelOf(id)))
+                        {
+                            shamanSelected[id] = !cur;
+                        }
+                    }
+                }
+                if (wcomp != null && list.ButtonText("KN_TestMenu_Shaman_Start".Translate().ToString()))
+                {
+                    List<int> picked = new List<int>();
+                    for (int i = 0; i < shamanSelected.Length; i++)
+                    {
+                        if (shamanSelected[i])
+                        {
+                            picked.Add(i);
+                        }
+                    }
+                    if (picked.Count == 0)
+                    {
+                        picked.Add(Rand.Range(0, KenosesShamanEvents.EventCount));
+                        shamanSelected[picked[0]] = true;
+                    }
+                    KenosesShamanEvents.Start(wcomp, targetMap, picked, 700f);
+                    SetStatus("KN_TestMenu_Shaman_Started".Translate().ToString());
+                }
+                if (wcomp != null && list.ButtonText("KN_TestMenu_Shaman_EffectsOnly".Translate().ToString()))
+                {
+                    List<int> picked = new List<int>();
+                    for (int i = 0; i < shamanSelected.Length; i++)
+                    {
+                        if (shamanSelected[i])
+                        {
+                            picked.Add(i);
+                        }
+                    }
+                    if (picked.Count == 0)
+                    {
+                        picked.Add(Rand.Range(0, KenosesShamanEvents.EventCount));
+                    }
+                    int now = GenTicks.TicksAbs;
+                    KenosesShamanEvents.Start(wcomp, targetMap, picked, 700f, 0, KenosesConstants.ShamanAfterTicks);
+                    if (wcomp.ShamanStates.Count > 0)
+                    {
+                        KenosesShamanState st = wcomp.ShamanStates[wcomp.ShamanStates.Count - 1];
+                        st.raidLaunched = true;
+                        st.raidTick = now + 100000000;
+                        st.endTick = now + KenosesConstants.ShamanAfterTicks;
+                        st.startTick = now;
+                    }
+                    SetStatus("KN_TestMenu_Shaman_Started".Translate().ToString());
+                }
+                if (wcomp != null && wcomp.ShamanStates.Count > 0 && list.ButtonText("KN_TestMenu_Shaman_Stop".Translate().ToString()))
+                {
+                    wcomp.ShamanStates.Clear();
+                    SetStatus("KN_TestMenu_Shaman_Stopped".Translate().ToString());
+                }
+            }
             list.GetRect(8f);
 
             list.Label("KN_TestMenu_World_RuinsHeader".Translate().ToString());

@@ -172,8 +172,64 @@
       <displayName>Vanilla Furniture Expanded - Security</displayName>
       <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=1845154007</steamWorkshopUrl>
     </li>
+    <li>
+      <packageId>UV.LUNARTIKA</packageId>
+      <displayName>Utility Vehicle</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3627439568</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>HMV.LUNARTIKA</packageId>
+      <displayName>HUMVEE</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3824413979</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>Samael.Vehicles</packageId>
+      <displayName>CV90 - A Combat Vehicle Mod</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3017155329</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>zal.spacervehicleshal</packageId>
+      <displayName>Titan Vehicles (Continued)</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3837999796</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>Killerbot.NavistarMaxxPro</packageId>
+      <displayName>GTek's Vehicles - Navistar MaxxPro MRAP</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3290888503</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>Killerbot.SubaruForester</packageId>
+      <displayName>GTek's Vehicles - 1998 Subaru Forester</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3367924127</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>Killerbot.FordF150Lariat</packageId>
+      <displayName>GTek's Vehicles - 2021 Ford F-150</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3410965054</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>zal.snowcrawler</packageId>
+      <displayName>Snow Crawler (Continued)</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3558174046</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>sarg.alphavehiclesearlycars</packageId>
+      <displayName>Alpha Vehicles - Early Cars</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3337198188</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>MemeGoddess.RunAndGun</packageId>
+      <displayName>Run And Gun</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3562365100</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>sarg.alphavehiclesearlyflight</packageId>
+      <displayName>Alpha Vehicles - Early Flight</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3746459582</steamWorkshopUrl>
+    </li>
   </modDependencies>
   <loadAfter>
+    <li>MemeGoddess.RunAndGun</li>
     <li>vlad.factionsofideologies.core</li>
     <li>brrainz.harmony</li>
     <li>Ludeon.RimWorld.Royalty</li>
@@ -202,6 +258,14 @@
     <li>OskarPotocki.VanillaVehiclesExpandedUpgrades</li>
     <li>OskarPotocki.VanillaVehiclesExpandedTier3</li>
     <li>HT.LUNARTIKA</li>
+    <li>UV.LUNARTIKA</li>
+    <li>HMV.LUNARTIKA</li>
+    <li>Samael.Vehicles</li>
+    <li>zal.spacervehicleshal</li>
+    <li>Killerbot.NavistarMaxxPro</li>
+    <li>Killerbot.SubaruForester</li>
+    <li>Killerbot.FordF150Lariat</li>
+    <li>zal.snowcrawler</li>
     <li>gabrieel1482.raidvehicleframework</li>
     <li>kazepsi.irbm</li>
     <li>Aoba.Fortress.Industrial</li>
