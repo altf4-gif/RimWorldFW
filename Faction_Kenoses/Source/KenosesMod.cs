@@ -118,6 +118,7 @@ namespace Kenoses
                 harmony.PatchAll();
                 KenosesVrfPatches.Install(harmony);
                 KenosesRound7Patches.Install(harmony);
+                KenosesRound8Patches.Install(harmony);
                 KenosesRaidGoals.Install(harmony);
                 KenosesReflection.InstallEvacPatches(harmony);
                 Log.Message("[Kenoses] Harmony patches applied.");

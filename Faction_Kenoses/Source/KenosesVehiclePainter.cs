@@ -12,8 +12,10 @@ namespace Kenoses
     /// <summary>
     /// Recolors Vehicle Framework vehicles for the Kenoses faction (mirrors VRF's
     /// VehicleRaidUtility.ApplyColorConfig through reflection):
-    ///   - aviation, boats, the Bunsen flamethrower tank are always beige (185,170,145);
-    ///   - ordinary ground vehicles get a random color out of 7: beige + 6 pale tones.
+    ///   - military / armed vehicles, helicopters/aircraft and the Big Rig are dark green;
+    ///   - ambulance, police van and snow vehicles are white;
+    ///   - remaining civilian cars get stable consumer colours (black, dark blue, charcoal,
+    ///     dark steel, white, olive) instead of beige.
     /// Turrets with matchParentColor are re-resolved and render status is reset afterwards.
     /// </summary>
     public static class KenosesVehiclePainter
@@ -33,20 +35,14 @@ namespace Kenoses
             Beige, White, Black, Charcoal, DarkNavy, DarkGreen, Olive, DarkSteel
         };
 
-        // Light civilian/base vehicles (the "Tyap-lyap" base and early cars): always beige.
-        private static readonly HashSet<string> AlwaysBeigeDefs = new HashSet<string>
+        // Round 9: consumer colours for non-military unarmed cars (no more sea of beige).
+        private static readonly Color[] ConsumerColors =
         {
-            "VVE_Hermano", "VVE_Springbok", "VVE_Dirtbike", "VVE_Traveller", "VVE_Mule", "VVE_Wagon",
-            "VVE_BigRig", "VVE_Nomad", "VVE_Lightning", "VVE_Bunsen", "VVE_Trawler", "VVE_Dinghy",
-            "UV_A", "HID_98Forester", "HID_21F150Lariat", "VVE_ProwlerCivilian",
-            "AV_BenzPatentMotorwagen", "AV_FordModelA", "AV_FordModelAAmbulance", "AV_FordModelAFireTruck",
-            "AV_FordModelT", "AV_FordModelTVan", "AV_OldsmobileLightTonneau", "AV_OldsmobileModelRCurvedDash",
-            "AV_RenaultTypeK", "AV_RollsRoyceSilverGhost",
-            "AV_AlbatrossBII", "AV_Avro50Plane", "AV_BleriotXI", "AV_DelaCierva",
-            "AV_FokkerTriplane", "AV_HandleyPage", "AV_SopwithCamel", "AV_WrightFlyer"
+            Black, DarkNavy, Charcoal, DarkSteel, White, Olive
         };
 
-        // Individual colours for machines that look wrong in beige (police car, van, combat cars...).
+        private static readonly Dictionary<string, bool> armedCache = new Dictionary<string, bool>();
+        // Individual colours for machines with a recognisable livery.
         private static readonly Dictionary<string, Color> FixedColors = new Dictionary<string, Color>
         {
             { "VVE_Prowler", Charcoal },
@@ -69,34 +65,22 @@ namespace Kenoses
             { "HMV_A", DarkGreen },
             { "JASV_Warchief", DarkGreen },
             { "JASV_Superchief", Olive },
-            { "JAHV_Avenger", DarkSteel },
-            { "JAHV_Conquistador", DarkNavy },
+            { "JAHV_Avenger", DarkGreen },
+            { "JAHV_Conquistador", DarkGreen },
             { "VVE_Udar", DarkGreen },
             { "VVE_Burya", DarkGreen },
             { "VVE_Scytheman", Olive },
             { "VVE_Goliath", Black },
             { "VVE_Mosquito", DarkGreen },
-            { "VVE_Louie", Olive },
+            { "VVE_Louie", DarkGreen },
             { "VVE_Cherokee", DarkGreen },
-            { "VVE_Warbird", DarkNavy },
+            { "VVE_Warbird", DarkGreen },
             { "VVE_Smuggler", Charcoal },
             { "VVE_Frog", DarkGreen },
             { "VVE_Toad", DarkSteel }
         };
 
-        /// <summary>Deterministic dark palette used for every military vehicle without an explicit colour.</summary>
-        private static readonly Color[] MilitaryColors = { DarkGreen, DarkNavy, Black, Charcoal, Olive, DarkSteel };
-
-        /// <summary>True when the vehicle should be painted beige (civilian/base machines).</summary>
-        public static bool MustBeBeige(string defName)
-        {
-            if (string.IsNullOrEmpty(defName))
-            {
-                return false;
-            }
-            Color c = PickColor(defName);
-            return c.r == Beige.r && c.g == Beige.g && c.b == Beige.b;
-        }
+        private static readonly Dictionary<string, bool> aircraftCache = new Dictionary<string, bool>();
 
         private static int StableHash(string defName)
         {
@@ -108,10 +92,21 @@ namespace Kenoses
             return hash & 0x7fffffff;
         }
 
+        /// <summary>Kept for the round 7 VRF colour guard: true when the def is painted beige
+        /// (none of the raid machines are beige any more).</summary>
+        public static bool MustBeBeige(string defName)
+        {
+            if (string.IsNullOrEmpty(defName))
+            {
+                return false;
+            }
+            return IsBeige(PickColor(defName));
+        }
+
         /// <summary>
-        /// Colour per machine type: civilian/base cars (Tyap-lyap) stay beige; police van/patrol car get
-        /// white/charcoal; snow vehicles white; tanks, APCs, artillery, helicopters and combat planes get
-        /// a stable dark green / dark blue / black / steel tone depending on the def.
+        /// Colour per machine type: every military / armed vehicle, every aircraft/helicopter and
+        /// Big Rig is dark green; ambulance, police van and snow vehicles are white; remaining
+        /// civilian vehicles get stable consumer colours (black, dark blue, charcoal, steel, white, olive).
         /// </summary>
         public static Color PickColor(string defName)
         {
@@ -119,30 +114,271 @@ namespace Kenoses
             {
                 return Beige;
             }
-            if (AlwaysBeigeDefs.Contains(defName))
-            {
-                return Beige;
-            }
-            Color fixedColor;
-            if (FixedColors.TryGetValue(defName, out fixedColor))
-            {
-                return fixedColor;
-            }
-            string dn = defName.ToLowerInvariant();
-            if (dn.Contains("snow") || dn.Contains("winter") || dn.Contains("arctic") || dn.Contains("ice"))
+            if (IsWhiteDef(defName))
             {
                 return White;
             }
-            bool military = dn.StartsWith("vve_") || dn.StartsWith("jahv_") || dn.StartsWith("jasv_")
-                || dn.StartsWith("hid_") || dn.StartsWith("hmv_") || dn.StartsWith("sc") || dn.StartsWith("av_")
-                || dn.Contains("tank") || dn.Contains("apc") || dn.Contains("armored");
-            if (military)
+            if (defName == "VVE_BigRig")
             {
-                // Civilian-looking vans/trucks in the VVE set remain beige only when explicitly listed above;
-                // everything else gets a stable dark military tone.
-                return MilitaryColors[StableHash(defName) % MilitaryColors.Length];
+                return DarkGreen;
             }
-            return Beige;
+            if (IsAircraftDef(defName))
+            {
+                return DarkGreen;
+            }
+            if (IsMilitaryArmedDef(defName))
+            {
+                return DarkGreen;
+            }
+            Color fixedColor;
+            if (FixedColors.TryGetValue(defName, out fixedColor) && !IsBeige(fixedColor))
+            {
+                return fixedColor;
+            }
+            return ConsumerColors[StableHash(defName) % ConsumerColors.Length];
+        }
+
+        private static bool IsBeige(Color c)
+        {
+            return Mathf.Abs(c.r - Beige.r) < 0.01f && Mathf.Abs(c.g - Beige.g) < 0.01f && Mathf.Abs(c.b - Beige.b) < 0.01f;
+        }
+
+        private static bool IsWhiteDef(string defName)
+        {
+            if (defName == "AV_FordModelAAmbulance" || defName == "VVE_BangBus" || defName == "SCWintermute")
+            {
+                return true;
+            }
+            string dn = defName.ToLowerInvariant();
+            if (dn.Contains("ambulance") || dn.Contains("snow") || dn.Contains("winter") || dn.Contains("arctic") || dn.Contains("ice"))
+            {
+                return true;
+            }
+            return false;
+        }
+
+        private static bool IsAircraftDef(string defName)
+        {
+            bool cached;
+            if (aircraftCache.TryGetValue(defName, out cached))
+            {
+                return cached;
+            }
+            bool result = false;
+            bool resolved = false;
+            try
+            {
+                ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+                if (def != null)
+                {
+                    resolved = true;
+                    Type t = def.GetType();
+                    FieldInfo typeField = t.GetField("type", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                    PropertyInfo typeProp = t.GetProperty("type", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                    object vt = typeField != null ? typeField.GetValue(def) : (typeProp != null && typeProp.CanRead ? typeProp.GetValue(def, null) : null);
+                    if (vt != null)
+                    {
+                        string vts = vt.ToString();
+                        if (vts.IndexOf("Air", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            result = true;
+                        }
+                    }
+                    if (!result)
+                    {
+                        result = HasCompNamed(def, "Hover", "Helicopter", "Rotor", "Aircraft", "Plane");
+                    }
+                    if (!result && def.label != null)
+                    {
+                        string lb = def.label.ToLowerInvariant();
+                        result = lb.Contains("helicopter") || lb.Contains("heli ") || lb.Contains("aircraft") || lb.Contains("plane");
+                    }
+                }
+            }
+            catch
+            {
+                resolved = false;
+            }
+            if (!resolved)
+            {
+                string dn = defName.ToLowerInvariant();
+                result = dn.Contains("heli") || dn.Contains("louie") || dn.Contains("cherokee") || dn.Contains("avenger")
+                    || dn.Contains("huey") || dn.Contains("apache") || dn.Contains("hind") || dn.Contains("blackhawk")
+                    || dn.Contains("chinook") || dn.Contains("osprey") || dn.Contains("aircraft") || dn.Contains("plane")
+                    || dn.StartsWith("jahv_");
+            }
+            else
+            {
+                aircraftCache[defName] = result;
+            }
+            return result;
+        }
+
+        private static bool IsMilitaryArmedDef(string defName)
+        {
+            bool cached;
+            if (armedCache.TryGetValue(defName, out cached))
+            {
+                return cached;
+            }
+            bool result = false;
+            bool resolved = false;
+            try
+            {
+                ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+                if (def != null)
+                {
+                    resolved = true;
+                    Type t = def.GetType();
+                    FieldInfo catField = t.GetField("vehicleCategory", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                    PropertyInfo catProp = t.GetProperty("vehicleCategory", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                    object cat = catField != null ? catField.GetValue(def) : (catProp != null && catProp.CanRead ? catProp.GetValue(def, null) : null);
+                    if (cat != null && cat.ToString().IndexOf("Combat", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        result = true;
+                    }
+                    else
+                    {
+                        result = HasWeaponComp(def);
+                    }
+                }
+            }
+            catch
+            {
+                resolved = false;
+            }
+            if (!resolved)
+            {
+                string dn = defName.ToLowerInvariant();
+                result = dn.Contains("tank") || dn.Contains("apc") || dn.Contains("armored") || dn.Contains("artillery")
+                    || dn.Contains("turret") || dn.Contains("combat") || dn.Contains("gunship") || dn.Contains("bomber")
+                    || dn.Contains("warship");
+            }
+            else
+            {
+                armedCache[defName] = result;
+            }
+            return result;
+        }
+
+        private static bool HasCompNamed(ThingDef def, params string[] keys)
+        {
+            try
+            {
+                List<CompProperties> comps = def.comps;
+                if (comps == null)
+                {
+                    return false;
+                }
+                for (int i = 0; i < comps.Count; i++)
+                {
+                    CompProperties cp = comps[i];
+                    if (cp == null)
+                    {
+                        continue;
+                    }
+                    string tn = cp.GetType().Name;
+                    for (int k = 0; k < keys.Length; k++)
+                    {
+                        if (tn.IndexOf(keys[k], StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return false;
+        }
+
+        private static bool HasWeaponComp(ThingDef def)
+        {
+            try
+            {
+                List<CompProperties> comps = def.comps;
+                if (comps == null)
+                {
+                    return false;
+                }
+                for (int i = 0; i < comps.Count; i++)
+                {
+                    CompProperties cp = comps[i];
+                    if (cp == null)
+                    {
+                        continue;
+                    }
+                    string tn = cp.GetType().Name;
+                    if (tn.IndexOf("Turret", StringComparison.OrdinalIgnoreCase) < 0
+                        && tn.IndexOf("Weapon", StringComparison.OrdinalIgnoreCase) < 0
+                        && tn.IndexOf("Gun", StringComparison.OrdinalIgnoreCase) < 0)
+                    {
+                        continue;
+                    }
+                    if (CompHasEntries(cp))
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return false;
+        }
+
+        private static bool CompHasEntries(CompProperties cp)
+        {
+            Type t = cp.GetType();
+            FieldInfo[] fields = t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            for (int i = 0; i < fields.Length; i++)
+            {
+                string n = fields[i].Name.ToLowerInvariant();
+                if ((n.Contains("turret") || n.Contains("weapon") || n.Contains("gun")) && ValueHasEntries(fields[i].GetValue(cp)))
+                {
+                    return true;
+                }
+            }
+            PropertyInfo[] props = t.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            for (int i = 0; i < props.Length; i++)
+            {
+                if (!props[i].CanRead || props[i].GetIndexParameters().Length > 0)
+                {
+                    continue;
+                }
+                string n = props[i].Name.ToLowerInvariant();
+                if ((n.Contains("turret") || n.Contains("weapon") || n.Contains("gun")) && ValueHasEntries(props[i].GetValue(cp, null)))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool ValueHasEntries(object value)
+        {
+            if (value == null || value is string)
+            {
+                return false;
+            }
+            ICollection col = value as ICollection;
+            if (col != null)
+            {
+                return col.Count > 0;
+            }
+            IEnumerable en = value as IEnumerable;
+            if (en != null)
+            {
+                foreach (object o in en)
+                {
+                    if (o != null)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         /// <summary>Applies the per-def colour (stable across repaints).</summary>

@@ -55,7 +55,7 @@ namespace Kenoses
 
         public static int Count { get { return deliveries.Count; } }
 
-        public static bool TryStart(Map map, IntVec3 spot, Vector3 dir, Faction faction, Dictionary<ThingDef, int> totals, out int trucks)
+        public static bool TryStart(Map map, IntVec3 spot, IntVec3 approach, Vector3 dir, Faction faction, Dictionary<ThingDef, int> totals, out int trucks)
         {
             trucks = 0;
             if (map == null || faction == null || totals == null || totals.Count == 0)
@@ -77,17 +77,21 @@ namespace Kenoses
                 {
                     return false;
                 }
-                Vector3 center3 = spot.ToVector3Shifted();
-                Vector3 back = -dir;
-                back.y = 0f;
-                if (back.sqrMagnitude < 0.01f)
+                IntVec3 dropHint = approach;
+                if (!dropHint.IsValid || !dropHint.InBounds(map))
                 {
-                    back = Vector3.back;
+                    Vector3 center3 = spot.ToVector3Shifted();
+                    Vector3 back = -dir;
+                    back.y = 0f;
+                    if (back.sqrMagnitude < 0.01f)
+                    {
+                        back = Vector3.back;
+                    }
+                    back.Normalize();
+                    Vector3 dropPos = center3 + back * 22f;
+                    dropHint = new IntVec3(Mathf.Clamp(Mathf.RoundToInt(dropPos.x), 4, map.Size.x - 5), 0, Mathf.Clamp(Mathf.RoundToInt(dropPos.z), 4, map.Size.z - 5));
                 }
-                back.Normalize();
-                Vector3 dropPos = center3 + back * 10f;
-                IntVec3 dropHint = new IntVec3(Mathf.Clamp(Mathf.RoundToInt(dropPos.x), 4, map.Size.x - 5), 0, Mathf.Clamp(Mathf.RoundToInt(dropPos.z), 4, map.Size.z - 5));
-                IntVec3 dropCell = CellFinder.RandomClosewalkCellNear(dropHint, map, 5, c => c.InBounds(map) && c.Walkable(map) && !c.Fogged(map));
+                IntVec3 dropCell = CellFinder.RandomClosewalkCellNear(dropHint, map, 6, c => c.InBounds(map) && c.Walkable(map) && !c.Fogged(map) && IsGoodDropCell(map, c));
                 if (!dropCell.IsValid)
                 {
                     dropCell = dropHint;
@@ -108,6 +112,7 @@ namespace Kenoses
                 List<Pawn> spawned;
                 if (!KenosesReflection.TrySpawnVehicles(faction, map, edge, defNames, wanted, true, out spawned, false, null) || spawned == null || spawned.Count == 0)
                 {
+                    Log.WarningOnce("[Kenoses] Foothold supply trucks could not spawn at edge " + edge + " (defs: " + string.Join(",", defNames) + ").", 0x4B54524E);
                     return false;
                 }
                 int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;

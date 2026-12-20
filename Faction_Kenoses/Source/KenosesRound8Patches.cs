@@ -32,6 +32,7 @@ namespace Kenoses
             Guard(harmony, "JobDriver.TryActuallyStartNextToil", InstallStartNextToil);
             Guard(harmony, "JobDriver.SetupToils", InstallSetupToils);
             Guard(harmony, "TickManager.DoSingleTick", InstallTickPostfix);
+            Guard(harmony, "TransitionAction_Message dedupe", InstallTransitionMessage);
         }
 
         private delegate void Installer(Harmony harmony);
@@ -197,6 +198,98 @@ namespace Kenoses
                 {
                 }
             }
+        }
+
+        // ------------------------------------------------------------------ raid leaving message dedupe
+
+        private static readonly Dictionary<string, int> lastRaidMessageTick = new Dictionary<string, int>();
+
+        private static void InstallTransitionMessage(Harmony harmony)
+        {
+            MethodInfo m = typeof(TransitionAction_Message).GetMethod("DoAction", AllFlags, null, new Type[] { typeof(Transition) }, null);
+            if (m == null)
+            {
+                return;
+            }
+            harmony.Patch(m, prefix: new HarmonyMethod(typeof(KenosesRound8Patches).GetMethod(nameof(Prefix_TransitionActionMessageDoAction), BindingFlags.Public | BindingFlags.Static)));
+        }
+
+        /// <summary>
+        /// Round 9: "Kenoses are satisfied with the destruction and are leaving" was spammed every
+        /// tick because the early-exit gate blocks Lord.GotoToil(ExitMap) while the transition trigger
+        /// (colony damage / timeout) stays true, so the pre-action message fired again and again.
+        /// Suppress the message while the retreat is blocked and de-duplicate identical leaving
+        /// messages per map.
+        /// </summary>
+        public static bool Prefix_TransitionActionMessageDoAction(TransitionAction_Message __instance, Transition trans)
+        {
+            try
+            {
+                if (__instance == null || trans == null)
+                {
+                    return true;
+                }
+                Lord lord = null;
+                LordToil target = trans.target;
+                if (target != null)
+                {
+                    lord = target.lord;
+                }
+                if (lord == null && trans.sources != null)
+                {
+                    for (int i = 0; i < trans.sources.Count; i++)
+                    {
+                        LordToil src = trans.sources[i];
+                        if (src != null && src.lord != null)
+                        {
+                            lord = src.lord;
+                            break;
+                        }
+                    }
+                }
+                if (lord == null || lord.faction == null || !KenosesRaids.IsKenoses(lord.faction))
+                {
+                    return true;
+                }
+                string msg = __instance.message;
+                if (string.IsNullOrEmpty(msg))
+                {
+                    return true;
+                }
+                string targetName = target != null ? target.GetType().Name : string.Empty;
+                bool leaving = targetName.IndexOf("Exit", StringComparison.OrdinalIgnoreCase) >= 0
+                    || targetName.IndexOf("Leave", StringComparison.OrdinalIgnoreCase) >= 0
+                    || targetName.IndexOf("Flee", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (leaving)
+                {
+                    string jobName = lord.LordJob != null ? lord.LordJob.GetType().FullName : string.Empty;
+                    if (jobName == "VehicleRaidFramework.LordJob_VehicleRaid"
+                        && !KenosesRaidGoals.IsVrfExitAllowed(lord, KenosesVrfPatches.MinTicksBeforeExit))
+                    {
+                        return false;
+                    }
+                    if (KenosesRaidGoals.IsWarhammerLord(lord) && !KenosesRaidGoals.HasRetreatOrder(lord))
+                    {
+                        return false;
+                    }
+                }
+                int now = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+                if (lastRaidMessageTick.Count > 256)
+                {
+                    lastRaidMessageTick.Clear();
+                }
+                string key = (lord.Map != null ? lord.Map.uniqueID : 0) + "|" + msg;
+                int last;
+                if (lastRaidMessageTick.TryGetValue(key, out last) && now >= last && now - last < 1800)
+                {
+                    return false;
+                }
+                lastRaidMessageTick[key] = now;
+            }
+            catch
+            {
+            }
+            return true;
         }
 
         // ------------------------------------------------------------------ JobDriver toil guards

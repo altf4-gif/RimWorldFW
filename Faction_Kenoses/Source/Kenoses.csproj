@@ -37,8 +37,12 @@
       <HintPath>$(RimWorldDir)\Mods\Harmony\1.6\Assemblies\0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="FoICore">
+    <Reference Include="FoICore" Condition="Exists('..\..\0_Core\Assemblies\FoICore.dll')">
       <HintPath>..\..\0_Core\Assemblies\FoICore.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="FoICore" Condition="!Exists('..\..\0_Core\Assemblies\FoICore.dll')">
+      <HintPath>$(RimWorldDir)\Mods\0_SettlementWalls\Assemblies\FoISettlementWalls.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

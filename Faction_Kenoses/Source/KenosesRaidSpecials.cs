@@ -351,11 +351,13 @@ namespace Kenoses
             }
             int sappers = Mathf.Clamp(4 + grade * 2 + Mathf.RoundToInt(points / 600f), 4, 14);
             int guards = Mathf.Clamp(6 + grade * 2 + Mathf.RoundToInt(points / 200f), 6, 20);
+            IntVec3 approach = FindApproachCell(map, spot);
+            Log.Message("[Kenoses] Foothold at " + spot + ", garrison approach at " + approach + " (" + approach.DistanceTo(spot).ToString("0") + " cells away).");
             List<Pawn> garrison = new List<Pawn>();
             Pawn worker = null;
             for (int i = 0; i < sappers; i++)
             {
-                Pawn p = SpawnGarrisonPawn(map, faction, spot, "KN_Sapper", 8f);
+                Pawn p = SpawnGarrisonPawn(map, faction, approach, "KN_Sapper", 7f);
                 if (p != null)
                 {
                     garrison.Add(p);
@@ -368,7 +370,7 @@ namespace Kenoses
             for (int i = 0; i < guards; i++)
             {
                 string kind = (i % 4 == 3) ? "KN_Heavy" : "KN_Legionary";
-                Pawn p = SpawnGarrisonPawn(map, faction, spot, kind, 10f);
+                Pawn p = SpawnGarrisonPawn(map, faction, approach, kind, 8f);
                 if (p != null)
                 {
                     garrison.Add(p);
@@ -382,7 +384,7 @@ namespace Kenoses
             {
                 worker = garrison[0];
             }
-            int placed = PlaceFortifications(map, spot, faction, worker, grade);
+            int placed = PlaceFortifications(map, spot, approach, faction, worker, grade);
             try
             {
                 LordJob_KenosesFoothold job = new LordJob_KenosesFoothold(faction, spot);
@@ -392,6 +394,131 @@ namespace Kenoses
             {
                 Log.WarningOnce("[Kenoses] Failed to create foothold lord: " + ex.Message, 0x4B46484C);
                 return placed > 0;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Garrison approach point: the squad spawns outside the whole planned construction site
+        /// (blueprints reach ~25 cells toward the colony and ~46 behind / ~56 to the sides) and
+        /// walks in to the foothold under its Defend duty.
+        /// </summary>
+        private static IntVec3 FindApproachCell(Map map, IntVec3 spot)
+        {
+            try
+            {
+                Vector3 colony = KenosesStrikeTargets.ColonyCenter(map);
+                Vector3 dir = colony - spot.ToVector3Shifted();
+                dir.y = 0f;
+                if (dir.sqrMagnitude < 0.01f)
+                {
+                    dir = Vector3.forward;
+                }
+                dir.Normalize();
+                Vector3 perp = new Vector3(-dir.z, 0f, dir.x);
+                // 1) Colony-facing side beyond the front wire/trenches, swept laterally.
+                float[] forwardDists = { 38f, 46f, 54f, 62f, 70f };
+                float[] lats = { 0f, 10f, -10f, 20f, -20f, 30f, -30f, 40f, -40f, 50f, -50f };
+                for (int di = 0; di < forwardDists.Length; di++)
+                {
+                    for (int li = 0; li < lats.Length; li++)
+                    {
+                        Vector3 cand = spot.ToVector3Shifted() + dir * forwardDists[di] + perp * lats[li];
+                        IntVec3 c = new IntVec3(Mathf.RoundToInt(cand.x), 0, Mathf.RoundToInt(cand.z));
+                        if (IsGoodApproachCell(map, spot, c))
+                        {
+                            return c;
+                        }
+                    }
+                }
+                // 2) Flanks / rear, farther out.
+                float[] sideDists = { 58f, 66f, 74f, 82f };
+                for (int di = 0; di < sideDists.Length; di++)
+                {
+                    for (int step = 0; step < 12; step++)
+                    {
+                        float ang = (step * 30f - 150f) * Mathf.Deg2Rad;
+                        Vector3 away = -dir;
+                        Vector3 off = away * Mathf.Cos(ang) + perp * Mathf.Sin(ang);
+                        Vector3 cand = spot.ToVector3Shifted() + off * sideDists[di];
+                        IntVec3 c = new IntVec3(Mathf.RoundToInt(cand.x), 0, Mathf.RoundToInt(cand.z));
+                        if (IsGoodApproachCell(map, spot, c))
+                        {
+                            return c;
+                        }
+                    }
+                }
+                // 3) Any radial ring around the site, nearest first beyond the blueprints.
+                float[] radii = { 40f, 48f, 56f, 64f, 72f, 80f };
+                for (int ri = 0; ri < radii.Length; ri++)
+                {
+                    foreach (IntVec3 c in GenRadial.RadialCellsAround(spot, radii[ri], true))
+                    {
+                        if (IsGoodApproachCell(map, spot, c))
+                        {
+                            return c;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return spot;
+        }
+
+        private static bool IsGoodApproachCell(Map map, IntVec3 spot, IntVec3 c)
+        {
+            if (map == null || !c.IsValid || !c.InBounds(map) || !c.Walkable(map) || c.Fogged(map))
+            {
+                return false;
+            }
+            if (c.DistanceTo(spot) < 34f)
+            {
+                return false;
+            }
+            if (!IsAreaFreeOfConstruction(map, c, 7f))
+            {
+                return false;
+            }
+            try
+            {
+                if (!map.reachability.CanReach(c, spot, PathEndMode.OnCell, TraverseMode.PassDoors))
+                {
+                    return false;
+                }
+            }
+            catch
+            {
+            }
+            return true;
+        }
+
+        private static bool IsAreaFreeOfConstruction(Map map, IntVec3 center, float radius)
+        {
+            foreach (IntVec3 c in GenRadial.RadialCellsAround(center, radius, true))
+            {
+                if (!c.InBounds(map))
+                {
+                    return false;
+                }
+                if (!c.Walkable(map))
+                {
+                    return false;
+                }
+                List<Thing> things = map.thingGrid.ThingsListAt(c);
+                for (int i = 0; i < things.Count; i++)
+                {
+                    Thing t = things[i];
+                    if (t == null || t.def == null)
+                    {
+                        continue;
+                    }
+                    if (t is Blueprint || t is Frame || t is Building || t.def.category == ThingCategory.Item)
+                    {
+                        return false;
+                    }
+                }
             }
             return true;
         }
@@ -413,8 +540,26 @@ namespace Kenoses
                 {
                     return null;
                 }
-                IntVec3 cell = CellFinder.RandomClosewalkCellNear(spot, map, Mathf.Max(4, (int)radius), c => c.Walkable(map) && !c.Fogged(map));
-                GenSpawn.Spawn(pawn, cell, map, KenosesStrikeTargets.FacingToColony(map, spot));
+                try
+                {
+                    if (pawn.skills != null && SkillDefOf.Construction != null)
+                    {
+                        SkillRecord skill = pawn.skills.GetSkill(SkillDefOf.Construction);
+                        if (skill != null)
+                        {
+                            skill.Level = Rand.RangeInclusive(5, 10);
+                        }
+                    }
+                }
+                catch
+                {
+                }
+                IntVec3 cell = IntVec3.Invalid;
+                if (!CellFinder.TryRandomClosewalkCellNear(spot, map, Mathf.Max(4, (int)radius), out cell, c => c.InBounds(map) && c.Walkable(map) && !c.Fogged(map)))
+                {
+                    cell = spot.IsValid && spot.InBounds(map) && spot.Walkable(map) ? spot : CellFinder.RandomCell(map);
+                }
+                GenSpawn.Spawn(pawn, cell, map, KenosesStrikeTargets.FacingToColony(map, cell));
                 return pawn;
             }
             catch (Exception ex)
@@ -424,7 +569,7 @@ namespace Kenoses
             }
         }
 
-        private static int PlaceFortifications(Map map, IntVec3 spot, Faction faction, Pawn worker, int grade)
+        private static int PlaceFortifications(Map map, IntVec3 spot, IntVec3 approach, Faction faction, Pawn worker, int grade)
         {
             int placed = 0;
             try
@@ -751,8 +896,17 @@ namespace Kenoses
                 int depotStacks = 0;
                 try
                 {
-                    Dictionary<ThingDef, int> totals = CollectBlueprintCosts(map, spot, faction, 58f);
-                    depotStacks = SpawnMaterialDepot(map, spot, dir, perp, faction, totals);
+                    Dictionary<ThingDef, int> totals = CollectBlueprintCosts(map, spot, faction, 95f);
+                    int trucks = 0;
+                    if (KenosesSupplyDelivery.TryStart(map, spot, approach, dir, faction, totals, out trucks) && trucks > 0)
+                    {
+                        depotStacks = totals.Count;
+                    }
+                    else
+                    {
+                        Log.WarningOnce("[Kenoses] Foothold truck delivery unavailable; using ground depot fallback.", 0x4B54524D);
+                        depotStacks = SpawnMaterialDepot(map, spot, dir, perp, faction, totals);
+                    }
                 }
                 catch (Exception depotEx)
                 {
@@ -1412,12 +1566,21 @@ namespace Kenoses
 
         private static int SpawnMaterialDepot(Map map, IntVec3 spot, Vector3 dir, Vector3 perp, Faction faction, Dictionary<ThingDef, int> totals)
         {
+            return SpawnMaterialDepotAt(map, spot, 48f, faction, totals);
+        }
+
+        public static int SpawnMaterialDepotAt(Map map, IntVec3 center, float radius, Faction faction, Dictionary<ThingDef, int> totals)
+        {
             if (map == null || totals == null || totals.Count == 0)
             {
                 return 0;
             }
+            if (!center.IsValid || !center.InBounds(map))
+            {
+                center = map.Center;
+            }
             List<IntVec3> cells = new List<IntVec3>();
-            foreach (IntVec3 c in GenRadial.RadialCellsAround(spot, 48f, true))
+            foreach (IntVec3 c in GenRadial.RadialCellsAround(center, Mathf.Max(4f, radius), true))
             {
                 if (!c.InBounds(map) || !c.Walkable(map) || c.Fogged(map))
                 {
@@ -2164,12 +2327,12 @@ namespace Kenoses
         {
             try
             {
-                if (pawn == null || !KenosesArson.IsActive(pawn))
+                if (pawn == null || !KenosesFlamethrowerMarch.IsFlamethrower(pawn))
                 {
                     return true;
                 }
                 Job job;
-                if (KenosesArson.TryGiveArsonJob(pawn, out job))
+                if (KenosesFlamethrowerMarch.TryGiveMarchJob(pawn, out job))
                 {
                     __result = job;
                     return false;

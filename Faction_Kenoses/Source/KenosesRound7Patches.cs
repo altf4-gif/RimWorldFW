@@ -198,6 +198,10 @@ namespace Kenoses
                         bad = true;
                     }
                 }
+                if (!bad && !IsNextNodeDrivable(__instance, curPath))
+                {
+                    bad = true;
+                }
                 if (!bad)
                 {
                     return true;
@@ -210,6 +214,74 @@ namespace Kenoses
             {
             }
             return true;
+        }
+
+        private static Type drivableFastOwner;
+        private static MethodInfo drivableFastMethod;
+
+        /// <summary>Round 8: checks the next path node (curPath.Peek(1) = nodes[Current-1]) for
+        /// DrivableFast before the stock code consumes it and logs "entering X which is impassable".</summary>
+        private static bool IsNextNodeDrivable(object follower, object curPath)
+        {
+            try
+            {
+                object currentObj = Traverse.Create(curPath).Property("Current").GetValue<object>();
+                if (!(currentObj is int))
+                {
+                    return true;
+                }
+                int current = (int)currentObj;
+                object nodes = Traverse.Create(curPath).Field("nodes").GetValue<object>();
+                IList list = nodes as IList;
+                if (list == null || current - 1 < 0 || current - 1 >= list.Count)
+                {
+                    return true;
+                }
+                IntVec3 next = (IntVec3)list[current - 1];
+                object vehicle = Traverse.Create(follower).Field("vehicle").GetValue<object>();
+                if (vehicle == null)
+                {
+                    return true;
+                }
+                Type vt = vehicle.GetType();
+                if (drivableFastMethod == null || drivableFastOwner != vt)
+                {
+                    drivableFastOwner = vt;
+                    drivableFastMethod = null;
+                    try
+                    {
+                        Type ext = AccessTools.TypeByName("Vehicles.Ext_Vehicles");
+                        if (ext != null)
+                        {
+                            MethodInfo[] methods = ext.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                            for (int i = 0; i < methods.Length; i++)
+                            {
+                                ParameterInfo[] ps = methods[i].GetParameters();
+                                if (methods[i].Name == "DrivableFast" && ps.Length == 2
+                                    && ps[0].ParameterType.IsAssignableFrom(vt) && ps[1].ParameterType == typeof(IntVec3))
+                                {
+                                    drivableFastMethod = methods[i];
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    catch
+                    {
+                        drivableFastMethod = null;
+                    }
+                }
+                if (drivableFastMethod == null)
+                {
+                    return true;
+                }
+                object ok = drivableFastMethod.Invoke(null, new object[] { vehicle, next });
+                return ok is bool && (bool)ok;
+            }
+            catch
+            {
+                return true;
+            }
         }
 
         private static void InvokeNoArgs(object target, string methodName)
@@ -384,15 +456,15 @@ namespace Kenoses
         private static readonly FieldInfo jobsGivenField = typeof(Pawn_JobTracker).GetField("jobsGivenThisTick", AllFlags);
         private static readonly FieldInfo lastJobFrameField = typeof(Pawn_JobTracker).GetField("lastJobGivenAtFrame", AllFlags);
 
-        private static int thrashLogTick = -1;
-        private static int thrashLogsThisTick;
+        private static readonly Dictionary<int, int> thrashLockUntil = new Dictionary<int, int>();
 
         /// <summary>
         /// Vehicles (VRF transport move / exit job givers) can thrash job givers in a single tick
-        /// ("started 10 jobs in one tick"). Before the stock error-recovery fires at the 11th job,
-        /// reset the counter at the 9th so the pawn keeps its job instead of getting the error job.
+        /// ("started 10 jobs in one tick"). At the 9th job of the tick the guard blocks the new job,
+        /// puts the pawn on a short Wait_Combat and locks it from new jobs for a moment, so the
+        /// pawn/vehicle stabilises and the stock error recovery never fires.
         /// </summary>
-        public static bool Prefix_JobTrackerStartJob(Pawn_JobTracker __instance, bool addToJobsThisTick, bool fromQueue)
+        public static bool Prefix_JobTrackerStartJob(Pawn_JobTracker __instance, Job newJob, bool addToJobsThisTick, bool fromQueue)
         {
             if (__instance == null || jobsGivenField == null || lastJobFrameField == null)
             {
@@ -404,22 +476,48 @@ namespace Kenoses
                 {
                     return true;
                 }
+                Pawn pawn = Traverse.Create(__instance).Field("pawn").GetValue<Pawn>();
+                int pawnId = pawn != null ? pawn.thingIDNumber : 0;
+                int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
+                bool isWait = newJob != null && newJob.def != null
+                    && (newJob.def == JobDefOf.Wait || newJob.def == JobDefOf.Wait_Combat);
+                int lockUntil;
+                if (pawn != null && thrashLockUntil.TryGetValue(pawnId, out lockUntil))
+                {
+                    if (tick < lockUntil && !isWait)
+                    {
+                        return false;
+                    }
+                    if (tick >= lockUntil)
+                    {
+                        thrashLockUntil.Remove(pawnId);
+                    }
+                }
                 int given = (int)jobsGivenField.GetValue(__instance);
                 if (given >= 8)
                 {
                     jobsGivenField.SetValue(__instance, 0);
-                    int tick = Find.TickManager != null ? Find.TickManager.TicksGame : 0;
-                    if (tick != thrashLogTick)
+                    if (isWait)
                     {
-                        thrashLogTick = tick;
-                        thrashLogsThisTick = 0;
+                        return true;
                     }
-                    if (thrashLogsThisTick < 3)
+                    if (thrashLockUntil.Count > 512)
                     {
-                        thrashLogsThisTick++;
-                        Pawn pawn = Traverse.Create(__instance).Field("pawn").GetValue<Pawn>();
-                        Log.WarningOnce("[Kenoses] Job thrash guard: " + (pawn != null ? pawn.ToStringSafe() : "?") + " restarted jobs " + (given + 1) + " times in one tick; counter reset without error recovery.", 0x4B4A4A31);
+                        thrashLockUntil.Clear();
                     }
+                    if (pawn != null)
+                    {
+                        thrashLockUntil[pawnId] = tick + 300;
+                        try
+                        {
+                            __instance.StartJob(JobMaker.MakeJob(JobDefOf.Wait_Combat, 300), JobCondition.InterruptForced, addToJobsThisTick: false);
+                        }
+                        catch
+                        {
+                        }
+                        Log.WarningOnce("[Kenoses] Job thrash guard: " + pawn.ToStringSafe() + " started jobs too fast in one tick; switched to Wait_Combat for 300 ticks", 0x4B543033);
+                    }
+                    return false;
                 }
             }
             catch
